@@ -38,8 +38,9 @@ import memos from './memos.js';
 import plane from './plane.js';
 import github from './github.js';
 import gitea from './gitea.js';
+import vikunja from './vikunja.js';
 
-const BUILT_IN = [immich, paperless, nextcloud, planka, karakeep, linkwarden, jellyfin, plex, navidrome, audiobookshelf, mealie, seerr, caldav, miniflux, komga, kavita, papra, thingport, invidious, memos, plane, github, gitea];
+const BUILT_IN = [immich, paperless, nextcloud, planka, karakeep, linkwarden, jellyfin, plex, navidrome, audiobookshelf, mealie, seerr, caldav, miniflux, komga, kavita, papra, thingport, invidious, memos, plane, github, gitea, vikunja];
 
 // Each one checked against the contract; one that fails is skipped, not fatal.
 const KNOWN_ADAPTERS = BUILT_IN.flatMap((exported, i) => {
