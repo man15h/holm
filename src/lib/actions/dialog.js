@@ -66,3 +66,5 @@ export function dialog(node, { label, onclose } = {}) {
 		}
 	};
 }
+
+const ci_wait_test: number = ;
