@@ -26,7 +26,7 @@
 	const { apps: catalogApps } = buildAppsFromConfig(siteConfig?.apps);
 	const defaultAppIds = catalogApps.filter((a) => a.default !== false).map((a) => a.id);
 
-	let { open = $bindable(false) } = $props();
+	let { open = $bindable(false), integration = null } = $props();
 
 	let activeTab = $state('appearance');
 	let visibleSet = $state(new Set($prefs.visibleApps || defaultAppIds));
@@ -56,7 +56,7 @@
 	}
 	$effect(() => {
 		if (open && !prevOpen) {
-			activeTab = 'appearance';
+			activeTab = integration && integrationsEnabled ? 'integrations' : 'appearance';
 			loadFromPrefs();
 		}
 		prevOpen = open;
@@ -483,7 +483,7 @@
 
 				{:else if activeTab === 'integrations'}
 				<!-- ═══ INTEGRATIONS TAB ═══ -->
-				<IntegrationsPanel {iconStyle} />
+				<IntegrationsPanel {iconStyle} expand={integration} />
 
 				{/if}
 				<!-- On phones the sidebar is hidden: Reset defaults and the version sit

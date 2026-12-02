@@ -94,11 +94,13 @@ const adapter = {
 					results: items.map((doc) => ({
 						id: String(doc.id),
 						title: doc.name || `Document #${doc.id}`,
-						subtitle: '',
+						// The date on the document, else when it was added.
+						subtitle: formatDate(doc.documentDate) || formatDate(doc.createdAt),
 						thumbnail: '',
 						href: `${base}/organizations/${org}/documents/${encodeURIComponent(doc.id)}`,
 						meta: { kind: 'document' }
-					}))
+					})),
+					more: `${base}/organizations/${org}/documents?${new URLSearchParams({ query: trimmed })}`
 				};
 			}
 		}
@@ -109,6 +111,12 @@ const adapter = {
 
 // Papra organization IDs look like org_ followed by lowercase letters and digits.
 const ORG_ID = /^org_[a-z0-9]+$/;
+
+function formatDate(iso) {
+	const d = iso ? new Date(iso) : null;
+	if (!d || Number.isNaN(d.getTime())) return '';
+	return d.toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' });
+}
 
 function stripTrailingSlash(url) {
 	return url.endsWith('/') ? url.slice(0, -1) : url;

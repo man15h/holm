@@ -28,6 +28,12 @@
 	let guideApp = $state(null);
 	let menuOpen = $state(false);
 	let manageAppsOpen = $state(false);
+	// Set when a search section's Configure opens it on that app's card.
+	let manageAppsIntegration = $state(null);
+	function openConfigure(integrationId = null) {
+		manageAppsIntegration = integrationId;
+		manageAppsOpen = true;
+	}
 	let editMode = $state(false);
 
 	import { buildAppsFromConfig } from '$lib/apps.js';
@@ -214,7 +220,7 @@
 
 		</div>
 		<div class="launcher-host opacity-0 animate-fade-in-up [animation-fill-mode:both] [animation-delay:75ms] relative z-20">
-			<WidgetGrid bind:guideApp bind:editMode {searchEnabled} {customizationEnabled} onSettingsOpen={() => manageAppsOpen = true} />
+			<WidgetGrid bind:guideApp bind:editMode {searchEnabled} {customizationEnabled} onSettingsOpen={openConfigure} />
 		</div>
 		<!-- Inline help tips disabled for now — revisit once the palette
 		     layout is settled and we decide where tips fit in. -->
@@ -233,9 +239,9 @@
 	{#if privacyEnabled}
 		<PrivacyTerms bind:open={privacyOpen} standalone />
 	{/if}
-	<SettingsButton bind:open={menuOpen} onmanageapps={customizationEnabled ? () => manageAppsOpen = true : null} showAuth={authEnabled} />
+	<SettingsButton bind:open={menuOpen} onmanageapps={customizationEnabled ? () => openConfigure() : null} showAuth={authEnabled} />
 	{#if customizationEnabled}
-		<ManageApps bind:open={manageAppsOpen} />
+		<ManageApps bind:open={manageAppsOpen} integration={manageAppsIntegration} />
 	{/if}
 	<InstallPrompt devMode={data.devMode} ready={onboarded && !passwordGate} />
 	<CornerStack>

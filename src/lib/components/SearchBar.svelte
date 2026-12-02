@@ -255,7 +255,7 @@
 			});
 			if (!res.ok) {
 				const err = await res.json().catch(() => ({}));
-				throw new Error(err.error || `HTTP ${res.status}`);
+				throw Object.assign(new Error(err.error || `HTTP ${res.status}`), { rejected: !!err.rejected });
 			}
 			const data = await res.json();
 			if (lastDispatched !== key) return; // a newer query has overtaken us
@@ -275,7 +275,8 @@
 				[provider.providerId]: {
 					results: [],
 					loading: false,
-					error: err.message || 'Search failed'
+					error: err.message || 'Search failed',
+					rejected: !!err.rejected
 				}
 			};
 		}
@@ -573,6 +574,7 @@
 			title: app.name,
 			subtitle: app.subtitle || host,
 			appIcon: app.icon ?? null,
+			tags: app.tags,
 			accessory: 'App',
 			url: app.url,
 			actions: linkActions(key, app.url, openAppsInNewTab)
@@ -750,6 +752,8 @@
 				// Videos hold their row with three grey tiles until the first ones land.
 				skeleton: layout === 'video' && !!data.loading && (q.length >= 3 || !!activeFilter) && !results.length,
 				error: data.error || '',
+				// A rejected key opens the app's card in Configure.
+				configure: data.error && data.rejected ? () => { inlineOpen = false; onSettingsOpen(p.integrationId); } : null,
 				items: [...results.slice(0, max).map((r) => {
 					const key = `r:${p.providerId}:${r.id}`;
 					return {
@@ -790,6 +794,16 @@
 				}] : [])]
 			};
 		});
+		// A scope that shows nothing says why, under its first section's label.
+		if (activeScope && provSections.length) {
+			const name = activeIntegration?.name || provSections[0].label;
+			const states = scopedProviders.map((p) => providerResults[p.providerId] || {});
+			if (q.length < MIN_REMOTE_QUERY_LENGTH && !activeFilter) {
+				provSections[0] = { ...provSections[0], note: `Type ${MIN_REMOTE_QUERY_LENGTH} letters to search ${name}.` };
+			} else if (states.every((d) => d.results && !d.loading && !d.error && !d.results.length)) {
+				provSections[0] = { ...provSections[0], note: q ? `Nothing in ${name} for “${q}”.` : `Nothing in ${name}.` };
+			}
+		}
 		const arranged = arrangeProviderSections(provSections);
 		// A result titled just what was typed goes above everything but the
 		// answer, unless an app already matches that well.

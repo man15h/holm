@@ -1487,6 +1487,8 @@ body.search-active .launcher-host { z-index: 40; }
 	color: var(--hero-search-text-dim);
 }
 .launcher-error, .launcher-subtitle.is-error { color: #f87171; }
+/* A rejected key: the error, then Configure on the right. */
+.launcher-error:has(.launcher-detail-btn) { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .launcher-item { cursor: pointer; outline: none; }
 /* Rows ease in as they arrive, the first six a beat apart; the list slides back in from
    the left when a title's details close (SearchResults' `enter`). */

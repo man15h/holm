@@ -86,9 +86,11 @@ const adapter = {
 							subtitle: [entry.feed?.title, date].filter(Boolean).join(' · ').slice(0, 120),
 							thumbnail: iconId ? `/api/integrations/miniflux/proxy/icon/${iconId}` : undefined,
 							// Opening it in Miniflux marks it read and keeps the reader view.
-							href: `${base}/search/entry/${entry.id}?${new URLSearchParams({ q: trimmed })}`
+							href: `${base}/search/entry/${entry.id}?${new URLSearchParams({ q: trimmed })}`,
+							meta: { kind: 'article' }
 						};
-					})
+					}),
+					more: `${base}/search?${new URLSearchParams({ q: trimmed })}`
 				};
 			}
 		}

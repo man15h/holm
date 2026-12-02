@@ -92,7 +92,8 @@ const adapter = {
 							href: link.url || `${base}/links/${link.id}`,
 							meta: { kind: 'bookmark' }
 						};
-					})
+					}),
+					more: `${base}/search?${new URLSearchParams({ q: trimmed })}`
 				};
 			}
 		}
