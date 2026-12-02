@@ -9,8 +9,10 @@
 //           poster, video, tracks (compact cover-and-title cards)
 //   order   where the section sits; lower comes first. Documents and files
 //           lead, since a search on a home dashboard is most often for a paper
-//   detail  the detail view's look: poster (art beside the text) or compact
-//           (the icon, also while it loads)
+//   detail  the detail view's look: poster (art beside the text), compact
+//           (the icon, also while it loads), icon (compact, with the
+//           thumbnail as its icon: a feed's) or hero (the backdrop is the
+//           photo across the top, with no art: a recipe)
 //   states  optional: a glyph per `meta.status` that replaces `icon` for a
 //           result in that state
 //
@@ -29,10 +31,11 @@ export const BUTTONS = ['details', 'play', 'search-inside', 'open', 'open-other-
  *   facts   `facts`, `pinned` and `rating`, on one line
  *   genres  `people` as name chips with initials, then `genres` as chips
  *   fields  `fields`, a label and value grid
+ *   recipe  `recipe`: ingredients beside the steps, above them on a phone
  *   text    `markdown` or `html`, live boxes with `checklist`
  *   about   `tagline`, `overview` (its links clickable) and `cast`
  */
-export const DETAIL_BLOCKS = { head: ['facts', 'genres'], body: ['fields', 'text', 'about'] };
+export const DETAIL_BLOCKS = { head: ['facts', 'genres'], body: ['fields', 'recipe', 'text', 'about'] };
 
 /** The options a search section may set, and nothing else. contract.js checks them. */
 export const SEARCH_OPTIONS = ['label', 'kind', 'shelf', 'only', 'delay', 'filters', 'failMessage', 'query'];
@@ -45,7 +48,7 @@ export const DEFAULTS = {
 	detail: 'poster'
 };
 
-/** @type {Record<string, { icon?: string, states?: Record<string, string>, layout?: string, order?: number, detail?: 'poster'|'compact' }>} */
+/** @type {Record<string, { icon?: string, states?: Record<string, string>, layout?: string, order?: number, detail?: 'poster'|'compact'|'icon'|'hero' }>} */
 export const RESULT_TYPES = {
 	document: {
 		icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>',
@@ -92,10 +95,12 @@ export const RESULT_TYPES = {
 		layout: 'grid', order: 10
 	},
 	recipe: {
-		icon: '<path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/>'
+		icon: '<path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/>',
+		detail: 'hero'
 	},
 	article: {
-		icon: '<path d="M15 18h-5"/><path d="M18 14h-8"/><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="10" y="6" rx="1"/>'
+		icon: '<path d="M15 18h-5"/><path d="M18 14h-8"/><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="10" y="6" rx="1"/>',
+		detail: 'icon'
 	},
 	// GitHub and Gitea rows: the glyph says what it is and its state, `meta.color` the state too.
 	repo: {
