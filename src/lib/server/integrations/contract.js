@@ -18,6 +18,18 @@ export const INTEGRATION_KEYS = [
 	'reminders', 'upcoming'
 ];
 
+// The keys each object inside an integration may set (its type in _types.js).
+export const OBJECT_KEYS = {
+	field: ['key', 'type', 'label', 'required', 'placeholder', 'help', 'helpUrl', 'fromOperatorDefault', 'options', 'default', 'advanced', 'hidden', 'trim', 'link'],
+	helpUrl: ['path', 'label'],
+	option: ['value', 'label', 'hex'],
+	test: ['path', 'method', 'body', 'check', 'rejected', 'ok'],
+	signIn: ['label', 'help', 'start', 'poll'],
+	actions: ['run'],
+	proxy: ['fetch', 'cacheControl', 'stream'],
+	widgets: ['label', 'description']
+};
+
 const FIELD_TYPES = ['url', 'text', 'secret', 'color'];
 const ID = /^[a-z][a-z0-9-]{0,31}$/;
 
@@ -70,6 +82,10 @@ function check(a) {
 	const fail = (why) => {
 		throw new Error(why);
 	};
+	const only = (obj, list, where) => {
+		const extra = Object.keys(obj || {}).filter((k) => !OBJECT_KEYS[list].includes(k));
+		if (extra.length) fail(`${where} sets ${extra.join(', ')}, which is not one of ${OBJECT_KEYS[list].join(', ')}`);
+	};
 	if (!a || typeof a !== 'object') fail('does not export an integration');
 	const unknown = Object.keys(a).filter((k) => !INTEGRATION_KEYS.includes(k));
 	if (unknown.length) fail(`sets ${unknown.join(', ')}, which is not part of the contract`);
@@ -80,11 +96,15 @@ function check(a) {
 	if (!Array.isArray(a.configSchema)) fail('needs a `configSchema` list');
 	for (const f of a.configSchema) {
 		if (!f?.key || !f.label || !FIELD_TYPES.includes(f.type)) fail(`field ${f?.key || '?'} needs a key, a label and a type of ${FIELD_TYPES.join(', ')}`);
+		only(f, 'field', `field ${f.key}`);
+		if (f.helpUrl != null) only(f.helpUrl, 'helpUrl', `field ${f.key} helpUrl`);
+		for (const o of f.options || []) only(o, 'option', `field ${f.key} option ${o?.value || '?'}`);
 	}
 	const test = a.test;
 	if (typeof test !== 'function' && !(test && typeof test === 'object' && typeof test.path === 'string')) {
 		fail('needs a `test`: a function, or `{ path, ok }` for the standard one');
 	}
+	if (typeof test === 'object') only(test, 'test', '`test`');
 	for (const [key, p] of Object.entries(a.searchProviders || {})) {
 		const extra = Object.keys(p || {}).filter((k) => !SEARCH_OPTIONS.includes(k));
 		if (extra.length) fail(`search section ${key} sets ${extra.join(', ')}, which is not a search option`);
@@ -96,10 +116,13 @@ function check(a) {
 	for (const [map, fn] of Object.entries(HOOK_MAPS)) {
 		for (const [key, entry] of Object.entries(a[map] || {})) {
 			if (typeof entry?.[fn] !== 'function') fail(`${map}.${key} needs a ${fn} function`);
+			if (OBJECT_KEYS[map]) only(entry, map, `${map}.${key}`);
 		}
 	}
 	for (const name of HOOKS.slice(1)) if (a[name] != null && typeof a[name] !== 'function') fail(`\`${name}\` must be a function`);
 	if (a.signIn && (typeof a.signIn.start !== 'function' || typeof a.signIn.poll !== 'function')) fail('`signIn` needs start and poll');
+	if (a.signIn) only(a.signIn, 'signIn', '`signIn`');
+	for (const [key, w] of Object.entries(a.widgets || {})) only(w, 'widgets', `widgets.${key}`);
 	if (a.linked != null) {
 		const l = a.linked;
 		if (!Array.isArray(l.to) || !l.to.length) fail('`linked` needs a `to` list of integration ids');

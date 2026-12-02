@@ -92,3 +92,32 @@ test('a result type is its row over the defaults, and an unknown kind is the def
 test('another contract version is refused', () => {
 	assert.throws(() => prepare({ ...minimal(), contract: 2 }), /written for contract 2/);
 });
+
+// One per object the file writes: a typo there would otherwise do nothing.
+const typo = {
+	field: (a) => (a.configSchema[0].helpURL = { path: '/settings', label: 'Settings' }),
+	helpUrl: (a) => (a.configSchema[0].helpUrl = { path: '/settings', label: 'Settings', baseKey: 'url' }),
+	option: (a) => a.configSchema.push({ key: 'color', type: 'color', label: 'Colour', options: [{ value: 'red', label: 'Red', color: '#f00' }] }),
+	test: (a) => (a.test.rejectd = 'Wrong key'),
+	signIn: (a) => (a.signIn = { label: 'Sign in', async start() {}, async poll() {}, pol() {} }),
+	actions: (a) => (a.actions = { save: { async run() {}, label: 'Save' } }),
+	proxy: (a) => (a.proxy = { thumbnail: { async fetch() {}, defaultCacheControl: 'max-age=60' } }),
+	widgets: (a) => (a.widgets = { player: { label: 'Player', descripton: 'Plays' } })
+};
+const named = {
+	field: /field url sets helpURL/,
+	helpUrl: /field url helpUrl sets baseKey/,
+	option: /field color option red sets color/,
+	test: /`test` sets rejectd/,
+	signIn: /`signIn` sets pol/,
+	actions: /actions\.save sets label/,
+	proxy: /proxy\.thumbnail sets defaultCacheControl/,
+	widgets: /widgets\.player sets descripton/
+};
+for (const [list, write] of Object.entries(typo)) {
+	test(`an unknown key in a ${list} entry fails with the place and the key named`, () => {
+		const a = minimal();
+		write(a);
+		assert.throws(() => prepare(a), named[list]);
+	});
+}
