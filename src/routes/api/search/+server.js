@@ -63,7 +63,8 @@ export async function POST({ cookies, url, request, fetch }) {
 
 	// A 401 or 403 from the app means the stored key no longer works, whatever
 	// the adapter then throws; the search bar points the user to Configure.
-	// GitHub answers 403 when out of requests too, which a new key won't fix.
+	// GitHub answers 403 when out of requests too (no requests left, or its
+	// secondary limit's retry-after), which a new key won't fix.
 	let rejected = false;
 	const upstream = withDeadline(fetch, UPSTREAM_TIMEOUT_MS);
 	let timer;
@@ -77,7 +78,8 @@ export async function POST({ cookies, url, request, fetch }) {
 			...(filter ? { filter } : {}),
 			fetch: async (input, init) => {
 				const res = await upstream(input, init);
-				if ((res.status === 401 || res.status === 403) && res.headers.get('x-ratelimit-remaining') !== '0') rejected = true;
+				const limited = res.headers.get('x-ratelimit-remaining') === '0' || res.headers.has('retry-after');
+				if ((res.status === 401 || res.status === 403) && !limited) rejected = true;
 				return res;
 			}
 		});

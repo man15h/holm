@@ -57,7 +57,9 @@ export function arrangeProviderSections(sections) {
 			layout: 'poster',
 			kind: 'media',
 			loading: mediaSections.some((s) => s.loading),
-			error: mediaSections.filter((s) => s.error).map((s) => `${s.label}: ${s.error}`).join(' · '),
+			// A rejected key already names its app, and keeps its Configure.
+			error: mediaSections.filter((s) => s.error).map((s) => (s.configure ? s.error : `${s.label}: ${s.error}`)).join(' · '),
+			configure: mediaSections.find((s) => s.error && s.configure)?.configure || null,
 			items: [...titles, ...mediaSections.flatMap((s) => s.items.filter((it) => it.more))]
 		};
 		provSections.splice(provSections.indexOf(mediaSections[0]), 0, shelf);
