@@ -27,7 +27,7 @@ const POSTER_HEIGHT = 520;
 // Jellyfin item ids are GUIDs, serialised as 32 hex chars (or dashed).
 const ITEM_ID = /^(?:[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
-/** @type {import('./_types.js').Integration} */
+/** @type {import('./_types.js').IntegrationFile} */
 export default ({ fields, image, HttpError }) => ({
 	contract: 1,
 	id: 'jellyfin',

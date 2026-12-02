@@ -9,7 +9,7 @@
 // Komga ids are TSIDs: letters and digits only.
 const SERIES_ID = /^[A-Za-z0-9]{1,32}$/;
 
-/** @type {import('./_types.js').Integration} */
+/** @type {import('./_types.js').IntegrationFile} */
 export default ({ auth, fields, image }) => ({
 	contract: 1,
 	id: 'komga',

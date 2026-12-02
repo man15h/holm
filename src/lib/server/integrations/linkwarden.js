@@ -6,7 +6,7 @@
 
 const LINK_ID = /^\d+$/;
 
-/** @type {import('./_types.js').Integration} */
+/** @type {import('./_types.js').IntegrationFile} */
 export default ({ auth, fields, image }) => ({
 	contract: 1,
 	id: 'linkwarden',

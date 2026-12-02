@@ -174,7 +174,7 @@ Then enable it like any other, under `integrations:` with the same id (see [Enab
 
 ### The parts
 
-The file default-exports a function. Holm calls it once at start with the toolkit and checks what it returns against the contract; a file that doesn't fit is skipped with a log line naming the reason, and the rest of Holm runs on.
+The file default-exports a function. Holm calls it once at start with the toolkit and checks what it returns against the contract; a file that doesn't fit is skipped with a log line naming the reason, and the rest of Holm runs on. It sets only the keys named here and in [`_types.js`](../src/lib/server/integrations/_types.js): any other, a typo such as `searchProvider` included, fails the check with the key named.
 
 - **`contract: 1`** — the version of the contract the file is written to. Holm refuses a file written to another version, rather than misreading it.
 - **`auth`** — how requests sign in, named once: `auth.bearer('token')`, `auth.token('token')`, `auth.header('x-api-key', 'apiKey')`, `auth.basic('username', 'password')` or `auth.cookie('session')`. The argument is the config field holding the value.

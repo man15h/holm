@@ -12,7 +12,7 @@ function formatDate(iso) {
 	return d.toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-/** @type {import('./_types.js').Integration} */
+/** @type {import('./_types.js').IntegrationFile} */
 export default ({ auth, fields }) => ({
 	contract: 1,
 	id: 'papra',

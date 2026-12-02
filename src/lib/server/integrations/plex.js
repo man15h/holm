@@ -32,7 +32,7 @@ const DIGITS = /^\d+$/;
 // A proxied image: "<ratingKey>-<version>".
 const IMAGE_ID = /^\d+-\d+$/;
 
-/** @type {import('./_types.js').Integration} */
+/** @type {import('./_types.js').IntegrationFile} */
 export default ({ fields, image, HttpError }) => ({
 	contract: 1,
 	id: 'plex',

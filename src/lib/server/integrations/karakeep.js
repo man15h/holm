@@ -6,7 +6,7 @@
 //   - searchProviders.tags, .lists — only under !b: picking one searches
 //     inside it
 
-/** @type {import('./_types.js').Integration} */
+/** @type {import('./_types.js').IntegrationFile} */
 export default ({ auth, fields, image }) => ({
 	contract: 1,
 	id: 'karakeep',

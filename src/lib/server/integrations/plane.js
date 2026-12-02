@@ -33,7 +33,7 @@ const PRIORITY = {
 };
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** @type {import('./_types.js').Integration} */
+/** @type {import('./_types.js').IntegrationFile} */
 export default ({ auth, fields }) => ({
 	contract: 1,
 	id: 'plane',

@@ -41,7 +41,7 @@ const MEDIA_LABEL = { movie: 'Movie', tv: 'Show' };
 const POSTER_PATH = /^\/[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp)$/;
 const POSTER_FILE = /^[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp)$/;
 
-/** @type {import('./_types.js').Integration} */
+/** @type {import('./_types.js').IntegrationFile} */
 export default ({ auth, fields, image, HttpError }) => ({
 	contract: 1,
 	id: 'seerr',

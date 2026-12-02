@@ -1,10 +1,11 @@
 // The integration contract, version 1.
 //
-// An integration is one plain module. It default-exports a function that
-// takes the toolkit (`Toolkit`, from kit.js) and returns an `Integration`,
-// or the `Integration` itself when it needs nothing from the toolkit. Holm
+// An integration is one plain module. Its default export is an
+// `IntegrationFile`: a function that takes the toolkit (`Toolkit`, from
+// kit.js) and returns an `Integration`, or the `Integration` itself when it
+// needs nothing from the toolkit. It sets the keys below and no others. Holm
 // checks it against this contract when it starts (contract.js) and skips one
-// that doesn't fit, with a log line.
+// that doesn't fit, with a log line naming the reason.
 //
 // `contract` must be the version below. A change that would break an
 // integration written to it raises the version; adding an optional key does
@@ -230,6 +231,11 @@
  * @property {boolean} [widgetsOnConnect]  Turn the widgets switch on when the user first connects (where the operator allows widgets); otherwise it starts off
  * @property {(ctx: AdapterContext & { timeZone: string }) => Promise<Reminder[]>} [reminders]  Reminders due in the next day, or already due for an event not yet over, for GET /api/reminders; asked only while the user's widgets switch is on
  * @property {(ctx: AdapterContext & { timeZone: string }) => Promise<UpcomingEvent[]>} [upcoming]  The next events, still on now to a week ahead, for GET /api/upcoming; asked only while the user's widgets switch is on
+ */
+
+/**
+ * @typedef {Integration | ((kit: Toolkit) => Integration)} IntegrationFile
+ * What an integration file default-exports, and the type to annotate it with.
  */
 
 /** @typedef {Integration} IntegrationAdapter  The name before contract 1 */

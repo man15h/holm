@@ -22,7 +22,7 @@ const THUMB = 'mqdefault.jpg';
 // YouTube video ids: 11 chars of base64url.
 const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 
-/** @type {import('./_types.js').Integration} */
+/** @type {import('./_types.js').IntegrationFile} */
 export default ({ image }) => ({
 	contract: 1,
 	id: 'invidious',

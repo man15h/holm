@@ -3,7 +3,7 @@
 // Surfaces:
 //   - searchProviders.articles — full-text search over the user's feed entries
 
-/** @type {import('./_types.js').Integration} */
+/** @type {import('./_types.js').IntegrationFile} */
 export default ({ auth, fields }) => ({
 	contract: 1,
 	id: 'miniflux',

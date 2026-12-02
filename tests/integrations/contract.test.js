@@ -1,0 +1,39 @@
+// Unit tests for the contract check Holm runs on every integration at start:
+// a key the contract doesn't name fails, with the key in the reason.
+// Run: npm test
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { prepare } from '../../src/lib/server/integrations/contract.js';
+
+const minimal = () => ({
+	contract: 1,
+	id: 'example',
+	name: 'Example',
+	description: 'An example',
+	configSchema: [{ key: 'url', type: 'url', label: 'URL' }],
+	test: { path: '/api/me' },
+	searchProviders: { items: { label: 'Items', async query() { return { results: [] }; } } }
+});
+
+test('a file that fits the contract is readied', () => {
+	const ready = prepare(minimal);
+	assert.equal(ready.id, 'example');
+	assert.equal(ready.searchProviders.items.mode, 'inline');
+});
+
+test('a top-level key outside the contract fails with the key named', () => {
+	const { searchProviders, ...rest } = minimal();
+	assert.throws(() => prepare({ ...rest, searchProvider: searchProviders }), /sets searchProvider, which is not part of the contract/);
+});
+
+test('a search option outside the list fails with the option named', () => {
+	const a = minimal();
+	a.searchProviders.items.kinds = 'document';
+	assert.throws(() => prepare(a), /search section items sets kinds, which is not a search option/);
+});
+
+test('another contract version is refused', () => {
+	assert.throws(() => prepare({ ...minimal(), contract: 2 }), /written for contract 2/);
+});

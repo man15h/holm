@@ -11,7 +11,7 @@
 
 const SERIES_ID = /^\d{1,10}$/;
 
-/** @type {import('./_types.js').Integration} */
+/** @type {import('./_types.js').IntegrationFile} */
 export default ({ auth, fields, HttpError }) => ({
 	contract: 1,
 	id: 'kavita',

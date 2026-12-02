@@ -41,7 +41,7 @@ const searchBlockedUntil = new Map(); // token → ms since the epoch
 const inFlight = new Map();
 const issues = issueCache();
 
-/** @type {import('./_types.js').Integration} */
+/** @type {import('./_types.js').IntegrationFile} */
 export default ({ auth, fields }) => ({
 	contract: 1,
 	id: 'github',
