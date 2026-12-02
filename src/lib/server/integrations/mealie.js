@@ -54,7 +54,7 @@ export default ({ auth, fields, image }) => ({
 						href: `${api.base}/g/${group}/r/${encodeURIComponent(recipe.slug)}`,
 						meta: { kind: 'recipe' }
 					})),
-					more: `${base}/g/${group}?${new URLSearchParams({ search: trimmed })}`
+					more: `${api.base}/g/${group}?${new URLSearchParams({ search: trimmed })}`
 				};
 			}
 		}

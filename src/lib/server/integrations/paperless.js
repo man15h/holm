@@ -53,7 +53,7 @@ export default ({ auth, fields, image }) => ({
 						href: `${api.base}/documents/${doc.id}/details`,
 						meta: { kind: 'document' }
 					})),
-					more: `${base}/documents?${new URLSearchParams({ query: trimmed })}`
+					more: `${api.base}/documents?${new URLSearchParams({ query: trimmed })}`
 				};
 			}
 		}

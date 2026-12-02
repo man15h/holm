@@ -53,7 +53,7 @@ export default ({ auth, fields, image }) => ({
 						href: `${api.base}/series/${series.id}`,
 						meta: { kind: 'media' }
 					})),
-					more: `${base}/search?${new URLSearchParams({ q: trimmed })}`
+					more: `${api.base}/search?${new URLSearchParams({ q: trimmed })}`
 				};
 			}
 		}

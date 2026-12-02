@@ -61,7 +61,7 @@ export default ({ auth, fields, image }) => ({
 							takenAt: asset.fileCreatedAt || asset.localDateTime || null
 						}
 					})),
-					more: `${base}/search?${new URLSearchParams({ query: JSON.stringify({ query: trimmed }) })}`
+					more: `${api.base}/search?${new URLSearchParams({ query: JSON.stringify({ query: trimmed }) })}`
 				};
 			}
 		}
