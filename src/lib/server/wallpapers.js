@@ -134,10 +134,25 @@ export function wallpaperVersion(w = {}) {
 }
 
 // The wallpaper of the day, 1 to the count, picked in the server's time zone.
+// Days are counted as serverDay() counts them, so the pick changes at the
+// same midnight as the day in the URL, summer time included.
 export function todayIndex(count, now = new Date()) {
 	if (!count) return 0;
-	const dayOfYear = Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86400000);
+	const dayOfYear = serverDay(now) - serverDay(new Date(now.getFullYear(), 0, 1)) + 1;
 	return (dayOfYear % count) + 1;
+}
+
+// The server's day as a count of days, which ticks over at its midnight,
+// and the milliseconds until it next does. The dashboard puts the day in
+// "today" URLs, so a new day is never answered from the cache.
+export function serverDay(now = new Date()) {
+	return Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000);
+}
+
+export function msToNextDay(now = new Date()) {
+	const next = new Date(now);
+	next.setHours(24, 0, 0, 0);
+	return next.getTime() - now.getTime();
 }
 
 // "today" or a number from the request, as an index from 1 to the count,
@@ -249,9 +264,10 @@ export async function wallpaperResponse(w = {}, id, size, { signedIn, fetchFn } 
 	const n = parseIndex(id, wallpaperCount(w));
 	const image = n && (await loadWallpaper(w, n, SIZES[size], fetchFn));
 	if (!image) return new Response('Not found', { status: 404 });
-	// "today" changes at midnight. Numbered URLs carry wallpaperVersion, so
-	// they can be kept a week. Signed-in images stay out of shared caches.
-	const cache = isPublic ? 'public, max-age=3600' : 'private, max-age=604800, stale-while-revalidate=86400';
+	// "today" changes at midnight, at every size, so it is kept an hour.
+	// Numbered URLs carry wallpaperVersion, so they can be kept a week.
+	// Signed-in images stay out of shared caches.
+	const cache = isPublic ? 'public, max-age=3600' : id === 'today' ? 'private, max-age=3600' : 'private, max-age=604800, stale-while-revalidate=86400';
 	return new Response(image.body, {
 		headers: { 'Content-Type': image.type, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': cache }
 	});

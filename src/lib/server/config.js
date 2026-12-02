@@ -10,7 +10,7 @@ import { substituteEnvVars } from './envVars.js';
 import { searchOnFocusError } from '../searchOnFocus.js';
 import { searchLookError } from '../searchLook.js';
 import { themeBackgroundError } from '../themeBackground.js';
-import { wallpapersError, wallpaperCount, wallpaperVersion, hasResizer } from './wallpapers.js';
+import { wallpapersError, wallpaperCount, wallpaperVersion, hasResizer, serverDay, msToNextDay } from './wallpapers.js';
 import { healthError, healthSource, appHealth } from './health/config.js';
 
 let _config = null;
@@ -173,11 +173,12 @@ async function loadPrivacyHtml(privacy) {
 }
 
 // The picker needs only the switch and how many there are, never the source.
+// day and nextDayIn let an open dashboard move on to the next day's wallpaper.
 function clientWallpapers(config) {
 	const enabled = config.wallpapers?.enabled ?? false;
 	const w = config.wallpapers || {};
 	if (!enabled) return { enabled, count: 0, resized: false };
-	return { enabled, count: wallpaperCount(w), v: wallpaperVersion(w), resized: hasResizer(w) };
+	return { enabled, count: wallpaperCount(w), v: wallpaperVersion(w), resized: hasResizer(w), day: serverDay(), nextDayIn: msToNextDay() };
 }
 
 // Returns a client-safe subset (no secrets).
