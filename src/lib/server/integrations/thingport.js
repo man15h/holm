@@ -28,7 +28,6 @@ export default ({ auth, fields }) => ({
 	contract: 1,
 	id: 'thingport',
 	name: 'Thingport',
-	icon: 'di:thingport',
 	shortcut: 'tp',
 	description: '3D model library — search models, collections and tags',
 	auth: auth.bearer('token'),

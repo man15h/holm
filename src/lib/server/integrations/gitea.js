@@ -27,7 +27,6 @@ export default ({ auth, fields }) => ({
 	contract: 1,
 	id: 'gitea',
 	name: 'Gitea',
-	icon: 'di:gitea',
 	shortcut: 'gt',
 	description: 'Your repositories, issues and pull requests',
 	auth: auth.bearer('apiKey'),

@@ -34,6 +34,8 @@ export function prepare(exported) {
 	const adapter = typeof exported === 'function' ? exported(kit) : exported;
 	check(adapter);
 	const ready = { ...adapter };
+	// Left out, the icon is the Dashboard Icons entry named like the id; `null` means none.
+	if (ready.icon === undefined) ready.icon = `di:${adapter.id}`;
 	if (typeof adapter.test === 'object') ready.test = connectionTest(adapter, adapter.test);
 	const wrap = (fn) => (ctx) => {
 		const full = { ...ctx };

@@ -32,7 +32,6 @@ export default ({ fields, HttpError }) => ({
 	contract: 1,
 	id: 'navidrome',
 	name: 'Navidrome',
-	icon: 'di:navidrome',
 	shortcut: 'nd',
 	description: 'Music server — search artists, albums, playlists and songs',
 

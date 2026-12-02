@@ -11,7 +11,6 @@ export default ({ auth, fields, image }) => ({
 	contract: 1,
 	id: 'karakeep',
 	name: 'Karakeep',
-	icon: 'di:karakeep',
 	shortcut: 'b',
 	description: 'Bookmark manager with full-text search',
 	auth: auth.bearer('apiKey'),

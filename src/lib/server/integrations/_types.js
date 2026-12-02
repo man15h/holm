@@ -226,7 +226,7 @@
  * @property {1} contract                                      The contract version this file is written to
  * @property {string} id                                       Must match the config.yml key: lowercase letters, digits, dashes
  * @property {string} name                                     Display name
- * @property {string} [icon]                                   Fallback icon — normally resolved from the app with the same id in config.yml
+ * @property {string|null} [icon]                              Fallback icon — normally resolved from the app with the same id in config.yml. Left out, `di:<id>` (the Dashboard Icons entry named like the id; the name's first letter if there is none); `null` for no icon
  * @property {string} [shortcut]                               What the user types after `!` to scope the search bar to this app; defaults to none
  * @property {string} description                              One-line summary
  * @property {(config: object) => object} [auth]               From the toolkit's `auth`: the headers `ctx.api` signs requests with

@@ -27,7 +27,6 @@ export default ({ image }) => ({
 	contract: 1,
 	id: 'invidious',
 	name: 'Invidious',
-	icon: 'di:invidious',
 	shortcut: 'yt',
 	description: 'YouTube front end — search videos',
 	shared: true,

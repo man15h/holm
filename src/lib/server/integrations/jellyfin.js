@@ -32,7 +32,6 @@ export default ({ fields, image, HttpError }) => ({
 	contract: 1,
 	id: 'jellyfin',
 	name: 'Jellyfin',
-	icon: 'di:jellyfin',
 	shortcut: 'jf',
 	description: 'Media server — search movies, shows and music',
 	auth: (config) => authHeaders(config),

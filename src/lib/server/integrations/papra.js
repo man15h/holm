@@ -17,7 +17,6 @@ export default ({ auth, fields }) => ({
 	contract: 1,
 	id: 'papra',
 	name: 'Papra',
-	icon: 'di:papra',
 	shortcut: 'papra',
 	description: 'Document management with full-text search',
 	auth: auth.bearer('token'),
