@@ -222,8 +222,8 @@
 						{#if field.help}
 							<div class="field-help text-[0.7rem] text-content-dim mt-1.5 leading-relaxed">{@html marked.parse(field.help)}</div>
 						{/if}
-						{#if field.helpUrl && form[field.helpUrl.baseKey]}
-							<a href="{form[field.helpUrl.baseKey]}{field.helpUrl.path}" target="_blank" rel="noopener noreferrer" class="inline-block text-[0.7rem] text-blue-400 hover:text-blue-300 mt-1 no-underline hover:underline">{field.helpUrl.label} ↗</a>
+						{#if field.helpUrl && form.url}
+							<a href="{form.url}{field.helpUrl.path}" target="_blank" rel="noopener noreferrer" class="inline-block text-[0.7rem] text-blue-400 hover:text-blue-300 mt-1 no-underline hover:underline">{field.helpUrl.label} ↗</a>
 						{/if}
 					{/if}
 				</label>

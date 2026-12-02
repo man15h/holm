@@ -23,7 +23,7 @@
  * @property {boolean} [required]               Defaults to false
  * @property {string} [placeholder]
  * @property {string} [help]                    Small helper text shown under the field
- * @property {{ baseKey: string, path: string, label: string }} [helpUrl]  Clickable link built from config[baseKey] + path
+ * @property {{ path: string, label: string }} [helpUrl]  A link to that path on the `url` field
  * @property {string} [fromOperatorDefault]     If set, the form pre-fills from `integrations.<id>.<value>` in config.yml
  * @property {{ value: string, label: string, hex: string }[]} [options]  The swatches of a 'color' field; the value stored is `value`
  * @property {string} [default]                 Shown, and saved, when the field has no value yet
@@ -66,7 +66,6 @@
  * @property {{ label: string, params: object }} [filter]  A tag, list or folder to search inside: picking the result scopes the bar to `<app> › label` and asks the app's `filters` providers again with `params` as `filter`; `href` moves to "Open in <app>"
  * @property {Object} [meta]
  * @property {string} [meta.kind]               A key of RESULT_TYPES (resultTypes.js): picks the icon, layout, section order and detail style; anything else shows as 'other'. Left out, the result takes its section's `kind`
- * @property {string} [meta.takenAt]
  * @property {string} [meta.duration]         A video's length, shown on its thumbnail, e.g. '2:32'
  * @property {string} [meta.info]             A third line under a video's title, e.g. '9.2M views · 12 years ago'
  * @property {string} [meta.color]              A hex color the result's icon is tinted with (a calendar event's account)
@@ -104,7 +103,7 @@
 
 /**
  * @typedef {Object} SearchProvider
- * @property {string} label                     Shown in the provider switcher dropdown
+ * @property {string} label                     The section's heading in the search panel
  * The keys a search section may set are exactly these (SEARCH_OPTIONS in
  * resultTypes.js); any other key fails the check at start.
  * @property {string} [kind]                   A key of RESULT_TYPES: the section's layout and place before its results arrive, and the kind of each result that sets no `meta.kind` (posters, photos, videos show placeholders of that shape). `video` lays out 16:9 tiles with `meta.duration` on the art and `meta.info` under the title; `music` compact cover-and-title cards
@@ -194,7 +193,7 @@
  * browser with content-type and cache headers preserved.
  *
  * @property {(ctx: AdapterContext & { params: Record<string,string>, request: Request }) => Promise<Response>} fetch
- * @property {string} [defaultCacheControl]                    Cache-Control header to set if upstream doesn't provide one
+ * @property {string} [cacheControl]                           Cache-Control header to set if upstream doesn't provide one
  * @property {boolean} [stream]                                 Audio or video: the deadline covers the response headers only, so the body can play for as long as it lasts
  */
 
@@ -233,39 +232,57 @@
  */
 
 /**
- * @typedef {Object} Integration
+ * @typedef {Object} IntegrationIdentity
+ * Who it is: its id, name and icon.
  * @property {1} contract                                      The contract version this file is written to
  * @property {string} id                                       Must match the config.yml key: lowercase letters, digits, dashes
  * @property {string} name                                     Display name
  * @property {string|null} [icon]                              Fallback icon — normally resolved from the app with the same id in config.yml. Left out, `di:<id>` (the Dashboard Icons entry named like the id; the name's first letter if there is none); `null` for no icon
  * @property {string} [shortcut]                               What the user types after `!` to scope the search bar to this app; defaults to none
  * @property {string} description                              One-line summary
+ */
+
+/**
+ * @typedef {Object} IntegrationConnecting
+ * How a user connects: the form, the auth, the test and sign-in.
+ * @property {ConfigField[]} configSchema                      Fields rendered in the connect form
  * @property {(config: object) => object} [auth]               From the toolkit's `auth`: the headers `ctx.api` signs requests with
  * @property {string | ((config: object) => string)} [baseUrl] Where `ctx.api` points, when not the `url` field (a fixed host such as GitHub's API)
- * @property {ConfigField[]} configSchema                      Fields rendered in the connect form
  * @property {((ctx: AdapterContext) => Promise<TestResult>) | ConnectionTest} test  A function, or the standard test
  * @property {SignIn} [signIn]                                 Replaces the Test/Connect buttons with a code-approval flow
  * @property {(ctx: AdapterContext) => Promise<void>} [signOut]  Best-effort token revoke on disconnect
- * @property {Linked} [linked]                               Signs in through another integration's connection (Seerr through Jellyfin or Plex)
- * @property {Record<string, Action>} [actions]             Writes triggered from search results
- * @property {(ctx: AdapterContext & { params: object }) => Promise<Details | null>} [details]  Detail view for a result's `detail` params; null when they're invalid
- * @property {(ctx: AdapterContext & { params: object }) => Promise<Array<{ title: string, artist?: string, duration?: number, stream: string, cover?: string }> | null>} [queue]  The tracks for a result's `meta.queue` params, in play order, shaped like `meta.track`; null when the params are invalid
+ * @property {Linked} [linked]                                 Signs in through another integration's connection (Seerr through Jellyfin or Plex)
  * @property {(ctx: { config: object }) => object} [prepareConfig]  Rewrites the merged config just before it is saved, e.g. swapping a password for a derived token
- * @property {Record<string, SearchProvider>} [searchProviders]
- * @property {Record<string, ProxyHandler>} [proxy]            Optional proxy handlers keyed by name (e.g. 'thumbnail')
- * @property {Record<string, { label: string, description?: string }>} [widgets]  Widgets behind the `widgets` surface, e.g. Navidrome's player; the user's switch is `surfaces.widgets`
  * @property {boolean} [shared]  The operator's, not the user's: every user is connected to the URL in config.yml (`fromOperatorDefault` fields), with nothing to connect; only the user's Use for switches are stored; hidden until the operator sets `default_url`
  * @property {boolean} [multiAccount]  The user can add more accounts under the first (up to 5), stored as `config.accounts`: each a config of the same schema plus an `id`, checked and redacted like the first. The adapter reads them all (see accountsOf in caldav.js)
+ */
+
+/**
+ * @typedef {Object} IntegrationSearch
+ * What the search bar asks, and what its results can do.
+ * @property {Record<string, SearchProvider>} [searchProviders]
+ * @property {(ctx: AdapterContext & { params: object }) => Promise<Details | null>} [details]  Detail view for a result's `detail` params; null when they're invalid
+ * @property {Record<string, Action>} [actions]             Writes triggered from search results
+ * @property {(ctx: AdapterContext & { params: object }) => Promise<Array<{ title: string, artist?: string, duration?: number, stream: string, cover?: string }> | null>} [queue]  The tracks for a result's `meta.queue` params, in play order, shaped like `meta.track`; null when the params are invalid
+ * @property {Record<string, ProxyHandler>} [proxy]            Optional proxy handlers keyed by name (e.g. 'thumbnail')
+ */
+
+/**
+ * @typedef {Object} IntegrationWidgets
+ * What it adds behind the `widgets` surface.
+ * @property {Record<string, { label: string, description?: string }>} [widgets]  Widgets behind the `widgets` surface, e.g. Navidrome's player; the user's switch is `surfaces.widgets`
  * @property {boolean} [widgetsOnConnect]  Turn the widgets switch on when the user first connects (where the operator allows widgets); otherwise it starts off
  * @property {(ctx: AdapterContext & { timeZone: string }) => Promise<Reminder[]>} [reminders]  Reminders due in the next day, or already due for an event not yet over, for GET /api/reminders; asked only while the user's widgets switch is on
  * @property {(ctx: AdapterContext & { timeZone: string }) => Promise<UpcomingEvent[]>} [upcoming]  The next events, still on now to a week ahead, for GET /api/upcoming; asked only while the user's widgets switch is on
  */
 
 /**
+ * @typedef {IntegrationIdentity & IntegrationConnecting & IntegrationSearch & IntegrationWidgets} Integration
+ */
+
+/**
  * @typedef {Integration | ((kit: Toolkit) => Integration)} IntegrationFile
  * What an integration file default-exports, and the type to annotate it with.
  */
-
-/** @typedef {Integration} IntegrationAdapter  The name before contract 1 */
 
 export {};

@@ -60,7 +60,7 @@ export default ({ auth, fields }) => ({
 		// Not the toolkit's `image`: the API returns the icon as JSON with a
 		// data URL, not as an image.
 		icon: {
-			defaultCacheControl: 'private, max-age=86400',
+			cacheControl: 'private, max-age=86400',
 			async fetch({ api, params }) {
 				const id = params.path?.[0];
 				if (!id || !/^\d+$/.test(id)) {
