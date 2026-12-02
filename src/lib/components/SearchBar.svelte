@@ -412,10 +412,12 @@
 		actionState = { ...actionState, [key]: { ok: res.ok, message: res.message } };
 	}
 
-	// The poster's button: Request, then a disabled Requested once it's in
-	// (or when Seerr already has a request for the title).
+	// A result's action button: its label, then disabled with the action's
+	// own message once it's done (Seerr: Request, then Requested), or
+	// Requested when Seerr already has a request for the title.
 	function resultAction(key, p, r) {
-		if (actionState[key]?.ok || r.meta?.requested) return { label: 'Requested', done: true };
+		if (actionState[key]?.ok) return { label: actionState[key].message, done: true };
+		if (r.meta?.requested) return { label: 'Requested', done: true };
 		if (!r.action) return null;
 		return {
 			label: r.action.label,
