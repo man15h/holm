@@ -455,8 +455,8 @@
 		return null;
 	}
 
-	// A result's buttons, in BUTTONS order: the ones its type lists
-	// (resultTypes.js), and the ones it brings itself. With the player widget
+	// A result's buttons, in BUTTONS order: the three links, and the ones
+	// it brings itself. With the player widget
 	// on, a song, album or playlist plays in the corner player and opening it
 	// in its app moves to second; a tag or list searches inside it first.
 	function resultActions(key, p, r) {
@@ -471,8 +471,7 @@
 			action: extra?.run && extra
 		};
 		const links = { open, 'open-other-tab': other, 'copy-link': copy };
-		const listed = resultType(r.meta?.kind).buttons;
-		return BUTTONS.map((b) => own[b] || (listed.includes(b) && links[b])).filter(Boolean);
+		return BUTTONS.map((b) => own[b] || links[b]).filter(Boolean);
 	}
 
 	function drillIn(p, r) {

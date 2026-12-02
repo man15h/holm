@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { prepare } from '../../src/lib/server/integrations/contract.js';
+import { resultType, DEFAULTS } from '../../src/lib/integrations/resultTypes.js';
 
 const minimal = () => ({
 	contract: 1,
@@ -77,6 +78,15 @@ test('linked groups to, connect and via, and the old three names fail', async ()
 	for (const old of ['linkedTo', 'connectFromLinked', 'linkedVia']) {
 		assert.throws(() => prepare({ ...minimal(), [old]: [] }), new RegExp(`sets ${old}, which is not part of the contract`));
 	}
+});
+
+test('a result type is its row over the defaults, and an unknown kind is the defaults', () => {
+	assert.deepEqual(resultType('other'), DEFAULTS);
+	assert.deepEqual(resultType('nope'), DEFAULTS);
+	assert.deepEqual(resultType(undefined), DEFAULTS);
+	assert.deepEqual(resultType('file'), { ...DEFAULTS, order: 1 });
+	assert.equal(resultType('music').layout, 'tracks');
+	assert.equal(resultType('music').detail, 'poster');
 });
 
 test('another contract version is refused', () => {
