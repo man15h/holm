@@ -31,7 +31,8 @@ function fakeVikunja({
 	projects = [{ id: 1, title: 'Inbox' }, { id: 4, title: 'Work' }],
 	tasks = [],
 	task = null,
-	create = null // status the PUT answers with, or a body when all is well
+	create = null, // status the PUT answers with, or a body when all is well
+	save = null // status a task update answers with, or a thrown error
 } = {}) {
 	const calls = [];
 	const created = { id: 99, title: '', project_id: 1 };
@@ -44,6 +45,12 @@ function fakeVikunja({
 		if (u.pathname === '/api/v1/projects') return json(projects);
 		if (u.pathname === '/api/v1/tasks') return json(tasks);
 		const detail = /^\/api\/v1\/tasks\/(\d+)$/.exec(u.pathname);
+		if (detail && init.method === 'POST') {
+			if (save instanceof Error) throw save;
+			if (typeof save === 'number') return json({}, save);
+			Object.assign(task, JSON.parse(init.body));
+			return json(task);
+		}
 		if (detail) return task && task.id === Number(detail[1]) ? json(task) : new Response('', { status: 404 });
 		const put = /^\/api\/v1\/projects\/(\d+)\/tasks$/.exec(u.pathname);
 		if (put) {
@@ -203,9 +210,9 @@ test('a task opens with its facts: identifier, dates, due warning, people', asyn
 			updated: iso(2026, 11, 3),
 			due_date: day(-3),
 			priority: 4,
-			percent_done: 60,
+			percent_done: 0.6,
 			project_id: 4,
-			labels: [{ title: 'garden', hex_color: '#0f0f0f' }, { title: 'autumn', hex_color: 'not-a-color' }],
+			labels: [{ title: 'garden', hex_color: '0f0f0f' }, { title: 'shed', hex_color: '#e8445a' }, { title: 'autumn', hex_color: 'not-a-color' }, { title: 'plain', hex_color: '' }],
 			assignees: [{ username: 'mp', name: 'Mia Pawellek' }]
 		},
 		projects: [{ id: 1, title: 'Inbox' }, { id: 4, title: 'Work' }]
@@ -221,7 +228,7 @@ test('a task opens with its facts: identifier, dates, due warning, people', asyn
 		Due: { label: 'Due', value: `${shortDate(day(-3))} · 3 days late`, warn: true },
 		Priority: { label: 'Priority', value: 'Urgent', color: '#ef4444' },
 		Progress: { label: 'Progress', value: '60% done' },
-		Labels: { label: 'Labels', chips: [{ text: 'garden', color: '#0f0f0f' }, { text: 'autumn', color: null }] },
+		Labels: { label: 'Labels', chips: [{ text: 'garden', color: '#0f0f0f' }, { text: 'shed', color: '#e8445a' }, { text: 'autumn', color: null }, { text: 'plain', color: null }] },
 		Assignees: { label: 'Assignees', chips: [{ text: 'Mia Pawellek', initials: 'MP' }] }
 	});
 	assert.equal(d.markdown, 'Paint it **green**.');
@@ -256,3 +263,69 @@ function shortDate(iso) {
 	const d = new Date(iso);
 	return d.toLocaleDateString('en', { day: 'numeric', month: 'short' });
 }
+
+// A description from Vikunja's editor with three boxes, one nested.
+const box = (checked, text, nested = '') =>
+	`<li data-checked="${checked}" data-type="taskItem"><label><input${checked ? ' checked="checked"' : ''} type="checkbox"><span></span></label><div><p>${text}</p>${nested}</div></li>`;
+const checklist = () =>
+	`<ul data-type="taskList">${box(false, 'milk')}${box(true, 'eggs', `<ul data-type="taskList">${box(false, 'free range')}</ul>`)}</ul>`;
+const listTask = () => ({ id: 5, title: 'Groceries', description: checklist(), done: false, priority: 2, project_id: 1, created: iso(2026, 11, 1) });
+const check = (v, params, token) => vikunja.actions.check.run({ config: config(token), params, fetch: v.fetch });
+
+test('check ticks only that item and sends the rest of the task back as it was', async () => {
+	const v = fakeVikunja({ task: listTask() });
+	assert.deepEqual(await check(v, { id: '5', index: 2, checked: true, text: 'free range' }, 't-check'), { ok: true, message: 'Saved' });
+	const post = v.calls.find((c) => c.method === 'POST');
+	assert.equal(post.path, '/api/v1/tasks/5');
+	const sent = JSON.parse(post.body);
+	assert.equal(sent.description, checklist().replace(box(false, 'free range'), box(true, 'free range')));
+	assert.deepEqual({ ...sent, description: null }, { ...listTask(), description: null });
+
+	// Already in that state: nothing is written.
+	const same = fakeVikunja({ task: listTask() });
+	assert.deepEqual(await check(same, { id: '5', index: 1, checked: true, text: 'eggs' }, 't-check2'), { ok: true, message: 'Saved' });
+	assert.ok(!same.calls.some((c) => c.method === 'POST'));
+});
+
+test('check refuses an item that moved and bad params, and names refusals', async () => {
+	const v = fakeVikunja({ task: listTask() });
+	assert.deepEqual(await check(v, { id: '5', index: 0, checked: true, text: 'eggs' }, 't-moved'), {
+		ok: false,
+		message: 'This task changed in Vikunja. Go back and open it again.'
+	});
+	assert.deepEqual(await check(v, { id: '5', index: 9, checked: true, text: 'milk' }, 't-moved'), {
+		ok: false,
+		message: 'This task changed in Vikunja. Go back and open it again.'
+	});
+	assert.ok(!v.calls.some((c) => c.method === 'POST'));
+
+	for (const params of [{}, { id: 'x5', index: 0, checked: true }, { id: '5', index: -1, checked: true }, { id: '5', index: 1.5, checked: true }, { id: '5', index: 0, checked: 'yes' }]) {
+		assert.deepEqual(await check(v, params, 't-bad'), { ok: false, message: 'Invalid checklist item' }, JSON.stringify(params));
+	}
+	assert.deepEqual(await vikunja.actions.check.run({ config: {}, params: { id: '5', index: 0, checked: true }, fetch: v.fetch }), { ok: false, message: 'Invalid checklist item' });
+
+	for (const status of [401, 403]) {
+		const refused = fakeVikunja({ task: listTask(), save: status });
+		assert.deepEqual(await check(refused, { id: '5', index: 0, checked: true, text: 'milk' }, `t-${status}`), {
+			ok: false,
+			message: 'Vikunja refused the change. The token needs tasks → update.'
+		});
+	}
+	const failed = fakeVikunja({ task: listTask(), save: 500 });
+	assert.deepEqual(await check(failed, { id: '5', index: 0, checked: true, text: 'milk' }, 't-500'), { ok: false, message: 'Vikunja answered 500' });
+});
+
+test('check names Vikunja being out of reach', async () => {
+	const down = async () => {
+		throw new TypeError('fetch failed');
+	};
+	assert.deepEqual(await vikunja.actions.check.run({ config: config('t-down'), params: { id: '5', index: 0, checked: true, text: 'milk' }, fetch: down }), {
+		ok: false,
+		message: 'Can’t reach Vikunja. Check the connection.'
+	});
+	const lost = fakeVikunja({ task: listTask(), save: new DOMException('timed out', 'TimeoutError') });
+	assert.deepEqual(await check(lost, { id: '5', index: 0, checked: true, text: 'milk' }, 't-lost'), {
+		ok: false,
+		message: 'Can’t reach Vikunja. Check the connection.'
+	});
+});
