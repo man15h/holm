@@ -7,8 +7,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import gitea from '../../src/lib/server/integrations/gitea.js';
-import github from '../../src/lib/server/integrations/github.js';
+import giteaModule from '../../src/lib/server/integrations/gitea.js';
+import githubModule from '../../src/lib/server/integrations/github.js';
+import { prepare } from '../../src/lib/server/integrations/contract.js';
+
+const gitea = prepare(giteaModule);
+const github = prepare(githubModule);
 
 const json = (body, headers = {}) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json', ...headers } });
 
@@ -27,7 +31,7 @@ function fakeGitea() {
 	const calls = [];
 	const fetch = async (url, init = {}) => {
 		const u = new URL(url);
-		calls.push({ path: u.pathname, search: u.searchParams, auth: init.headers?.Authorization });
+		calls.push({ path: u.pathname, search: u.searchParams, auth: init.headers?.authorization });
 		if (u.pathname === '/api/v1/user') return json({ login: 'sam-rivera' });
 		if (u.pathname === '/api/v1/repos/search') return json({ ok: true, data: giteaRepos });
 		if (u.pathname === '/api/v1/repos/issues/search') return json(giteaIssues);
@@ -39,11 +43,11 @@ function fakeGitea() {
 // Each test passes its own token: issue searches are cached per token.
 const config = (apiKey) => ({ url: 'https://gitea.example.com/', apiKey });
 
-test('Gitea connects with a token sent as `token`', async () => {
+test('Gitea connects with a token sent as Bearer', async () => {
 	const { fetch, calls } = fakeGitea();
 	assert.deepEqual(await gitea.test({ config: config('g-test'), fetch }), { ok: true, message: 'Connected as sam-rivera' });
 	assert.equal(calls[0].path, '/api/v1/user');
-	assert.equal(calls[0].auth, 'token g-test');
+	assert.equal(calls[0].auth, 'Bearer g-test');
 });
 
 test('Gitea sections split issues from PRs with GitHub\'s chips, from one issue search', async () => {

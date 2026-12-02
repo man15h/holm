@@ -119,84 +119,134 @@ After connecting, results from the app appear in the search bar. Typing `!<short
 
 ## Adding an integration
 
-An integration is one file plus one import line. The settings form, API routes and search bar discover it on their own.
+An integration is one file. It picks from fixed parts — an auth style, the standard fields and connection test, a client for the app's API, an image proxy — and returns its search sections. The settings form, API routes and search bar find it on their own; no other file changes.
 
-1. Create `src/lib/server/integrations/<id>.js` that default-exports an adapter object:
+### The example
 
-   ```js
-   /** @type {import('./_types.js').IntegrationAdapter} */
-   export default {
-   	id: 'myapp',                 // must match the config.yml key
-   	name: 'My App',
-   	shortcut: 'm',               // default !scope
-   	description: 'One-line summary',
+A Linkding integration, complete. Saved as `linkding.js` in your `integrations_dir`, it works as is:
 
-   	// Fields rendered in the connect form: url, text or secret; advanced: true
-   	// folds one away under Advanced. type: 'color' with options: [{ value, label, hex }]
-   	// is a row of swatches
-   	configSchema: [
-   		{ key: 'url', type: 'url', label: 'URL', required: true, fromOperatorDefault: 'default_url' },
-   		{ key: 'apiKey', type: 'secret', label: 'API key', required: true }
-   	],
+```js
+// Linkding: search your bookmarks from Holm's search bar.
+export default ({ auth, fields }) => ({
+	contract: 1,
+	id: 'linkding',
+	name: 'Linkding',
+	shortcut: 'ld',
+	description: 'Bookmarks, by title, URL, notes and tags',
+	auth: auth.token('token'),
 
-   	// Runs on Test and before Connect; message is shown as-is
-   	async test({ config, fetch }) {
-   		return { ok: true, message: 'Connected' };
-   	},
+	configSchema: [
+		fields.url('Linkding'),
+		fields.secret('token', 'API Token', {
+			help: 'Open **Settings → Integrations** and copy the REST API token',
+			helpUrl: { path: '/settings/integrations', label: 'Open Linkding settings' }
+		})
+	],
 
-   	searchProviders: {
-   		items: {
-   			label: 'Items',
-   			mode: 'inline',
-   			kind: 'media',           // optional: 'media' = posters, 'photo' = a grid
-   			// layout: 'tracks',     // optional: override the layout picked from kind
-   			// shelf: 'video',       // optional: join the shared "Movies & TV" row
-   			async query({ config, query, limit, fetch }) {
-   				// more: optional, where "More in My App" goes (e.g. its results page)
-   				return { results: [{ id, title, subtitle, thumbnail, href }], more };
-   			}
-   		}
-   	},
+	test: {
+		path: '/api/bookmarks/?limit=1',
+		rejected: 'Token rejected — copy it again from Linkding',
+		ok: (data) => `Connected — ${data?.count ?? 0} bookmarks`
+	},
 
-   	// Optional: serve authenticated images through Holm
-   	proxy: {
-   		thumbnail: { async fetch({ config, params, fetch }) { /* return a Response */ } }
-   	}
-   };
-   ```
+	searchProviders: {
+		bookmarks: {
+			label: 'Bookmarks',
+			kind: 'bookmark',
+			async query({ api, query, limit }) {
+				const data = await api.get('/api/bookmarks/', { query: { q: query.trim(), limit } });
+				return {
+					results: (data?.results || []).map((b) => ({
+						id: String(b.id),
+						title: b.title || b.url,
+						subtitle: b.url,
+						href: b.url,
+						meta: { kind: 'bookmark' }
+					}))
+				};
+			}
+		}
+	}
+});
+```
 
-   To let people search inside a tag, list or folder once they've scoped to
-   the app, add a `scoped: true` provider whose results carry a `filter`, and
-   mark the provider that searches inside it `filters: true`:
+Then enable it like any other, under `integrations:` with the same id (see [Enabling an integration](#enabling-an-integration-operator)).
 
-   ```js
-   	tags: {
-   		label: 'Tags',
-   		mode: 'inline',
-   		scoped: true,            // asked only under !m, never in an everyday search
-   		                         // (plainOnly: true is the opposite: an everyday
-   		                         // summary that !m swaps for the full sections)
-   		async query({ config, query }) {
-   			return { results: [{ id, title: '#recipes', href, filter: { label: '#recipes', params: { tag: 'recipes' } }, meta: { kind: 'tag' } }] };
-   		}
-   	},
-   	items: {
-   		label: 'Items',
-   		mode: 'inline',
-   		filters: true,           // the one asked inside a picked filter
-   		async query({ config, query, filter }) {
-   			// filter is the picked result's filter.params, sent back by the
-   			// browser: check it. query may be empty: list what's inside.
-   		}
-   	}
-   ```
+### The parts
 
-   Picking `#recipes` turns the chip into `My App › #recipes` and asks only
-   the `filters` providers again, with the filter. Typing narrows inside it;
-   Backspace on an empty box or Escape steps back to the app's scope. The row's
-   `href` stays one keypress away as "Open in My App" (⌘↵).
+The file default-exports a function. Holm calls it once at start with the toolkit and checks what it returns against the contract; a file that doesn't fit is skipped with a log line naming the reason, and the rest of Holm runs on.
 
-2. Import it in `src/lib/server/integrations/index.js` and add it to `KNOWN_ADAPTERS`.
-3. Add an example entry under `integrations:` in `config.example.yml`.
+- **`contract: 1`** — the version of the contract the file is written to. Holm refuses a file written to another version, rather than misreading it.
+- **`auth`** — how requests sign in, named once: `auth.bearer('token')`, `auth.token('token')`, `auth.header('x-api-key', 'apiKey')`, `auth.basic('username', 'password')` or `auth.cookie('session')`. The argument is the config field holding the value.
+- **`fields`** — the connect form: `fields.url('Linkding')` (label, placeholder and help, pre-filled from the operator's `default_url`), `fields.secret(key, label)`, `fields.apiKey()`, `fields.text(key, label)`. Each takes extra keys: `help` (Markdown), `helpUrl: { path, label }` (a link to that page on the app), `advanced`, `placeholder`. Write a field out in full for anything else (`type: 'color'` with `options`, say).
+- **`test`** — run on Test and before Connect. As `{ path, ok, rejected, check }` it is the standard test: the required fields are filled, `check(config)` returns nothing (or the message for a malformed value), and `path` answers. `{field}` in `path` is that field's value. A 401 or 403 shows `rejected`, another error "Server returned …". Write `async test(ctx)` returning `{ ok, message }` when the app needs more.
+- **`ctx.api`** — every call Holm makes into the file (`query`, `details`, `actions`, `proxy`, …) gets `ctx.api`, the app's API at the `url` field with `auth` applied. `api.get(path, { query })`, `api.post(path, body)`, `put`, `patch` and `delete` return the parsed JSON and throw for a status that isn't 2xx; `api.fetch(path, init)` returns the Response as it is. `api.base` is the URL without a trailing slash, for links. Paths start with `/`: the key only ever goes to the app. For a fixed host instead of the `url` field, set `baseUrl` (GitHub: `'https://api.github.com'`). Use `ctx.fetch` for any other host, with no auth.
+- **`searchProviders`** — one section of the search bar each. A section sets only options from a fixed list; anything else fails the check:
 
-The full contract, including `signIn` for device-code flows like Quick Connect, `signOut`, `linkedTo` / `connectFromLinked` for signing in through another integration, `actions` for writes from a search result, `details` for a result's detail view, and `prepareConfig` for swapping a typed secret for a derived one before it is saved, is documented in [`_types.js`](../src/lib/server/integrations/_types.js). [`karakeep.js`](../src/lib/server/integrations/karakeep.js) is a short, complete example.
+  | Option | |
+  |---|---|
+  | `label` | The section's title |
+  | `query(ctx)` | Returns `{ results, more? }`; `ctx` has `query`, `limit`, `config`, `api`, and `filter` inside a picked filter. `more` is where "More in <app>" goes |
+  | `kind` | A result type (below): the section's layout and its place before results arrive |
+  | `layout` | Overrides the type's layout: `list`, `grid`, `poster`, `video`, `tracks` |
+  | `shelf: 'video'` | Joins the shared "Movies & TV" row |
+  | `scoped: true` | Asked only once the user scopes the bar to this app (`!ld`) |
+  | `plainOnly: true` | The opposite: asked only in an everyday search |
+  | `filters: true` | Searches inside a picked tag or list (below) |
+  | `delay` | Ms to wait after typing stops, for an API with a tight rate limit |
+  | `failMessage(config)` | Shown instead of "Search failed: …" |
+  | `mode: 'redirect'` | A form that opens the app's own search instead of listing results; the default is `inline` |
+
+- **Results** — `{ id, title, href }`, and optionally `subtitle`, `thumbnail`, `tags`, `openLabel`, `detail` (opens `details`), `action` (a button that runs one of `actions`), `filter` and `meta`. `meta.kind` picks the result's type.
+- **Result types** — a type sets a result's icon, its section's layout and order, and how its detail view looks. They are one table, [`resultTypes.js`](../src/lib/integrations/resultTypes.js): `document`, `file`, `event`, `card`, `bookmark`, `model`, `collection`, `tag`, `media`, `video`, `photo`, `recipe`, `repo`, `issue`, `issue-closed`, `pr`, `pr-merged`, `pr-closed`. Any other kind shows as a plain row. A new type is a new row in that table, which is a change to Holm, not to an integration.
+- **`image`** — a proxy for the app's images, so the browser never sees the key: `proxy: { thumbnail: image({ match: /^\d+$/, path: (id) => `/api/items/${id}/thumb` }) }`. Results point at it with `ctx.proxyUrl('thumbnail', id)`. `match` checks the id; `url` instead of `path` fetches from a fixed public host, without auth. The proxy passes on images and audio only.
+
+To let people search inside a tag, list or folder once they've scoped to the app, add a `scoped: true` section whose results carry a `filter`, and mark the section that searches inside it `filters: true`:
+
+```js
+	tags: {
+		label: 'Tags',
+		scoped: true,
+		async query({ api, query }) {
+			return { results: [{ id, title: '#recipes', href, filter: { label: '#recipes', params: { tag: 'recipes' } }, meta: { kind: 'tag' } }] };
+		}
+	},
+	items: {
+		label: 'Items',
+		filters: true,
+		async query({ api, query, filter }) {
+			// filter is the picked result's filter.params, sent back by the
+			// browser: check it. query may be empty: list what's inside.
+		}
+	}
+```
+
+Picking `#recipes` turns the chip into `Linkding › #recipes` and asks only the `filters` sections again, with the filter. Typing narrows inside it; Backspace on an empty box or Escape steps back to the app's scope. The row's `href` stays one keypress away as "Open in Linkding" (⌘↵).
+
+The rest of the contract — `details` for a result's detail view, `actions` for writes from a result, `signIn` for code sign-ins like Quick Connect, `signOut`, `linkedTo` / `connectFromLinked` for signing in through another integration, `widgets`, `reminders`, `upcoming`, `queue`, `prepareConfig` — is in [`_types.js`](../src/lib/server/integrations/_types.js). [`papra.js`](../src/lib/server/integrations/papra.js) is a short built-in; [`seerr.js`](../src/lib/server/integrations/seerr.js) uses most of the contract.
+
+### From a folder (operator)
+
+Set `integrations_dir` in `config.yml` to a folder, relative to `config.yml`:
+
+```yaml
+integrations_dir: ./integrations
+
+integrations:
+  linkding:
+    default_url: "https://links.example.com"
+```
+
+With Docker, mount the folder next to the config: `./integrations:/app/integrations:ro`.
+
+- Each `.js` file in it is loaded when Holm starts; restart Holm after adding or changing one. The log says `loaded linkding from linkding.js`, or `skipped linkding.js:` and why.
+- It gets the same toolkit and is checked the same way as a shipped integration.
+- It may only add an integration. A file whose `id` is a shipped one (or another file's) is skipped: it can never replace one.
+- It is listed under `integrations:` and enabled like any other. In Configure, its card is marked as custom.
+- Files only ever come from that folder: never an upload, never a URL.
+
+> **A folder file runs inside Holm, with Holm's access.** It can read every user's stored keys and tokens for every integration, the database and the encryption key. Only put files there you wrote or have read line by line, and keep the folder writable by you alone.
+
+### Shipping one with Holm
+
+A built-in integration is the same file in `src/lib/server/integrations/`, imported in `index.js` and added to `BUILT_IN`, with an example block under `integrations:` in `config.example.yml` and a row in the table at the top of this page.

@@ -6,7 +6,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import karakeep from '../../src/lib/server/integrations/karakeep.js';
+import { prepare } from '../../src/lib/server/integrations/contract.js';
+import karakeepFile from '../../src/lib/server/integrations/karakeep.js';
+
+const karakeep = prepare(karakeepFile);
 
 const config = { url: 'https://kk.example.com/', apiKey: 'key' };
 

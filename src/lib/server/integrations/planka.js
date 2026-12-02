@@ -1,6 +1,6 @@
 import { getIntegrationsConfig } from '../config.js';
 
-// Planka integration adapter.
+// Planka integration.
 //
 // Surfaces:
 //   - searchProviders.cards — searches cards by name across all accessible boards
@@ -36,10 +36,10 @@ function setCachedCards(cacheKey, cards) {
 // cold join the crawl already running instead of each starting their own.
 const inFlight = new Map();
 
-function loadCards(cacheKey, base, config, fetch) {
+function loadCards(cacheKey, api) {
 	let pending = inFlight.get(cacheKey);
 	if (!pending) {
-		pending = fetchAllCards(base, config, fetch)
+		pending = fetchAllCards(api)
 			.then((cards) => {
 				setCachedCards(cacheKey, cards);
 				return cards;
@@ -50,71 +50,41 @@ function loadCards(cacheKey, base, config, fetch) {
 	return pending;
 }
 
-/** @type {import('./_types.js').IntegrationAdapter} */
-const adapter = {
+/** @type {import('./_types.js').Integration} */
+export default ({ auth, fields }) => ({
 	contract: 1,
 	id: 'planka',
 	name: 'Planka',
 	icon: 'di:planka',
 	shortcut: 'p',
 	description: 'Kanban boards with card search',
+	auth: auth.header('X-Api-Key', 'apiKey'),
 
 	configSchema: [
-		{
-			key: 'url',
-			type: 'url',
-			label: 'Planka URL',
-			required: true,
-			placeholder: 'https://planka.example.com',
-			help: 'Base URL of your Planka server',
-			fromOperatorDefault: 'default_url'
-		},
-		{
-			key: 'apiKey',
-			type: 'secret',
-			label: 'API Key',
-			required: true,
-			help: 'Ask your administrator to create an API key for you in Planka settings.'
-		}
+		fields.url('Planka'),
+		fields.apiKey({ help: 'Ask your administrator to create an API key for you in Planka settings.' })
 	],
 
-	async test({ config, fetch }) {
-		if (!config?.url || !config?.apiKey) {
-			return { ok: false, message: 'URL and API key are required' };
-		}
-		const base = stripTrailingSlash(config.url);
-		try {
-			const res = await fetch(`${base}/api/projects`, {
-				method: 'GET',
-				headers: authHeaders(config)
-			});
-			if (!res.ok) {
-				if (res.status === 401) {
-					return { ok: false, message: 'API key rejected — contact your administrator' };
-				}
-				return { ok: false, message: `Server returned ${res.status} ${res.statusText}` };
-			}
-			const data = await res.json();
+	test: {
+		path: '/api/projects',
+		rejected: 'API key rejected — contact your administrator',
+		ok: (data) => {
 			const projects = data?.items || [];
-			return { ok: true, message: `Connected — ${projects.length} project${projects.length !== 1 ? 's' : ''} accessible` };
-		} catch (err) {
-			return { ok: false, message: `Connection failed: ${err.message}` };
+			return `Connected — ${projects.length} project${projects.length !== 1 ? 's' : ''} accessible`;
 		}
 	},
 
 	searchProviders: {
 		cards: {
 			label: 'Cards',
-			mode: 'inline',
-			async query({ config, query, limit, fetch }) {
-				if (!config?.url || !config?.apiKey) return { results: [] };
+			async query({ api, config, query, limit }) {
 				const trimmed = (query || '').trim().toLowerCase();
 				if (!trimmed) return { results: [] };
 
-				const base = stripTrailingSlash(config.url);
+				const base = api.base;
 				const cacheKey = `${config.url}:${config.apiKey}`;
 
-				const allCards = getCachedCards(cacheKey) || (await loadCards(cacheKey, base, config, fetch));
+				const allCards = getCachedCards(cacheKey) || (await loadCards(cacheKey, api));
 
 				// Filter by name, exclude closed cards
 				const matches = allCards
@@ -145,24 +115,14 @@ const adapter = {
 				};
 			}
 		}
-	},
+	}
+});
 
-	widgets: {}
-};
-
-async function fetchAllCards(base, config, fetch) {
-	const projRes = await fetch(`${base}/api/projects`, {
-		method: 'GET',
-		headers: authHeaders(config)
-	});
-	if (!projRes.ok) throw new Error(`Planka projects failed: ${projRes.status}`);
-	const projects = (await projRes.json())?.items || [];
+async function fetchAllCards(api) {
+	const projects = (await api.get('/api/projects'))?.items || [];
 
 	const projFetches = projects.map(async (proj) => {
-		const res = await fetch(`${base}/api/projects/${proj.id}`, {
-			method: 'GET',
-			headers: authHeaders(config)
-		});
+		const res = await api.fetch(`/api/projects/${proj.id}`, { accept: 'application/json' });
 		if (!res.ok) return [];
 		const data = await res.json();
 		return (data?.included?.boards || []).map((b) => ({ ...b, projectName: proj.name }));
@@ -170,10 +130,7 @@ async function fetchAllCards(base, config, fetch) {
 	const allBoards = (await Promise.all(projFetches)).flat();
 
 	const boardFetches = allBoards.map(async (board) => {
-		const res = await fetch(`${base}/api/boards/${board.id}`, {
-			method: 'GET',
-			headers: authHeaders(config)
-		});
+		const res = await api.fetch(`/api/boards/${board.id}`, { accept: 'application/json' });
 		if (!res.ok) return [];
 		const data = await res.json();
 		const cards = data?.included?.cards || [];
@@ -202,16 +159,3 @@ async function fetchAllCards(base, config, fetch) {
 
 	return (await Promise.all(boardFetches)).flat();
 }
-
-function stripTrailingSlash(url) {
-	return url.endsWith('/') ? url.slice(0, -1) : url;
-}
-
-function authHeaders(config) {
-	return {
-		'X-Api-Key': config.apiKey,
-		accept: 'application/json'
-	};
-}
-
-export default adapter;

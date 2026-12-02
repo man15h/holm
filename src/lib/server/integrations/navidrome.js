@@ -1,4 +1,4 @@
-// Navidrome integration adapter (Subsonic API).
+// Navidrome integration (Subsonic API).
 //
 // Surfaces:
 //   - searchProviders.music — searches artists, albums, playlists and songs
@@ -11,6 +11,8 @@
 // the password itself never reaches the database. The token is encrypted at
 // rest like any secret, but it works for the Subsonic API until the password
 // changes, and with the salt beside it a weak password can be brute-forced.
+// The token goes in the query string, so there is no `auth`: every call goes
+// through `subsonic()` on `ctx.api`.
 
 import { createHash, randomBytes } from 'node:crypto';
 
@@ -25,8 +27,8 @@ const COVER_SIZE = 520;
 
 const COVER_ID = /^[A-Za-z0-9_-]+$/;
 
-/** @type {import('./_types.js').IntegrationAdapter} */
-const adapter = {
+/** @type {import('./_types.js').Integration} */
+export default ({ fields, HttpError }) => ({
 	contract: 1,
 	id: 'navidrome',
 	name: 'Navidrome',
@@ -35,16 +37,8 @@ const adapter = {
 	description: 'Music server — search artists, albums, playlists and songs',
 
 	configSchema: [
-		{
-			key: 'url',
-			type: 'url',
-			label: 'Navidrome URL',
-			required: true,
-			placeholder: 'https://music.example.com',
-			help: 'Base URL of your Navidrome server',
-			fromOperatorDefault: 'default_url'
-		},
-		{ key: 'username', type: 'text', label: 'Username', required: true },
+		fields.url('Navidrome', { placeholder: 'https://music.example.com' }),
+		fields.text('username', 'Username'),
 		{
 			key: 'password',
 			type: 'secret',
@@ -75,13 +69,13 @@ const adapter = {
 		return rest;
 	},
 
-	async test({ config, fetch }) {
+	async test({ api, config }) {
 		if (!config?.url || !config?.username || !(config.password || config.token)) {
 			return { ok: false, message: 'URL, username and password are required' };
 		}
 		try {
-			const res = await subsonic(config, 'ping', {}, fetch);
-			if (!res.ok) return { ok: false, message: `Server returned ${res.status} ${res.statusText}` };
+			const res = await subsonic(api, config, 'ping');
+			if (!res.ok) return { ok: false, message: new HttpError(res).message };
 			const body = (await res.json())?.['subsonic-response'];
 			if (body?.status === 'ok') return { ok: true, message: `Signed in as ${config.username}` };
 			// 40 is Subsonic's "wrong username or password".
@@ -98,32 +92,24 @@ const adapter = {
 			kind: 'media',
 			// All music: compact cover-and-title cards, not posters.
 			layout: 'tracks',
-			mode: 'inline',
-			async query({ config, query, limit, fetch }) {
-				if (!config?.url || !config?.token) return { results: [] };
+			async query({ api, proxyUrl, config, query, limit }) {
+				if (!config?.token) return { results: [] };
 				const trimmed = (query || '').trim();
 				if (!trimmed) return { results: [] };
 
 				const max = Math.min(limit || 10, 25);
 				const songs = Math.max(1, Math.floor(max * SONG_SHARE));
 				const [res, playlists] = await Promise.all([
-					subsonic(
-						config,
-						'search3',
-						{ query: trimmed, artistCount: String(max), albumCount: String(max), songCount: String(songs) },
-						fetch
-					),
-					matchingPlaylists(config, trimmed, fetch)
+					subsonic(api, config, 'search3', { query: trimmed, artistCount: String(max), albumCount: String(max), songCount: String(songs) }),
+					matchingPlaylists(api, config, trimmed)
 				]);
-				if (!res.ok) {
-					throw new Error(`Navidrome search failed: ${res.status}`);
-				}
+				if (!res.ok) throw new HttpError(res);
 				const body = (await res.json())?.['subsonic-response'];
 				if (body?.status !== 'ok') {
 					throw new Error(`Navidrome search failed: ${body?.error?.message || 'unexpected reply'}`);
 				}
 				const found = body.searchResult3 || {};
-				const base = stripTrailingSlash(config.url);
+				const base = api.base;
 				const items = [
 					...(found.artist || []).map((a) => ({
 						id: a.id,
@@ -159,13 +145,10 @@ const adapter = {
 				];
 				return {
 					results: items.slice(0, max).map((item) => {
-						const thumbnail =
-							item.cover && COVER_ID.test(item.cover)
-								? `/api/integrations/navidrome/proxy/cover/${encodeURIComponent(item.cover)}`
-								: undefined;
+						const thumbnail = item.cover && COVER_ID.test(item.cover) ? proxyUrl('cover', item.cover) : undefined;
 						// A song plays in Holm's own player, through the stream proxy;
 						// an album or playlist plays its tracks in turn, fetched on play.
-						const track = item.song ? trackFor(item.song) : null;
+						const track = item.song ? trackFor(item.song, proxyUrl) : null;
 						const queue = item.queue && COVER_ID.test(item.queue.id) ? item.queue : null;
 						return {
 							id: String(item.id),
@@ -182,26 +165,26 @@ const adapter = {
 	},
 
 	// An album's tracks in disc and track order, or a playlist's in its own.
-	async queue({ config, params, fetch }) {
+	async queue({ api, proxyUrl, config, params }) {
 		const { type, id } = params || {};
 		if (!['album', 'playlist'].includes(type) || typeof id !== 'string' || !COVER_ID.test(id)) return null;
-		const res = await subsonic(config, type === 'album' ? 'getAlbum' : 'getPlaylist', { id }, fetch);
-		if (!res.ok) throw new Error(`Navidrome returned ${res.status}`);
+		const res = await subsonic(api, config, type === 'album' ? 'getAlbum' : 'getPlaylist', { id });
+		if (!res.ok) throw new HttpError(res);
 		const body = (await res.json())?.['subsonic-response'];
 		if (body?.status !== 'ok') throw new Error(body?.error?.message || 'Navidrome sent an unexpected reply');
 		const songs = type === 'album' ? body.album?.song : body.playlist?.entry;
-		return (songs || []).map(trackFor).filter(Boolean);
+		return (songs || []).map((song) => trackFor(song, proxyUrl)).filter(Boolean);
 	},
 
 	proxy: {
 		cover: {
 			defaultCacheControl: 'private, max-age=86400',
-			async fetch({ config, params, fetch }) {
+			async fetch({ api, config, params }) {
 				const id = params.path?.[0];
 				if (!id || !COVER_ID.test(id)) {
 					return new Response('Invalid cover id', { status: 400 });
 				}
-				return subsonic(config, 'getCoverArt', { id, size: String(COVER_SIZE) }, fetch);
+				return subsonic(api, config, 'getCoverArt', { id, size: String(COVER_SIZE) }, {});
 			}
 		},
 		// The original file, not a transcode, so Navidrome answers Range
@@ -209,13 +192,13 @@ const adapter = {
 		stream: {
 			stream: true,
 			defaultCacheControl: 'private, no-store',
-			async fetch({ config, params, request, fetch }) {
+			async fetch({ api, config, params, request }) {
 				const id = params.path?.[0];
 				if (!id || !COVER_ID.test(id)) {
 					return new Response('Invalid song id', { status: 400 });
 				}
 				const range = request.headers.get('range');
-				return subsonic(config, 'stream', { id, format: 'raw' }, fetch, range ? { range } : {});
+				return subsonic(api, config, 'stream', { id, format: 'raw' }, range ? { range } : {});
 			}
 		}
 	},
@@ -225,28 +208,26 @@ const adapter = {
 	widgets: {
 		player: { label: 'Player', description: 'Play songs from search in a corner player' }
 	}
-};
+});
 
 // A song as the corner player plays it, or null without a usable id.
-function trackFor(song) {
+function trackFor(song, proxyUrl) {
 	if (!song?.id || !COVER_ID.test(song.id)) return null;
 	return {
 		title: song.title || 'Untitled',
 		artist: song.artist || '',
 		duration: Number(song.duration) || 0,
-		stream: `/api/integrations/navidrome/proxy/stream/${encodeURIComponent(song.id)}`,
-		cover: song.coverArt && COVER_ID.test(song.coverArt)
-			? `/api/integrations/navidrome/proxy/cover/${encodeURIComponent(song.coverArt)}`
-			: undefined
+		stream: proxyUrl('stream', song.id),
+		cover: song.coverArt && COVER_ID.test(song.coverArt) ? proxyUrl('cover', song.coverArt) : undefined
 	};
 }
 
 // The user's playlists whose name contains the query. Subsonic's search
 // skips playlists, and getPlaylists is one call for all of them. A failure
 // here leaves the rest of the search standing.
-async function matchingPlaylists(config, query, fetch) {
+async function matchingPlaylists(api, config, query) {
 	try {
-		const res = await subsonic(config, 'getPlaylists', {}, fetch);
+		const res = await subsonic(api, config, 'getPlaylists');
 		if (!res.ok) return [];
 		const body = (await res.json())?.['subsonic-response'];
 		const needle = query.toLowerCase();
@@ -257,10 +238,6 @@ async function matchingPlaylists(config, query, fetch) {
 	}
 }
 
-function stripTrailingSlash(url) {
-	return url.endsWith('/') ? url.slice(0, -1) : url;
-}
-
 function tokenFor(password) {
 	const salt = randomBytes(8).toString('hex');
 	return { salt, token: createHash('md5').update(password + salt).digest('hex') };
@@ -268,7 +245,7 @@ function tokenFor(password) {
 
 // A test before Connect still has the typed password; afterwards only the
 // stored salt and token exist.
-function subsonic(config, method, extra, fetch, headers = { accept: 'application/json' }) {
+function subsonic(api, config, method, extra = {}, headers = { accept: 'application/json' }) {
 	const auth = config.password ? tokenFor(config.password) : { salt: config.salt, token: config.token };
 	const params = new URLSearchParams({
 		u: config.username,
@@ -279,7 +256,6 @@ function subsonic(config, method, extra, fetch, headers = { accept: 'application
 		f: 'json',
 		...extra
 	});
-	return fetch(`${stripTrailingSlash(config.url)}/rest/${method}?${params}`, { headers });
+	return api.fetch(`/rest/${method}?${params}`, { headers });
 }
 
-export default adapter;

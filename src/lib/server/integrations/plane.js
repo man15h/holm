@@ -1,6 +1,6 @@
 import { getIntegrationsConfig } from '../config.js';
 
-// Plane integration adapter.
+// Plane integration.
 //
 // Surfaces:
 //   - searchProviders.items — searches work items by title or ID (WEB-42)
@@ -33,65 +33,43 @@ const PRIORITY = {
 };
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** @type {import('./_types.js').IntegrationAdapter} */
-const adapter = {
+/** @type {import('./_types.js').Integration} */
+export default ({ auth, fields }) => ({
 	contract: 1,
 	id: 'plane',
 	name: 'Plane',
 	icon: 'di:plane',
 	shortcut: 'plane',
 	description: 'Project tracking with work item search',
+	auth: auth.header('x-api-key', 'apiKey'),
 
 	configSchema: [
-		{
-			key: 'url',
-			type: 'url',
-			label: 'Plane URL',
-			required: true,
-			placeholder: 'https://plane.example.com',
-			help: 'Base URL of your Plane server',
-			fromOperatorDefault: 'default_url'
-		},
-		{
-			key: 'workspace',
-			type: 'text',
-			label: 'Workspace',
-			required: true,
+		fields.url('Plane'),
+		fields.text('workspace', 'Workspace', {
 			placeholder: 'my-workspace',
 			help: 'The part of the address after the server, e.g. `my-workspace` in plane.example.com/my-workspace/projects',
 			fromOperatorDefault: 'default_workspace'
-		},
-		{
-			key: 'apiKey',
-			type: 'secret',
-			label: 'API Key',
-			required: true,
+		}),
+		fields.apiKey({
 			help: '1. Open **Profile settings** → **Personal Access Tokens**\n2. Click **Add personal access token**, name it and pick an expiry\n3. Copy the token'
-		}
+		})
 	],
 
-	async test({ config, fetch }) {
+	// Not the standard test: Plane answers 403 for a bad key and for a
+	// workspace the user can't see alike, so the key is checked on its own first.
+	async test({ api, config }) {
 		if (!config?.url || !config?.workspace || !config?.apiKey) {
 			return { ok: false, message: 'URL, workspace and API key are required' };
 		}
-		const base = stripTrailingSlash(config.url);
 		try {
-			// Plane answers 403 for a bad key and for a workspace the user can't
-			// see alike, so the key is checked on its own first.
-			const me = await fetch(`${base}/api/v1/users/me/`, {
-				method: 'GET',
-				headers: authHeaders(config)
-			});
+			const me = await api.fetch('/api/v1/users/me/', { accept: 'application/json' });
 			if (me.status === 401 || me.status === 403) {
 				return { ok: false, message: 'API key rejected — check that it is valid and not expired' };
 			}
 			if (!me.ok) {
 				return { ok: false, message: `Server returned ${me.status} ${me.statusText}` };
 			}
-			const res = await fetch(`${base}/api/v1/workspaces/${encodeURIComponent(config.workspace)}/projects/`, {
-				method: 'GET',
-				headers: authHeaders(config)
-			});
+			const res = await api.fetch(`/api/v1/workspaces/${encodeURIComponent(config.workspace)}/projects/`, { accept: 'application/json' });
 			if (!res.ok) {
 				if (res.status === 403 || res.status === 404) {
 					return { ok: false, message: `Workspace "${config.workspace}" not found, or you aren't a member` };
@@ -108,27 +86,19 @@ const adapter = {
 	searchProviders: {
 		items: {
 			label: 'Work items',
-			mode: 'inline',
-			async query({ config, query, limit, fetch }) {
+			async query({ api, config, query, limit }) {
 				if (!config?.url || !config?.workspace || !config?.apiKey) return { results: [] };
 				const trimmed = (query || '').trim();
 				if (!trimmed) return { results: [] };
 
-				const base = stripTrailingSlash(config.url);
+				const base = api.base;
 				const slug = encodeURIComponent(config.workspace);
 				const max = Math.min(limit || 10, 25);
-				const params = new URLSearchParams({ search: trimmed, limit: String(max), workspace_search: 'true' });
-				const [res, projects] = await Promise.all([
-					fetch(`${base}/api/v1/workspaces/${slug}/work-items/search/?${params}`, {
-						method: 'GET',
-						headers: authHeaders(config)
-					}),
-					loadProjects(base, slug, config, fetch).catch(() => new Map())
+				const [data, projects] = await Promise.all([
+					api.get(`/api/v1/workspaces/${slug}/work-items/search/`, { query: { search: trimmed, limit: max, workspace_search: 'true' } }),
+					loadProjects(api, slug, config).catch(() => new Map())
 				]);
-				if (!res.ok) {
-					throw new Error(`Plane search failed: ${res.status}`);
-				}
-				let items = (await res.json())?.issues || [];
+				let items = data?.issues || [];
 
 				// Plane matches the number in "WEB-42" against every project's
 				// item 42, so keep only the one the ID names.
@@ -164,13 +134,12 @@ const adapter = {
 	},
 
 	/** A work item's facts and description; the parent costs a second request. */
-	async details({ config, params, fetch }) {
+	async details({ api, config, params }) {
 		if (!config?.url || !config?.workspace || !config?.apiKey) return null;
 		if (!UUID.test(params?.project || '') || !UUID.test(params?.item || '')) return null;
-		const base = stripTrailingSlash(config.url);
-		const projects = `${base}/api/v1/workspaces/${encodeURIComponent(config.workspace)}/projects`;
-		const get = async (url) => {
-			const res = await fetch(url, { method: 'GET', headers: authHeaders(config) });
+		const projects = `/api/v1/workspaces/${encodeURIComponent(config.workspace)}/projects`;
+		const get = async (path) => {
+			const res = await api.fetch(path, { accept: 'application/json' });
 			if (!res.ok) throw new Error(res.status === 404 ? 'This work item is gone from Plane' : `Plane answered ${res.status}`);
 			return await res.json();
 		};
@@ -181,7 +150,7 @@ const adapter = {
 			: null;
 		const priority = PRIORITY[it.priority];
 		const due = dueOf(it.target_date);
-		const fields = [
+		const rows = [
 			project.name && { label: 'Project', value: project.identifier ? `${project.name} (${project.identifier})` : project.name },
 			it.state?.name && { label: 'State', value: it.state.name, color: safeColor(it.state.color) },
 			priority && { label: 'Priority', value: priority.label, color: priority.color },
@@ -193,13 +162,11 @@ const adapter = {
 		return {
 			title: it.name || 'Untitled',
 			facts: [project.identifier && it.sequence_id ? `${project.identifier}-${it.sequence_id}` : '', it.updated_at ? `Updated ${ago(it.updated_at)}` : ''].filter(Boolean),
-			fields,
+			fields: rows,
 			html: hasText(it.description_html) ? it.description_html : ''
 		};
-	},
-
-	widgets: {}
-};
+	}
+});
 
 function itemKey(it) {
 	const id = it?.project?.identifier || it?.project__identifier;
@@ -248,30 +215,14 @@ function ago(iso) {
 	return d < 30 ? `${d} d ago` : new Date(iso).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-async function loadProjects(base, slug, config, fetch) {
+async function loadProjects(api, slug, config) {
 	const cacheKey = `${config.url}:${config.workspace}:${config.apiKey}`;
 	const cached = projectCache.get(cacheKey);
 	if (cached && Date.now() < cached.expiresAt) return cached.names;
 
-	const res = await fetch(`${base}/api/v1/workspaces/${slug}/projects/?per_page=100`, {
-		method: 'GET',
-		headers: authHeaders(config)
-	});
-	if (!res.ok) throw new Error(`Plane projects failed: ${res.status}`);
-	const names = new Map(((await res.json())?.results || []).map((p) => [p.id, p.name]));
+	const data = await api.get(`/api/v1/workspaces/${slug}/projects/`, { query: { per_page: 100 } });
+	const names = new Map((data?.results || []).map((p) => [p.id, p.name]));
 	projectCache.set(cacheKey, { names, expiresAt: Date.now() + getCacheTtl() });
 	return names;
 }
 
-function stripTrailingSlash(url) {
-	return url.endsWith('/') ? url.slice(0, -1) : url;
-}
-
-function authHeaders(config) {
-	return {
-		'X-API-Key': config.apiKey,
-		accept: 'application/json'
-	};
-}
-
-export default adapter;
