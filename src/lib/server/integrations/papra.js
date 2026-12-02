@@ -2,9 +2,16 @@
 //
 // Surfaces:
 //   - searchProviders.documents — searches documents by name and content
+//   - details — a document's facts and tags, with Download (Papra's API has
+//     no thumbnail or preview, so the view shows the document icon)
+//   - proxy.file — the document itself, as Download saves it
+
+import { fileType, formatDay, formatSize } from './files.js';
 
 // Papra organization IDs look like org_ followed by lowercase letters and digits.
 const ORG_ID = /^org_[a-z0-9]+$/;
+// Document IDs likewise, with doc_.
+const DOC_ID = /^doc_[a-z0-9]+$/;
 
 function formatDate(iso) {
 	const d = iso ? new Date(iso) : null;
@@ -13,7 +20,7 @@ function formatDate(iso) {
 }
 
 /** @type {import('./_types.js').IntegrationFile} */
-export default ({ auth, fields }) => ({
+export default ({ auth, fields, download }) => ({
 	contract: 1,
 	id: 'papra',
 	name: 'Papra',
@@ -57,11 +64,39 @@ export default ({ auth, fields }) => ({
 						title: doc.name || `Document #${doc.id}`,
 						// The date on the document, else when it was added.
 						subtitle: formatDate(doc.documentDate) || formatDate(doc.createdAt),
-						href: `${api.base}/organizations/${org}/documents/${encodeURIComponent(doc.id)}`
+						href: `${api.base}/organizations/${org}/documents/${encodeURIComponent(doc.id)}`,
+						openLabel: 'Open in Papra',
+						...(DOC_ID.test(doc.id || '') ? { detail: { id: doc.id } } : {})
 					})),
 					more: `${api.base}/organizations/${org}/documents?${new URLSearchParams({ query: trimmed })}`
 				};
 			}
 		}
+	},
+
+	/** A document: when it was added, its type and size, and its tags. Papra has no pages or correspondent. */
+	async details({ api, config, proxyUrl, params }) {
+		const id = params?.id;
+		if (!DOC_ID.test(id || '') || !ORG_ID.test(config.organization || '')) return null;
+		const { document: doc } = await api.get(`/api/organizations/${config.organization}/documents/${id}`);
+		return {
+			title: doc?.name || `Document ${id}`,
+			facts: [
+				'Papra',
+				doc?.createdAt ? `Added ${formatDay(doc.createdAt)}` : '',
+				fileType(doc?.mimeType, doc?.name),
+				formatSize(doc?.originalSize)
+			].filter(Boolean),
+			genres: (doc?.tags || []).map((tag) => tag?.name).filter(Boolean),
+			download: { href: proxyUrl('file', id), name: doc?.name || undefined }
+		};
+	},
+
+	proxy: {
+		// Papra sends every file as octet-stream, named, as an attachment.
+		file: download({
+			match: DOC_ID,
+			path: (id, query, config) => `/api/organizations/${encodeURIComponent(config.organization || '')}/documents/${id}/file`
+		})
 	}
 });

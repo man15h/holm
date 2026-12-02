@@ -539,6 +539,30 @@
 		setState(null);
 	}
 
+	// Download in the detail view (a Paperless, Papra or Immich file). A HEAD
+	// asks Holm first, so a key the app refuses shows the integration's own
+	// line in place of the button instead of saving an error as the file.
+	async function downloadFile() {
+		const view = detailView;
+		const file = view?.data?.download;
+		if (!file || view.downloading) return;
+		const seq = detailSeq;
+		detailView = { ...view, downloading: true, downloadError: '' };
+		const res = await fetch(file.href, { method: 'HEAD' }).catch(() => null);
+		if (seq !== detailSeq) return;
+		let downloadError = '';
+		if (!res) downloadError = 'Can’t reach Holm. Check your connection.';
+		else if (res.status === 403 && file.refused) downloadError = file.refused;
+		else if (!res.ok) downloadError = `Couldn’t download this (${res.status}).`;
+		else {
+			const a = document.createElement('a');
+			a.href = file.href;
+			a.download = file.name || '';
+			a.click();
+		}
+		detailView = { ...detailView, downloading: false, downloadError };
+	}
+
 	// "Play on Jellyfin": Seerr says which server it plays from; a Jellyfin or
 	// Plex result plays on itself. The button wears the accent, like the poster ▶.
 	function openOn(p, r) {
@@ -560,6 +584,10 @@
 		// the host, since anyone who sends an invite picks the link.
 		link: detailView.data?.link?.href && /^https:\/\//.test(detailView.data.link.href)
 			? { label: `${detailView.data.link.label || 'Open'} · ${new URL(detailView.data.link.href).host}`, run: () => openUrl(detailView.data.link.href, true) }
+			: null,
+		// Only ever this integration's own proxy, on Holm.
+		download: detailView.data?.download?.href?.startsWith(`/api/integrations/${detailView.p.integrationId}/proxy/`)
+			? { label: detailView.data.download.label || 'Download', busy: !!detailView.downloading, error: detailView.downloadError || '', run: downloadFile }
 			: null
 	});
 

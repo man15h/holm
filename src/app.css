@@ -1942,6 +1942,14 @@ body.search-active .launcher-host { z-index: 40; }
 }
 .launcher-detail-backdrop.is-loading { opacity: 0; }
 /* No backdrop: just room for the back button, and no overlap below. */
+/* A photo: whole, on a dark band inset in the panel, never faded. */
+.launcher-detail-hero.is-photo { height: 300px; margin: 6px 6px 0; background: rgba(0, 0, 0, 0.3); }
+.launcher-detail-photo { width: 100%; height: 100%; object-fit: contain; transition: opacity 0.2s ease; }
+.launcher-detail-photo.is-loading { opacity: 0; }
+.launcher-detail-hero.is-photo + .launcher-detail-body { margin-top: 16px; }
+@media (max-width: 640px) {
+	.launcher-detail-hero.is-photo { height: 200px; }
+}
 .launcher-detail-hero.is-empty { height: 44px; }
 .launcher-detail-hero.is-empty + .launcher-detail-body { margin-top: 0; }
 .launcher-detail-hero.is-empty + .launcher-detail-body .launcher-detail-info { padding-top: 0; }
@@ -2006,7 +2014,22 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-rating { display: inline-flex; align-items: center; gap: 3px; color: var(--hero-search-text-strong); }
 .launcher-detail-rating svg { width: 11px; height: 11px; color: var(--accent, #f5b942); }
 .launcher-detail-info .launcher-tags { flex-wrap: wrap; }
-.launcher-detail-buttons { display: flex; gap: 8px; margin-top: 6px; }
+.launcher-detail-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+/* The app refused Download: its line stands where the button was. */
+.launcher-detail-refused {
+	display: flex;
+	gap: 6px;
+	max-width: 46ch;
+	padding: 6px 10px;
+	border-radius: var(--radius-sm, 6px);
+	background: rgba(248, 113, 113, 0.14);
+	color: #f87171;
+	font-size: 0.72rem;
+	line-height: 1.5;
+}
+.launcher-detail-refused svg { flex: none; width: 13px; height: 13px; margin-top: 2px; }
+.theme-light .launcher-detail-refused { color: #b91c1c; background: rgba(185, 28, 28, 0.08); }
+.launcher-detail-people { display: flex; flex-wrap: wrap; gap: 6px; }
 .launcher-detail-head { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 /* Compact (an event): buttons to the right of the title and facts. */
 .launcher-detail-body.is-compact { align-items: center; }
