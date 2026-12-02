@@ -61,13 +61,19 @@ export const fields = {
 	text: (key, label, extra = {}) => ({ key, type: 'text', label, required: true, ...extra })
 };
 
+const IMAGE_KEYS = ['match', 'path', 'url', 'cacheControl'];
+
 /**
  * A proxy handler for one image (or other media file) per id. The id is the
  * single path segment after the handler's key, checked against `match`.
  * `path(id, query)` is fetched from the app with its auth; `url(id, query)`
  * instead is fetched as is, with no auth, for a fixed public host (TMDB).
+ * Any other key throws, which fails the file's contract check.
  */
-export function image({ match, path, url, cacheControl = 'private, max-age=3600' }) {
+export function image(spec) {
+	const extra = Object.keys(spec || {}).filter((k) => !IMAGE_KEYS.includes(k));
+	if (extra.length) throw new Error(`image() sets ${extra.join(', ')}, which is not one of ${IMAGE_KEYS.join(', ')}`);
+	const { match, path, url, cacheControl = 'private, max-age=3600' } = spec;
 	return {
 		cacheControl,
 		async fetch(ctx) {

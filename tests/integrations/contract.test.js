@@ -121,3 +121,8 @@ for (const [list, write] of Object.entries(typo)) {
 		assert.throws(() => prepare(a), named[list]);
 	});
 }
+
+test('an unknown key in image() fails the file with the key named', () => {
+	const file = ({ image }) => ({ ...minimal(), proxy: { thumbnail: image({ mach: /^\d+$/, path: (id) => `/img/${id}` }) } });
+	assert.throws(() => prepare(file), /image\(\) sets mach, which is not one of match, path, url, cacheControl/);
+});
