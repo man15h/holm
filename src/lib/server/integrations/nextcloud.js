@@ -35,6 +35,7 @@ export default ({ auth, fields }) => {
 		searchProviders: {
 			files: {
 				label: 'Files',
+				kind: 'file',
 				async query({ api, proxyUrl, query, limit }) {
 					const trimmed = (query || '').trim();
 					if (!trimmed) return { results: [] };
@@ -48,8 +49,7 @@ export default ({ auth, fields }) => {
 							title: entry.title || 'Untitled',
 							subtitle: entry.subline || '',
 							thumbnail: entry.thumbnailUrl ? proxyUrl('thumbnail', btoa(entry.thumbnailUrl)) : null,
-							href: entry.resourceUrl || api.base,
-							meta: { kind: 'file' }
+							href: entry.resourceUrl || api.base
 						}))
 					};
 				}

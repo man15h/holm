@@ -35,6 +35,7 @@ export default ({ auth, fields, image }) => ({
 	searchProviders: {
 		recipes: {
 			label: 'Recipes',
+			kind: 'recipe',
 			async query({ api, proxyUrl, query, limit }) {
 				const trimmed = (query || '').trim();
 				if (!trimmed) return { results: [] };
@@ -51,8 +52,7 @@ export default ({ auth, fields, image }) => ({
 						title: recipe.name || 'Untitled',
 						subtitle: (recipe.description || '').slice(0, 120),
 						thumbnail: recipe.image && ITEM_ID.test(recipe.id || '') ? proxyUrl('image', recipe.id) : undefined,
-						href: `${api.base}/g/${group}/r/${encodeURIComponent(recipe.slug)}`,
-						meta: { kind: 'recipe' }
+						href: `${api.base}/g/${group}/r/${encodeURIComponent(recipe.slug)}`
 					})),
 					more: `${api.base}/g/${group}?${new URLSearchParams({ search: trimmed })}`
 				};

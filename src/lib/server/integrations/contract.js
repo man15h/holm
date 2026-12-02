@@ -1,6 +1,7 @@
 // Checks an integration against the contract in _types.js when Holm starts,
-// and readies it: a `test` object becomes the standard connection test, and
-// every call's context gets `api` and `proxyUrl` from the toolkit. A file
+// and readies it: a `test` object becomes the standard connection test,
+// every call's context gets `api` and `proxyUrl` from the toolkit, and a
+// search result without `meta.kind` gets its section's `kind`. A file
 // that fails the check is skipped with a log line; the rest of Holm runs.
 
 import { kit, apiFor, proxyUrlFor, connectionTest } from './kit.js';
@@ -45,6 +46,16 @@ export function prepare(exported) {
 	for (const [map, fn] of Object.entries(HOOK_MAPS)) {
 		if (!ready[map]) continue;
 		ready[map] = Object.fromEntries(Object.entries(ready[map]).map(([key, entry]) => [key, { ...entry, [fn]: wrap(entry[fn]) }]));
+	}
+	// A result without `meta.kind` takes its section's.
+	for (const p of Object.values(ready.searchProviders || {})) {
+		if (!p.kind) continue;
+		const query = p.query;
+		p.query = async (ctx) => {
+			const out = await query(ctx);
+			if (!Array.isArray(out?.results)) return out;
+			return { ...out, results: out.results.map((r) => (r?.meta?.kind ? r : { ...r, meta: { ...r?.meta, kind: p.kind } })) };
+		};
 	}
 	return ready;
 }

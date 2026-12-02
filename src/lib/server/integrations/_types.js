@@ -65,7 +65,7 @@
  * @property {{ key: string, label: string, params: object }} [action]  Runs `actions[key]` with `params` from a button on the result (e.g. 'Request'); a click still opens `href`
  * @property {{ label: string, params: object }} [filter]  A tag, list or folder to search inside: picking the result scopes the bar to `<app> › label` and asks the app's `filters` providers again with `params` as `filter`; `href` moves to "Open in <app>"
  * @property {Object} [meta]
- * @property {string} [meta.kind]               A key of RESULT_TYPES (resultTypes.js): picks the icon, layout, section order and detail style; anything else shows as 'other'
+ * @property {string} [meta.kind]               A key of RESULT_TYPES (resultTypes.js): picks the icon, layout, section order and detail style; anything else shows as 'other'. Left out, the result takes its section's `kind`
  * @property {string} [meta.takenAt]
  * @property {string} [meta.duration]         A video's length, shown on its thumbnail, e.g. '2:32'
  * @property {string} [meta.info]             A third line under a video's title, e.g. '9.2M views · 12 years ago'
@@ -107,7 +107,7 @@
  * @property {string} label                     Shown in the provider switcher dropdown
  * The keys a search section may set are exactly these (SEARCH_OPTIONS in
  * resultTypes.js); any other key fails the check at start.
- * @property {string} [kind]                   A key of RESULT_TYPES: the section's layout and place before its results arrive (posters, photos, videos show placeholders of that shape). `video` lays out 16:9 tiles with `meta.duration` on the art and `meta.info` under the title; `music` compact cover-and-title cards
+ * @property {string} [kind]                   A key of RESULT_TYPES: the section's layout and place before its results arrive, and the kind of each result that sets no `meta.kind` (posters, photos, videos show placeholders of that shape). `video` lays out 16:9 tiles with `meta.duration` on the art and `meta.info` under the title; `music` compact cover-and-title cards
  * @property {'video'} [shelf]                Movies and shows from every provider with shelf 'video' share one "Movies & TV" row
  * @property {'scoped'|'plain'} [only]        Left out, the section is asked in both searches. 'scoped': asked only once the user has scoped the bar to this app (`!<shortcut>`), for sections such as Tags or Lists that would crowd an everyday search. 'plain': asked only in an everyday search, and dropped once the bar is scoped to this app, whose other sections then answer instead (GitHub's short summary)
  * @property {number} [delay]                  Ms after the last keystroke before this provider is asked, for an API with a tight rate limit; never less than the bar's 250 ms

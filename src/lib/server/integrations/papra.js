@@ -44,6 +44,7 @@ export default ({ auth, fields }) => ({
 	searchProviders: {
 		documents: {
 			label: 'Documents',
+			kind: 'document',
 			async query({ api, config, query, limit }) {
 				const trimmed = (query || '').trim();
 				if (!trimmed || !ORG_ID.test(config.organization || '')) return { results: [] };
@@ -57,8 +58,7 @@ export default ({ auth, fields }) => ({
 						title: doc.name || `Document #${doc.id}`,
 						// The date on the document, else when it was added.
 						subtitle: formatDate(doc.documentDate) || formatDate(doc.createdAt),
-						href: `${api.base}/organizations/${org}/documents/${encodeURIComponent(doc.id)}`,
-						meta: { kind: 'document' }
+						href: `${api.base}/organizations/${org}/documents/${encodeURIComponent(doc.id)}`
 					})),
 					more: `${api.base}/organizations/${org}/documents?${new URLSearchParams({ query: trimmed })}`
 				};

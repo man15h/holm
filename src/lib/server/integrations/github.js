@@ -83,18 +83,21 @@ export default ({ auth, fields }) => ({
 		},
 		issues: {
 			label: 'Issues',
+			kind: 'issue',
 			only: 'scoped',
 			delay: ISSUE_DELAY_MS,
 			query: (ctx) => issueSection(ctx, false)
 		},
 		pulls: {
 			label: 'Pull requests',
+			kind: 'pr',
 			only: 'scoped',
 			delay: ISSUE_DELAY_MS,
 			query: (ctx) => issueSection(ctx, true)
 		},
 		repos: {
 			label: 'Repositories',
+			kind: 'repo',
 			only: 'scoped',
 			async query(ctx) {
 				const trimmed = (ctx.query || '').trim();

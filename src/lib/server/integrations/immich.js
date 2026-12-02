@@ -57,7 +57,6 @@ export default ({ auth, fields, image }) => ({
 						thumbnail: proxyUrl('thumbnail', asset.id, { size: 'thumbnail' }),
 						href: `${api.base}/photos/${asset.id}`,
 						meta: {
-							kind: 'photo',
 							takenAt: asset.fileCreatedAt || asset.localDateTime || null
 						}
 					})),

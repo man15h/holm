@@ -77,6 +77,7 @@ export default ({ auth, fields }) => ({
 	searchProviders: {
 		cards: {
 			label: 'Cards',
+			kind: 'card',
 			async query({ api, config, query, limit }) {
 				const trimmed = (query || '').trim().toLowerCase();
 				if (!trimmed) return { results: [] };
@@ -108,8 +109,7 @@ export default ({ auth, fields }) => ({
 							title: card.name,
 							subtitle,
 							href: `${base}/cards/${card.id}`,
-							tags: card.labelNames || [],
-							meta: { kind: 'card' }
+							tags: card.labelNames || []
 						};
 					})
 				};

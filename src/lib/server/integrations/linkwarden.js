@@ -34,6 +34,7 @@ export default ({ auth, fields, image }) => ({
 	searchProviders: {
 		links: {
 			label: 'Links',
+			kind: 'bookmark',
 			async query({ api, proxyUrl, query, limit }) {
 				const trimmed = (query || '').trim();
 				if (!trimmed) return { results: [] };
@@ -51,8 +52,7 @@ export default ({ auth, fields, image }) => ({
 							title: link.name || link.url || 'Untitled',
 							subtitle: subtitle.slice(0, 120),
 							thumbnail: hasPreview ? proxyUrl('preview', String(link.id)) : undefined,
-							href: link.url || `${api.base}/links/${link.id}`,
-							meta: { kind: 'bookmark' }
+							href: link.url || `${api.base}/links/${link.id}`
 						};
 					}),
 					more: `${api.base}/search?${new URLSearchParams({ q: trimmed })}`

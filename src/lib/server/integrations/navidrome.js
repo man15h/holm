@@ -154,7 +154,7 @@ export default ({ fields, HttpError }) => ({
 							subtitle: item.subtitle,
 							thumbnail,
 							href: item.href,
-							meta: track ? { kind: 'music', track } : queue ? { kind: 'music', queue } : { kind: 'music' }
+							meta: track ? { track } : queue ? { queue } : {}
 						};
 					})
 				};

@@ -30,6 +30,7 @@ export default ({ auth, fields }) => ({
 	searchProviders: {
 		articles: {
 			label: 'Articles',
+			kind: 'article',
 			async query({ api, proxyUrl, query, limit }) {
 				const trimmed = (query || '').trim();
 				if (!trimmed) return { results: [] };
@@ -47,8 +48,7 @@ export default ({ auth, fields }) => ({
 							subtitle: [entry.feed?.title, date].filter(Boolean).join(' · ').slice(0, 120),
 							thumbnail: iconId ? proxyUrl('icon', String(iconId)) : undefined,
 							// Opening it in Miniflux marks it read and keeps the reader view.
-							href: `${api.base}/search/entry/${entry.id}?${new URLSearchParams({ q: trimmed })}`,
-							meta: { kind: 'article' }
+							href: `${api.base}/search/entry/${entry.id}?${new URLSearchParams({ q: trimmed })}`
 						};
 					}),
 					more: `${api.base}/search?${new URLSearchParams({ q: trimmed })}`

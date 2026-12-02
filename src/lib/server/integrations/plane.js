@@ -86,6 +86,7 @@ export default ({ auth, fields }) => ({
 	searchProviders: {
 		items: {
 			label: 'Work items',
+			kind: 'card',
 			async query({ api, config, query, limit }) {
 				if (!config?.url || !config?.workspace || !config?.apiKey) return { results: [] };
 				const trimmed = (query || '').trim();
@@ -124,8 +125,7 @@ export default ({ auth, fields }) => ({
 							subtitle: [key, projects.get(it.project_id)].filter(Boolean).join(' · '),
 							href: `${base}/${slug}/browse/${key}/`,
 							openLabel: 'Open in Plane',
-							detail: { project: it.project_id, item: it.id },
-							meta: { kind: 'card' }
+							detail: { project: it.project_id, item: it.id }
 						};
 					})
 				};

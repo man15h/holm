@@ -196,7 +196,6 @@ export default ({ auth, fields, image, HttpError }) => ({
 								? { key: 'request', label: 'Request', params: { mediaType: r.mediaType, mediaId: r.id } }
 								: undefined,
 							meta: {
-								kind: 'media',
 								status: STATUS_LABEL[status] || '',
 								requested,
 								// Which server Play opens, for the detail view's button.

@@ -53,6 +53,7 @@ export default ({ auth, fields }) => ({
 	searchProviders: {
 		models: {
 			label: 'Models',
+			kind: 'model',
 			async query(ctx) {
 				const { query } = ctx;
 				const found = await search(ctx);
@@ -64,8 +65,7 @@ export default ({ auth, fields }) => ({
 						title: model.title || model.name || 'Untitled model',
 						subtitle: model.category_name || '',
 						thumbnail: thumbnailUrl(model),
-						href: `${base}/models/${encodeURIComponent(model.id)}`,
-						meta: { kind: 'model' }
+						href: `${base}/models/${encodeURIComponent(model.id)}`
 					})),
 					more: moreUrl(base, query)
 				};
@@ -73,6 +73,7 @@ export default ({ auth, fields }) => ({
 		},
 		collections: {
 			label: 'Collections',
+			kind: 'collection',
 			only: 'scoped',
 			async query(ctx) {
 				const { query } = ctx;
@@ -84,8 +85,7 @@ export default ({ auth, fields }) => ({
 						id: String(collection.id),
 						title: collection.name || 'Untitled collection',
 						subtitle: modelCount(collection.item_count),
-						href: `${base}/models/collections/${encodeURIComponent(collection.id)}`,
-						meta: { kind: 'collection' }
+						href: `${base}/models/collections/${encodeURIComponent(collection.id)}`
 					})),
 					more: moreUrl(base, query)
 				};
@@ -93,6 +93,7 @@ export default ({ auth, fields }) => ({
 		},
 		tags: {
 			label: 'Tags',
+			kind: 'tag',
 			only: 'scoped',
 			async query(ctx) {
 				const found = await search(ctx);
@@ -103,8 +104,7 @@ export default ({ auth, fields }) => ({
 						id: t.tag,
 						title: t.tag,
 						subtitle: modelCount(t.count),
-						href: `${base}/models/tags/${encodeURIComponent(t.tag)}`,
-						meta: { kind: 'tag' }
+						href: `${base}/models/tags/${encodeURIComponent(t.tag)}`
 					}))
 				};
 			}

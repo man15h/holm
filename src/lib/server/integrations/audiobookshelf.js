@@ -73,8 +73,7 @@ export default ({ auth, fields, image }) => ({
 								.filter(Boolean)
 								.join(' · '),
 							thumbnail: item.media?.coverPath ? proxyUrl('cover', item.id, { ts: item.updatedAt || '' }) : undefined,
-							href: `${api.base}/item/${item.id}`,
-							meta: { kind: 'media' }
+							href: `${api.base}/item/${item.id}`
 						};
 					})
 				};
