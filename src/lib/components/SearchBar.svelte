@@ -11,6 +11,7 @@
 	import { buildActions, matchBang } from '$lib/launcher/actions.js';
 	import { arrangeProviderSections, topHit } from '$lib/launcher/sections.js';
 	import { providersFor } from '$lib/launcher/scope.js';
+	import { resultType, BUTTONS, SEARCH_OPTIONS } from '$lib/integrations/resultTypes.js';
 	import { cycleHints } from '$lib/launcher/typedHints.js';
 	import { recordOpen, frecencyScores } from '$lib/launcher/frecency.js';
 	import { instantAnswer, isCalculation } from '$lib/launcher/instant.js';
@@ -89,20 +90,14 @@
 			for (const [key, prov] of Object.entries(it.searchProviders || {})) {
 				if (prov.mode !== 'inline') continue;
 				out.push({
+					// The section's own options (SEARCH_OPTIONS), then what Holm knows of it.
+					...Object.fromEntries(SEARCH_OPTIONS.filter((o) => o in prov).map((o) => [o, prov[o]])),
 					providerId: `${it.id}:${key}`,
 					integrationId: it.id,
 					integrationName: it.name,
 					integrationIcon: it.icon,
 					providerKey: key,
-					label: prov.label,
-					kind: prov.kind,
-					layout: prov.layout,
-					shelf: prov.shelf,
-					scoped: prov.scoped,
-					plainOnly: prov.plainOnly,
 					searchOff: it.userState?.surfaces?.search === false,
-					filters: prov.filters,
-					delay: prov.delay,
 					// Navidrome's player widget: songs play in Holm instead of opening.
 					player: it.userState?.surfaces?.widgets === true && (it.availableSurfaces || []).includes('widgets'),
 					// The Calendar's CalDAV URL is no page to browse; its web address is.
@@ -461,21 +456,24 @@
 		return null;
 	}
 
+	// A result's buttons, in BUTTONS order: the ones its type lists
+	// (resultTypes.js), and the ones it brings itself. With the player widget
+	// on, a song, album or playlist plays in the corner player and opening it
+	// in its app moves to second; a tag or list searches inside it first.
 	function resultActions(key, p, r) {
-		// With the player widget on, a song, album or playlist plays in the
-		// corner player and opening it in its app moves to second.
 		const player = playerAction(key, p, r);
-		const play = player ? [{ label: 'Play', run: player.run }] : [];
-		const links = r.href ? linkActions(key, r.href, true, play.length ? `Open in ${p.integrationName}` : r.openLabel || 'Open', false) : [];
+		const appLabel = player || r.filter ? `Open in ${p.integrationName}` : r.openLabel || 'Open';
+		const [open, other, copy] = r.href ? linkActions(key, r.href, true, appLabel, false) : [];
 		const extra = resultAction(key, p, r);
-		const all = [...play, ...(extra?.run ? [...links, extra] : links)];
-		return r.detail ? [{ label: 'Show details', run: () => openDetail(key, p, r) }, ...all] : all;
-	}
-
-	// A tag or list: Enter searches inside it, ⌘↵ opens it in its app.
-	function filterActions(key, p, r) {
-		const inside = { label: `Search in ${r.filter.label}`, run: () => drillIn(p, r) };
-		return [inside, ...(r.href ? linkActions(key, r.href, true, `Open in ${p.integrationName}`, false) : [])];
+		const own = {
+			details: r.detail && { label: 'Show details', run: () => openDetail(key, p, r) },
+			play: player && { label: 'Play', run: player.run },
+			'search-inside': r.filter && { label: `Search in ${r.filter.label}`, run: () => drillIn(p, r) },
+			action: extra?.run && extra
+		};
+		const links = { open, 'open-other-tab': other, 'copy-link': copy };
+		const listed = resultType(r.meta?.kind).buttons;
+		return BUTTONS.map((b) => own[b] || (listed.includes(b) && links[b])).filter(Boolean);
 	}
 
 	function drillIn(p, r) {
@@ -734,7 +732,7 @@
 				.filter((r) => r.meta?.merge || !merged.has(r.meta?.tmdb))
 				.map(fromMediaServer);
 			const kind = results[0]?.meta?.kind || p.kind || 'other';
-			const layout = p.layout || (kind === 'photo' ? 'grid' : kind === 'media' ? 'poster' : 'list');
+			const layout = p.layout || resultType(kind).layout;
 			// Songs sit three to a row: with a "More" card, five leave it room on
 			// the second row instead of a row of its own.
 			// The provider's own results page for this query, else the app itself.
@@ -782,7 +780,7 @@
 						tags: r.tags,
 						progress: r.meta?.progress,
 						accessory: layout === 'list' ? p.integrationName : '',
-						actions: r.filter ? filterActions(key, p, r) : resultActions(key, p, r)
+						actions: resultActions(key, p, r)
 					};
 				}), ...(results.length > max && moreUrl ? [{
 					key: `more:${p.providerId}`,

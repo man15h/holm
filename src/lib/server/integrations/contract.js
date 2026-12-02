@@ -4,13 +4,10 @@
 // that fails the check is skipped with a log line; the rest of Holm runs.
 
 import { kit, apiFor, proxyUrlFor, connectionTest } from './kit.js';
-import { RESULT_TYPES, LAYOUTS } from '../../integrations/resultTypes.js';
+import { RESULT_TYPES, LAYOUTS, SEARCH_OPTIONS } from '../../integrations/resultTypes.js';
 
 /** The contract version this Holm speaks. An integration sets `contract` to it. */
 export const CONTRACT = 1;
-
-/** The options a search section may set, and nothing else. */
-export const SEARCH_OPTIONS = ['label', 'mode', 'kind', 'layout', 'shelf', 'scoped', 'plainOnly', 'delay', 'filters', 'failMessage', 'query'];
 
 /** The keys an integration may set, and nothing else (the `Integration` type in _types.js). */
 export const INTEGRATION_KEYS = [

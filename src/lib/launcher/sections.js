@@ -3,10 +3,7 @@
 // shelf, loading, error, items }.
 
 import { matchScore } from './match.js';
-
-// Documents and files first: on a home dashboard a search is most often for
-// a paper or a file. Media, YouTube videos and photos follow.
-const PROVIDER_KIND_ORDER = { document: 0, file: 1, event: 2, card: 3, bookmark: 4, model: 5, collection: 6, tag: 7, media: 8, video: 9, photo: 10 };
+import { resultType } from '../integrations/resultTypes.js';
 
 // The top hit, Spotlight-style: the one result from any app whose title is
 // the query, or starts with it. Ties go to the earlier section. Null when no
@@ -54,7 +51,7 @@ export function arrangeProviderSections(sections) {
 		const shelf = {
 			id: 'p-media',
 			label: 'Movies & TV',
-			layout: 'poster',
+			layout: resultType('media').layout,
 			kind: 'media',
 			loading: mediaSections.some((s) => s.loading),
 			// A rejected key already names its app, and keeps its Configure.
@@ -70,6 +67,7 @@ export function arrangeProviderSections(sections) {
 			else provSections.splice(provSections.indexOf(s), 1);
 		}
 	}
-	provSections.sort((a, b) => (PROVIDER_KIND_ORDER[a.kind] ?? 99) - (PROVIDER_KIND_ORDER[b.kind] ?? 99));
+	// Each kind's place is its `order` in resultTypes.js.
+	provSections.sort((a, b) => resultType(a.kind).order - resultType(b.kind).order);
 	return provSections;
 }
