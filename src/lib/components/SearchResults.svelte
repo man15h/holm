@@ -145,7 +145,7 @@
 				shown = source;
 				node.innerHTML = purify.sanitize(source);
 				node.querySelectorAll('a[href]').forEach((a) => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
-				node.querySelectorAll('img').forEach((img) => { if (!/^https?:\/\//.test(img.getAttribute('src') || '')) img.remove(); });
+				node.querySelectorAll('img').forEach((img) => { if (!/^https?:\/\//.test(img.getAttribute('src') || '')) img.remove(); else img.referrerPolicy = 'no-referrer'; });
 			}
 			node.querySelectorAll('.launcher-check-spin, .launcher-check-error').forEach((n) => n.remove());
 			boxes().forEach((box, i) => {
