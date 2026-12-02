@@ -55,7 +55,7 @@ export default ({ auth, fields, image }) => ({
 							meta: { kind: 'bookmark' }
 						};
 					}),
-					more: `${base}/search?${new URLSearchParams({ q: trimmed })}`
+					more: `${api.base}/search?${new URLSearchParams({ q: trimmed })}`
 				};
 			}
 		}
