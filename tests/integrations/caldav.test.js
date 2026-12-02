@@ -7,7 +7,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { parseEvents, parseTime, parseDuration, onlyLink } from '../../src/lib/server/integrations/ical.js';
-import caldav, { parseMultistatus, allowedUrl, icsTime, webAddress, serverName, colorOf } from '../../src/lib/server/integrations/caldav.js';
+import caldavModule, { parseMultistatus, allowedUrl, icsTime, webAddress, serverName, colorOf } from '../../src/lib/server/integrations/caldav.js';
+import { prepare } from '../../src/lib/server/integrations/contract.js';
+
+const caldav = prepare(caldavModule);
 
 const MIN = 60 * 1000;
 

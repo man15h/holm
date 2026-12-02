@@ -1,4 +1,4 @@
-// Karakeep integration adapter.
+// Karakeep integration.
 //
 // Surfaces:
 //   - searchProviders.bookmarks — searches bookmarks via full-text search API;
@@ -6,86 +6,44 @@
 //   - searchProviders.tags, .lists — only under !b: picking one searches
 //     inside it
 
-/** @type {import('./_types.js').IntegrationAdapter} */
-const adapter = {
+/** @type {import('./_types.js').Integration} */
+export default ({ auth, fields, image }) => ({
 	contract: 1,
 	id: 'karakeep',
 	name: 'Karakeep',
 	icon: 'di:karakeep',
 	shortcut: 'b',
 	description: 'Bookmark manager with full-text search',
+	auth: auth.bearer('apiKey'),
 
 	configSchema: [
-		{
-			key: 'url',
-			type: 'url',
-			label: 'Karakeep URL',
-			required: true,
-			placeholder: 'https://karakeep.example.com',
-			help: 'Base URL of your Karakeep server',
-			fromOperatorDefault: 'default_url'
-		},
-		{
-			key: 'apiKey',
-			type: 'secret',
-			label: 'API Key',
-			required: true,
+		fields.url('Karakeep'),
+		fields.apiKey({
 			help: '1. Click your **user icon** (top right) → **Settings**\n2. Scroll to **API Keys**\n3. Click **New API Key**, name it, and copy the value',
-			helpUrl: { baseKey: 'url', path: '/settings/api-keys', label: 'Open Karakeep settings' }
-		}
+			helpUrl: { path: '/settings/api-keys', label: 'Open Karakeep settings' }
+		})
 	],
 
-	async test({ config, fetch }) {
-		if (!config?.url || !config?.apiKey) {
-			return { ok: false, message: 'URL and API key are required' };
-		}
-		const base = stripTrailingSlash(config.url);
-		try {
-			const res = await fetch(`${base}/api/v1/bookmarks?limit=1`, {
-				method: 'GET',
-				headers: authHeaders(config)
-			});
-			if (!res.ok) {
-				if (res.status === 401 || res.status === 403) {
-					return { ok: false, message: 'API key rejected — check that it is valid' };
-				}
-				return { ok: false, message: `Server returned ${res.status} ${res.statusText}` };
-			}
-			const data = await res.json();
-			// Karakeep doesn't return a total count in list responses,
-			// so we just confirm the connection works
-			const hasBookmarks = (data?.bookmarks || []).length > 0;
-			return { ok: true, message: hasBookmarks ? 'Connected — bookmarks found' : 'Connected — no bookmarks yet' };
-		} catch (err) {
-			return { ok: false, message: `Connection failed: ${err.message}` };
-		}
+	test: {
+		path: '/api/v1/bookmarks?limit=1',
+		rejected: 'API key rejected — check that it is valid',
+		// Karakeep doesn't return a total count in list responses, so this
+		// only confirms the connection works.
+		ok: (data) => ((data?.bookmarks || []).length > 0 ? 'Connected — bookmarks found' : 'Connected — no bookmarks yet')
 	},
 
 	searchProviders: {
 		bookmarks: {
 			label: 'Bookmarks',
-			mode: 'inline',
 			filters: true,
-			async query({ config, query, limit, fetch, filter }) {
-				if (!config?.url || !config?.apiKey) return { results: [] };
+			async query({ api, proxyUrl, query, limit, filter }) {
 				const scope = filterQuery(filter);
 				if (scope === null) return { results: [] };
 				const trimmed = [scope, (query || '').trim()].filter(Boolean).join(' ');
 				if (!trimmed) return { results: [] };
 
-				const base = stripTrailingSlash(config.url);
-				const params = new URLSearchParams({
-					q: trimmed,
-					limit: String(Math.min(limit || 10, 25))
-				});
-				const res = await fetch(`${base}/api/v1/bookmarks/search?${params}`, {
-					method: 'GET',
-					headers: authHeaders(config)
-				});
-				if (!res.ok) {
-					throw new Error(`Karakeep search failed: ${res.status}`);
-				}
-				const data = await res.json();
+				const base = api.base;
+				const data = await api.get('/api/v1/bookmarks/search', { query: { q: trimmed, limit: Math.min(limit || 10, 25) } });
 				const items = data?.bookmarks || [];
 				return {
 					results: items.map((bm) => {
@@ -100,7 +58,7 @@ const adapter = {
 							id: String(bm.id),
 							title,
 							subtitle: subtitle.slice(0, 120),
-							thumbnail: `/api/integrations/karakeep/proxy/screenshot/${bm.id}`,
+							thumbnail: proxyUrl('screenshot', String(bm.id)),
 							href: isLink ? content.url : `${base}/dashboard/preview/${bm.id}`,
 							meta: { kind: 'bookmark' }
 						};
@@ -111,18 +69,14 @@ const adapter = {
 		},
 		tags: {
 			label: 'Tags',
-			mode: 'inline',
 			scoped: true,
-			async query({ config, query, limit, fetch }) {
+			async query({ api, query, limit }) {
 				const needle = (query || '').trim().toLowerCase();
-				if (!config?.url || !config?.apiKey || !needle) return { results: [] };
-				const base = stripTrailingSlash(config.url);
+				if (!needle) return { results: [] };
+				const base = api.base;
 				// Older Karakeeps ignore nameContains and send every tag, so
 				// the match is checked here too.
-				const params = new URLSearchParams({ nameContains: needle, sort: 'usage' });
-				const res = await fetch(`${base}/api/v1/tags?${params}`, { method: 'GET', headers: authHeaders(config) });
-				if (!res.ok) throw new Error(`Karakeep tags failed: ${res.status}`);
-				const data = await res.json();
+				const data = await api.get('/api/v1/tags', { query: { nameContains: needle, sort: 'usage' } });
 				return {
 					results: (data?.tags || [])
 						.filter((t) => filterable(t?.name) && t.name.toLowerCase().includes(needle))
@@ -141,15 +95,12 @@ const adapter = {
 		},
 		lists: {
 			label: 'Lists',
-			mode: 'inline',
 			scoped: true,
-			async query({ config, query, limit, fetch }) {
+			async query({ api, query, limit }) {
 				const needle = (query || '').trim().toLowerCase();
-				if (!config?.url || !config?.apiKey || !needle) return { results: [] };
-				const base = stripTrailingSlash(config.url);
-				const res = await fetch(`${base}/api/v1/lists`, { method: 'GET', headers: authHeaders(config) });
-				if (!res.ok) throw new Error(`Karakeep lists failed: ${res.status}`);
-				const data = await res.json();
+				if (!needle) return { results: [] };
+				const base = api.base;
+				const data = await api.get('/api/v1/lists');
 				return {
 					results: (data?.lists || [])
 						// list:"name" only finds the user's own lists, not ones shared with them.
@@ -169,28 +120,9 @@ const adapter = {
 	},
 
 	proxy: {
-		screenshot: {
-			defaultCacheControl: 'private, max-age=3600',
-			async fetch({ config, params, fetch }) {
-				const base = stripTrailingSlash(config.url);
-				const id = params.path?.[0];
-				if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) {
-					return new Response('Invalid bookmark id', { status: 400 });
-				}
-				return fetch(`${base}/api/v1/bookmarks/${id}/assets/screenshot`, {
-					method: 'GET',
-					headers: authHeaders(config)
-				});
-			}
-		}
-	},
-
-	widgets: {}
-};
-
-function stripTrailingSlash(url) {
-	return url.endsWith('/') ? url.slice(0, -1) : url;
-}
+		screenshot: image({ match: /^[a-zA-Z0-9_-]+$/, path: (id) => `/api/v1/bookmarks/${id}/assets/screenshot` })
+	}
+});
 
 // Karakeep's query language quotes a name but can't escape a quote in it,
 // so those tags and lists aren't offered as filters.
@@ -211,12 +143,3 @@ function bookmarkCount(n) {
 	const count = Number(n) || 0;
 	return `${count} bookmark${count === 1 ? '' : 's'}`;
 }
-
-function authHeaders(config) {
-	return {
-		Authorization: `Bearer ${config.apiKey}`,
-		accept: 'application/json'
-	};
-}
-
-export default adapter;

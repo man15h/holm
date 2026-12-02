@@ -6,7 +6,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import thingport from '../../src/lib/server/integrations/thingport.js';
+import { prepare } from '../../src/lib/server/integrations/contract.js';
+import thingportFile from '../../src/lib/server/integrations/thingport.js';
+
+const thingport = prepare(thingportFile);
 
 const config = { url: 'https://tp.example.com/', token: 'tok' };
 const response = {
@@ -41,7 +44,7 @@ test('models, collections and tags map to Thingport links, from one request', as
 	assert.equal(sent.origin + sent.pathname, 'https://tp.example.com/api/search');
 	assert.equal(sent.searchParams.get('q'), query);
 	assert.equal(sent.searchParams.get('limit'), '7');
-	assert.equal(calls[0].init.headers.Authorization, 'Bearer tok');
+	assert.equal(calls[0].init.headers.authorization, 'Bearer tok');
 
 	assert.deepEqual(models.results.map((r) => [r.title, r.subtitle, r.href, r.thumbnail]), [
 		['Benchy', 'Test prints', 'https://tp.example.com/models/m1', '/api/integrations/thingport/proxy/image/plate/p1/thumb.jpg?v=123'],

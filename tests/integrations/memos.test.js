@@ -6,7 +6,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import memos from '../../src/lib/server/integrations/memos.js';
+import memosModule from '../../src/lib/server/integrations/memos.js';
+import { prepare } from '../../src/lib/server/integrations/contract.js';
+
+const memos = prepare(memosModule);
 
 const content = '# Errands\n- [ ] milk\n- [x] eggs\n\n#todo';
 const memo = {

@@ -6,7 +6,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import navidrome from '../../src/lib/server/integrations/navidrome.js';
+import { prepare } from '../../src/lib/server/integrations/contract.js';
+import navidromeFile from '../../src/lib/server/integrations/navidrome.js';
+
+const navidrome = prepare(navidromeFile);
 
 const config = { url: 'https://music.example.com/', username: 'sam', salt: 's', token: 't' };
 const ok = (body) => new Response(JSON.stringify({ 'subsonic-response': { status: 'ok', ...body } }), { headers: { 'content-type': 'application/json' } });

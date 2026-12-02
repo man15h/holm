@@ -1,4 +1,4 @@
-// CalDAV calendar integration adapter (RFC 4791): Nextcloud, Radicale, Baïkal,
+// CalDAV calendar integration (RFC 4791): Nextcloud, Radicale, Baïkal,
 // Fastmail, iCloud and anything else that speaks CalDAV with a password.
 //
 // Surfaces:
@@ -7,6 +7,10 @@
 //                              page, through `reminders` and GET /api/reminders
 //   - widgets.upcoming       — the next event under the clock, the week ahead in
 //                              its menu, through `upcoming` and GET /api/upcoming
+//
+// No `auth` and no `ctx.api`: every account has its own server and password,
+// and DAV follows absolute URLs and redirects the server hands back, each
+// checked against the account's origin (see dav() and allowedUrl()).
 
 import { createHash } from 'node:crypto';
 import { alarmTimes, onlyLink, parseEvents, parseTime, validZone } from './ical.js';
@@ -27,8 +31,8 @@ const COLORS = [
 ];
 const DEFAULT_COLOR = 'blue';
 
-/** @type {import('./_types.js').IntegrationAdapter} */
-const adapter = {
+/** @type {import('./_types.js').Integration} */
+export default ({ fields }) => ({
 	contract: 1,
 	id: 'caldav',
 	name: 'Calendar',
@@ -39,30 +43,15 @@ const adapter = {
 	multiAccount: true,
 
 	configSchema: [
-		{
-			key: 'url',
-			type: 'url',
-			label: 'CalDAV URL',
-			required: true,
+		fields.url('CalDAV', {
 			placeholder: 'https://cloud.example.com/remote.php/dav',
-			help: 'The server address your calendar app uses. Holm finds every calendar under it; a single calendar’s URL works too.',
-			fromOperatorDefault: 'default_url'
-		},
-		{
-			key: 'username',
-			type: 'text',
-			label: 'Username',
-			required: true,
-			placeholder: 'your-username'
-		},
-		{
-			key: 'password',
-			type: 'secret',
-			label: 'App password',
-			required: true,
+			help: 'The server address your calendar app uses. Holm finds every calendar under it; a single calendar’s URL works too.'
+		}),
+		fields.text('username', 'Username', { placeholder: 'your-username' }),
+		fields.secret('password', 'App password', {
 			trim: false,
 			help: 'Create an app password in your calendar server’s security settings rather than using your main password. Holm only reads your calendars.'
-		},
+		}),
 		{
 			key: 'color',
 			type: 'color',
@@ -98,7 +87,6 @@ const adapter = {
 	searchProviders: {
 		events: {
 			label: 'Events',
-			mode: 'inline',
 			async query({ config, query, limit, fetch, timeZone }) {
 				const term = (query || '').trim();
 				if (!term || !config?.url) return { results: [] };
@@ -223,7 +211,7 @@ const adapter = {
 				color: colorOf(e.account)
 			}));
 	}
-};
+});
 
 // ── Accounts ──────────────────────────────────────────────────────
 
@@ -631,4 +619,3 @@ function escapeXml(s) {
 	return s.replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[c]);
 }
 
-export default adapter;

@@ -1,4 +1,4 @@
-// Thingport integration adapter.
+// Thingport integration.
 //
 // Surfaces:
 //   - searchProviders.models      — 3D models, ranked by Thingport's own search
@@ -23,65 +23,39 @@ const IMAGE_PATH = /^(plate\/[A-Za-z0-9_-]+\/thumb\.jpg|preview-image\/[A-Za-z0-
 
 const searches = new Map(); // `${base}\n${token}\n${query}` → { promise, expiresAt }
 
-/** @type {import('./_types.js').IntegrationAdapter} */
-const adapter = {
+/** @type {import('./_types.js').Integration} */
+export default ({ auth, fields }) => ({
 	contract: 1,
 	id: 'thingport',
 	name: 'Thingport',
 	icon: 'di:thingport',
 	shortcut: 'tp',
 	description: '3D model library — search models, collections and tags',
+	auth: auth.bearer('token'),
 
 	configSchema: [
-		{
-			key: 'url',
-			type: 'url',
-			label: 'Thingport URL',
-			required: true,
-			placeholder: 'https://thingport.example.com',
-			help: 'Base URL of your Thingport server',
-			fromOperatorDefault: 'default_url'
-		},
-		{
-			key: 'token',
-			type: 'secret',
-			label: 'API Token',
-			required: true,
+		fields.url('Thingport'),
+		fields.secret('token', 'API Token', {
 			help: '1. Click your **avatar** (top right) → **Profile**\n2. Next to **API token**, click **Generate**\n3. Copy the token — it is only shown once',
-			helpUrl: { baseKey: 'url', path: '/profile', label: 'Open Thingport profile' }
-		}
+			helpUrl: { path: '/profile', label: 'Open Thingport profile' }
+		})
 	],
 
-	async test({ config, fetch }) {
-		if (!config?.url || !config?.token) {
-			return { ok: false, message: 'URL and API token are required' };
-		}
-		const base = stripTrailingSlash(config.url);
-		try {
-			const res = await fetch(`${base}/api/dashboard/summary`, {
-				method: 'GET',
-				headers: authHeaders(config)
-			});
-			if (!res.ok) {
-				if (res.status === 401 || res.status === 403) {
-					return { ok: false, message: 'Token rejected — generate a new one under Profile → API token' };
-				}
-				return { ok: false, message: `Server returned ${res.status} ${res.statusText}` };
-			}
-			const data = await res.json();
+	test: {
+		path: '/api/dashboard/summary',
+		rejected: 'Token rejected — generate a new one under Profile → API token',
+		ok: (data) => {
 			const count = data?.model_count ?? 0;
-			return { ok: true, message: `Connected — ${count} model${count !== 1 ? 's' : ''} in library` };
-		} catch (err) {
-			return { ok: false, message: `Connection failed: ${err.message}` };
+			return `Connected — ${count} model${count !== 1 ? 's' : ''} in library`;
 		}
 	},
 
 	searchProviders: {
 		models: {
 			label: 'Models',
-			mode: 'inline',
-			async query({ config, query, fetch }) {
-				const found = await search(config, query, fetch);
+			async query(ctx) {
+				const { query } = ctx;
+				const found = await search(ctx);
 				if (!found) return { results: [] };
 				const { base, data } = found;
 				return {
@@ -99,10 +73,10 @@ const adapter = {
 		},
 		collections: {
 			label: 'Collections',
-			mode: 'inline',
 			scoped: true,
-			async query({ config, query, fetch }) {
-				const found = await search(config, query, fetch);
+			async query(ctx) {
+				const { query } = ctx;
+				const found = await search(ctx);
 				if (!found) return { results: [] };
 				const { base, data } = found;
 				return {
@@ -119,10 +93,9 @@ const adapter = {
 		},
 		tags: {
 			label: 'Tags',
-			mode: 'inline',
 			scoped: true,
-			async query({ config, query, fetch }) {
-				const found = await search(config, query, fetch);
+			async query(ctx) {
+				const found = await search(ctx);
 				if (!found) return { results: [] };
 				const { base, data } = found;
 				return {
@@ -139,41 +112,31 @@ const adapter = {
 	},
 
 	proxy: {
+		// Hand-written, not `image`: the id is a path of several segments.
 		image: {
 			defaultCacheControl: 'private, max-age=3600',
-			async fetch({ config, params, fetch }) {
+			async fetch({ api, params }) {
 				const path = (params.path || []).join('/');
 				if (!IMAGE_PATH.test(path)) return new Response('Invalid image path', { status: 400 });
-				return fetch(`${stripTrailingSlash(config.url)}/api/${path}`, {
-					method: 'GET',
-					headers: authHeaders(config)
-				});
+				return api.fetch(`/api/${path}`);
 			}
 		}
-	},
-
-	widgets: {}
-};
+	}
+});
 
 /** One GET /api/search per query, shared by all providers. Null for a blank query. */
-async function search(config, query, fetch) {
+async function search({ api, config, query }) {
 	if (!config?.url || !config?.token) return null;
 	const trimmed = (query || '').trim();
 	if (!trimmed) return null;
-	const base = stripTrailingSlash(config.url);
+	const base = api.base;
 
 	const now = Date.now();
 	for (const [key, entry] of searches) if (entry.expiresAt <= now) searches.delete(key);
 	const key = `${base}\n${config.token}\n${trimmed}`;
 	let entry = searches.get(key);
 	if (!entry) {
-		const params = new URLSearchParams({ q: trimmed, limit: String(FETCH_LIMIT) });
-		const promise = fetch(`${base}/api/search?${params}`, { method: 'GET', headers: authHeaders(config) }).then(
-			async (res) => {
-				if (!res.ok) throw new Error(`Thingport search failed: ${res.status}`);
-				return res.json();
-			}
-		);
+		const promise = api.get('/api/search', { query: { q: trimmed, limit: FETCH_LIMIT } });
 		entry = { promise, expiresAt: now + SHARED_SEARCH_TTL_MS };
 		searches.set(key, entry);
 		// A failure isn't worth sharing: the next keystroke should try again.
@@ -194,7 +157,8 @@ function modelCount(n) {
 
 // Thingport's list rows use the first plate's render, falling back to the
 // first gallery image. Both come as `/plate/…?v=…` paths; the `v` stays on so
-// the browser refetches a re-rendered thumbnail.
+// the browser refetches a re-rendered thumbnail. Written out rather than
+// `proxyUrl`, which encodes the id as one segment.
 function thumbnailUrl(model) {
 	const raw = model.thumb_url || model.preview_images?.[0]?.url;
 	if (!raw) return undefined;
@@ -202,16 +166,3 @@ function thumbnailUrl(model) {
 	if (!IMAGE_PATH.test(path)) return undefined;
 	return `/api/integrations/thingport/proxy/image/${path}${search ? `?${search}` : ''}`;
 }
-
-function stripTrailingSlash(url) {
-	return url.endsWith('/') ? url.slice(0, -1) : url;
-}
-
-function authHeaders(config) {
-	return {
-		Authorization: `Bearer ${config.token}`,
-		accept: 'application/json'
-	};
-}
-
-export default adapter;
