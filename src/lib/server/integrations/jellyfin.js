@@ -29,6 +29,7 @@ const ITEM_ID = /^(?:[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4
 
 /** @type {import('./_types.js').IntegrationAdapter} */
 const adapter = {
+	contract: 1,
 	id: 'jellyfin',
 	name: 'Jellyfin',
 	icon: 'di:jellyfin',

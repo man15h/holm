@@ -18,6 +18,7 @@ const ITEM_ID = /^[A-Za-z0-9-]+$/;
 
 /** @type {import('./_types.js').IntegrationAdapter} */
 const adapter = {
+	contract: 1,
 	id: 'audiobookshelf',
 	name: 'Audiobookshelf',
 	icon: 'di:audiobookshelf',

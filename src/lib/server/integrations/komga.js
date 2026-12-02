@@ -11,6 +11,7 @@ const SERIES_ID = /^[A-Za-z0-9]{1,32}$/;
 
 /** @type {import('./_types.js').IntegrationAdapter} */
 const adapter = {
+	contract: 1,
 	id: 'komga',
 	name: 'Komga',
 	icon: 'di:komga',

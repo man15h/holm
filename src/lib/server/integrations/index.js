@@ -9,6 +9,7 @@
 // here, push it onto KNOWN_ADAPTERS. Done.
 
 import { getIntegrationsConfig, getAppsConfig } from '../config.js';
+import { prepare } from './contract.js';
 import immich from './immich.js';
 import paperless from './paperless.js';
 import papra from './papra.js';
@@ -33,7 +34,17 @@ import plane from './plane.js';
 import github from './github.js';
 import gitea from './gitea.js';
 
-const KNOWN_ADAPTERS = [immich, paperless, nextcloud, planka, karakeep, linkwarden, jellyfin, plex, navidrome, audiobookshelf, mealie, seerr, caldav, miniflux, komga, kavita, papra, thingport, invidious, memos, plane, github, gitea];
+const BUILT_IN = [immich, paperless, nextcloud, planka, karakeep, linkwarden, jellyfin, plex, navidrome, audiobookshelf, mealie, seerr, caldav, miniflux, komga, kavita, papra, thingport, invidious, memos, plane, github, gitea];
+
+// Each one checked against the contract; one that fails is skipped, not fatal.
+const KNOWN_ADAPTERS = BUILT_IN.flatMap((exported, i) => {
+	try {
+		return [prepare(exported)];
+	} catch (err) {
+		console.error(`[integrations] skipped built-in ${exported?.id || `#${i}`}: ${err.message}`);
+		return [];
+	}
+});
 const BY_ID = new Map(KNOWN_ADAPTERS.map((a) => [a.id, a]));
 
 function resolveApp(id) {

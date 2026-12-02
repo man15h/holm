@@ -27,6 +27,7 @@ const COVER_ID = /^[A-Za-z0-9_-]+$/;
 
 /** @type {import('./_types.js').IntegrationAdapter} */
 const adapter = {
+	contract: 1,
 	id: 'navidrome',
 	name: 'Navidrome',
 	icon: 'di:navidrome',

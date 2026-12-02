@@ -25,6 +25,7 @@ const searches = new Map(); // `${base}\n${token}\n${query}` → { promise, expi
 
 /** @type {import('./_types.js').IntegrationAdapter} */
 const adapter = {
+	contract: 1,
 	id: 'thingport',
 	name: 'Thingport',
 	icon: 'di:thingport',

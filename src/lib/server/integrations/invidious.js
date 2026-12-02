@@ -24,6 +24,7 @@ const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 
 /** @type {import('./_types.js').IntegrationAdapter} */
 const adapter = {
+	contract: 1,
 	id: 'invidious',
 	name: 'Invidious',
 	icon: 'di:invidious',

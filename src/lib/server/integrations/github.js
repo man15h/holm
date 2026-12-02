@@ -45,6 +45,7 @@ const issuesInFlight = new Map();
 
 /** @type {import('./_types.js').IntegrationAdapter} */
 const adapter = {
+	contract: 1,
 	id: 'github',
 	name: 'GitHub',
 	icon: 'di:github',

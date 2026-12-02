@@ -52,6 +52,7 @@ function loadCards(cacheKey, base, config, fetch) {
 
 /** @type {import('./_types.js').IntegrationAdapter} */
 const adapter = {
+	contract: 1,
 	id: 'planka',
 	name: 'Planka',
 	icon: 'di:planka',

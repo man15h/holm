@@ -35,6 +35,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** @type {import('./_types.js').IntegrationAdapter} */
 const adapter = {
+	contract: 1,
 	id: 'plane',
 	name: 'Plane',
 	icon: 'di:plane',
