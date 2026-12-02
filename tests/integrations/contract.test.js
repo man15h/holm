@@ -20,7 +20,6 @@ const minimal = () => ({
 test('a file that fits the contract is readied', () => {
 	const ready = prepare(minimal);
 	assert.equal(ready.id, 'example');
-	assert.equal(ready.searchProviders.items.mode, 'inline');
 });
 
 test('a top-level key outside the contract fails with the key named', () => {

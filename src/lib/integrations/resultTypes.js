@@ -37,7 +37,7 @@ export const DETAIL_BLOCKS = { head: ['facts', 'genres'], body: ['fields', 'text
 export const LAYOUTS = ['list', 'grid', 'poster', 'video', 'tracks'];
 
 /** The options a search section may set, and nothing else. contract.js checks them. */
-export const SEARCH_OPTIONS = ['label', 'mode', 'kind', 'layout', 'shelf', 'only', 'delay', 'filters', 'failMessage', 'query'];
+export const SEARCH_OPTIONS = ['label', 'kind', 'layout', 'shelf', 'only', 'delay', 'filters', 'failMessage', 'query'];
 
 const LINK = ['open', 'open-other-tab', 'copy-link'];
 
