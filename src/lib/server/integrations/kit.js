@@ -182,7 +182,14 @@ export function connectionTest(adapter, spec) {
 				return { ok: false, message: message || `Credentials rejected (${res.status})` };
 			}
 			if (!res.ok) return { ok: false, message: new HttpError(res).message };
-			const data = await res.json().catch(() => null);
+			// A 200 that isn't JSON is a wrong URL or an auth proxy's sign-in page,
+			// not the app: saving it would store a connection that can't work.
+			let data;
+			try {
+				data = await res.json();
+			} catch {
+				return { ok: false, message: 'Connection failed: the reply was not JSON. Check that the URL points at the app, not a sign-in page' };
+			}
 			return { ok: true, message: spec.ok ? spec.ok(data, ctx) : 'Connected' };
 		} catch (err) {
 			return { ok: false, message: `Connection failed: ${err.message}` };
