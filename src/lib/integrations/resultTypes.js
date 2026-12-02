@@ -14,6 +14,8 @@
 //   buttons the result's buttons, from BUTTONS. The result brings the rest
 //           itself (details, play, its `action`, search inside a `filter`),
 //           and all of them line up in BUTTONS order
+//   states  optional: a glyph per `meta.status` that replaces `icon` for a
+//           result in that state
 
 /** The buttons a result can have, in the order the ⌘K panel lists them. */
 export const BUTTONS = ['details', 'play', 'search-inside', 'open', 'open-other-tab', 'copy-link', 'action'];
@@ -35,11 +37,11 @@ export const DETAIL_BLOCKS = { head: ['facts', 'genres'], body: ['fields', 'text
 export const LAYOUTS = ['list', 'grid', 'poster', 'video', 'tracks'];
 
 /** The options a search section may set, and nothing else. contract.js checks them. */
-export const SEARCH_OPTIONS = ['label', 'mode', 'kind', 'layout', 'shelf', 'scoped', 'plainOnly', 'delay', 'filters', 'failMessage', 'query'];
+export const SEARCH_OPTIONS = ['label', 'mode', 'kind', 'layout', 'shelf', 'only', 'delay', 'filters', 'failMessage', 'query'];
 
 const LINK = ['open', 'open-other-tab', 'copy-link'];
 
-/** @type {Record<string, { icon: string, layout: string, order: number, detail: 'poster'|'compact', buttons: string[] }>} */
+/** @type {Record<string, { icon: string, states?: Record<string, string>, layout: string, order: number, detail: 'poster'|'compact', buttons: string[] }>} */
 export const RESULT_TYPES = {
 	document: {
 		icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>',
@@ -94,29 +96,24 @@ export const RESULT_TYPES = {
 		icon: '<path d="M15 18h-5"/><path d="M18 14h-8"/><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="10" y="6" rx="1"/>',
 		layout: 'list', order: 99, detail: 'poster', buttons: LINK
 	},
-	// GitHub and Gitea rows: the glyph says what it is, `meta.color` the state.
+	// GitHub and Gitea rows: the glyph says what it is and its state, `meta.color` the state too.
 	repo: {
 		icon: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>',
 		layout: 'list', order: 99, detail: 'poster', buttons: LINK
 	},
 	issue: {
 		icon: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
-		layout: 'list', order: 99, detail: 'poster', buttons: LINK
-	},
-	'issue-closed': {
-		icon: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+		states: {
+			Closed: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'
+		},
 		layout: 'list', order: 99, detail: 'poster', buttons: LINK
 	},
 	pr: {
 		icon: '<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M6 9v12"/>',
-		layout: 'list', order: 99, detail: 'poster', buttons: LINK
-	},
-	'pr-merged': {
-		icon: '<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/>',
-		layout: 'list', order: 99, detail: 'poster', buttons: LINK
-	},
-	'pr-closed': {
-		icon: '<circle cx="6" cy="6" r="3"/><path d="M6 9v12"/><path d="m21 3-6 6"/><path d="m21 9-6-6"/><path d="M18 11.5V15"/><circle cx="18" cy="18" r="3"/>',
+		states: {
+			Merged: '<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/>',
+			Closed: '<circle cx="6" cy="6" r="3"/><path d="M6 9v12"/><path d="m21 3-6 6"/><path d="m21 9-6-6"/><path d="M18 11.5V15"/><circle cx="18" cy="18" r="3"/>'
+		},
 		layout: 'list', order: 99, detail: 'poster', buttons: LINK
 	},
 	other: {
@@ -128,4 +125,10 @@ export const RESULT_TYPES = {
 /** The row for a kind, `other` for an unknown or missing one. */
 export function resultType(kind) {
 	return RESULT_TYPES[kind] || RESULT_TYPES.other;
+}
+
+/** The glyph for a kind in a state: the state's own if the type has one, else the type's. */
+export function resultIcon(kind, status) {
+	const type = resultType(kind);
+	return type.states?.[status] || type.icon;
 }

@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import giteaModule from '../../src/lib/server/integrations/gitea.js';
 import githubModule from '../../src/lib/server/integrations/github.js';
 import { prepare } from '../../src/lib/server/integrations/contract.js';
+import { resultIcon } from '../../src/lib/integrations/resultTypes.js';
 
 const gitea = prepare(giteaModule);
 const github = prepare(githubModule);
@@ -57,7 +58,15 @@ test('Gitea sections split issues from PRs with GitHub\'s chips, from one issue 
 	assert.deepEqual(issues.results.map((r) => [r.title, r.meta.status]), [['Garden: water the beans', 'Open'], ['Garden: compost', 'Closed']]);
 	assert.deepEqual(pulls.results.map((r) => [r.title, r.meta.status]), [['Garden: add a rain gauge', 'Merged'], ['Garden: fix the fence', 'Closed']]);
 	assert.equal(pulls.results[0].subtitle.split(' · ')[0], 'sam-rivera/garden#5');
-	assert.deepEqual([...issues.results, ...pulls.results].map((r) => r.meta.kind), ['issue', 'issue-closed', 'pr-merged', 'pr-closed']);
+	assert.deepEqual([...issues.results, ...pulls.results].map((r) => r.meta.kind), ['issue', 'issue', 'pr', 'pr']);
+	// The state picks the glyph: open dot, closed check, merged, closed PR.
+	const glyphs = [...issues.results, ...pulls.results].map((r) => resultIcon(r.meta.kind, r.meta.status));
+	assert.equal(new Set(glyphs).size, 4);
+	assert.match(glyphs[0], /r="1"/);
+	assert.match(glyphs[1], /m9 12 2 2 4-4/);
+	assert.match(glyphs[2], /M6 21V9a9 9 0 0 0 9 9/);
+	assert.match(glyphs[3], /m21 3-6 6/);
+	assert.equal(resultIcon('pr', 'Open'), resultIcon('pr'));
 	assert.equal(pulls.more, 'https://gitea.example.com/pulls?q=garden&state=all');
 	assert.equal(calls.filter((c) => c.path === '/api/v1/repos/issues/search').length, 1);
 	assert.equal(calls[0].search.get('state'), 'all');

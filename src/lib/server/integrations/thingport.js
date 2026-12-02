@@ -73,7 +73,7 @@ export default ({ auth, fields }) => ({
 		},
 		collections: {
 			label: 'Collections',
-			scoped: true,
+			only: 'scoped',
 			async query(ctx) {
 				const { query } = ctx;
 				const found = await search(ctx);
@@ -93,7 +93,7 @@ export default ({ auth, fields }) => ({
 		},
 		tags: {
 			label: 'Tags',
-			scoped: true,
+			only: 'scoped',
 			async query(ctx) {
 				const found = await search(ctx);
 				if (!found) return { results: [] };

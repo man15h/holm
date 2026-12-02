@@ -34,6 +34,22 @@ test('a search option outside the list fails with the option named', () => {
 	assert.throws(() => prepare(a), /search section items sets kinds, which is not a search option/);
 });
 
+test('only takes scoped or plain, and the old scoped and plainOnly names fail', () => {
+	for (const only of ['scoped', 'plain']) {
+		const a = minimal();
+		a.searchProviders.items.only = only;
+		assert.equal(prepare(a).searchProviders.items.only, only);
+	}
+	const bad = minimal();
+	bad.searchProviders.items.only = 'everywhere';
+	assert.throws(() => prepare(bad), /search section items has only everywhere, which is not scoped or plain/);
+	for (const old of ['scoped', 'plainOnly']) {
+		const a = minimal();
+		a.searchProviders.items[old] = true;
+		assert.throws(() => prepare(a), new RegExp(`search section items sets ${old}, which is not a search option`));
+	}
+});
+
 test('another contract version is refused', () => {
 	assert.throws(() => prepare({ ...minimal(), contract: 2 }), /written for contract 2/);
 });

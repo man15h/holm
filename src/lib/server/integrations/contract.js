@@ -76,6 +76,7 @@ function check(a) {
 		if (p.mode && p.mode !== 'inline' && p.mode !== 'redirect') fail(`search section ${key} has mode ${p.mode}`);
 		if (p.kind && !RESULT_TYPES[p.kind]) fail(`search section ${key} has kind ${p.kind}, which is not a result type`);
 		if (p.layout && !LAYOUTS.includes(p.layout)) fail(`search section ${key} has layout ${p.layout}`);
+		if (p.only != null && p.only !== 'scoped' && p.only !== 'plain') fail(`search section ${key} has only ${p.only}, which is not scoped or plain`);
 		if (p.shelf && p.shelf !== 'video') fail(`search section ${key} has shelf ${p.shelf}`);
 	}
 	for (const [map, fn] of Object.entries(HOOK_MAPS)) {

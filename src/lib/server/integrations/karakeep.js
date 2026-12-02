@@ -69,7 +69,7 @@ export default ({ auth, fields, image }) => ({
 		},
 		tags: {
 			label: 'Tags',
-			scoped: true,
+			only: 'scoped',
 			async query({ api, query, limit }) {
 				const needle = (query || '').trim().toLowerCase();
 				if (!needle) return { results: [] };
@@ -95,7 +95,7 @@ export default ({ auth, fields, image }) => ({
 		},
 		lists: {
 			label: 'Lists',
-			scoped: true,
+			only: 'scoped',
 			async query({ api, query, limit }) {
 				const needle = (query || '').trim().toLowerCase();
 				if (!needle) return { results: [] };

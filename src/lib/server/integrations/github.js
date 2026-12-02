@@ -67,7 +67,7 @@ export default ({ auth, fields }) => ({
 	searchProviders: {
 		summary: {
 			label: 'GitHub',
-			plainOnly: true,
+			only: 'plain',
 			delay: ISSUE_DELAY_MS,
 			async query(ctx) {
 				const trimmed = (ctx.query || '').trim();
@@ -83,19 +83,19 @@ export default ({ auth, fields }) => ({
 		},
 		issues: {
 			label: 'Issues',
-			scoped: true,
+			only: 'scoped',
 			delay: ISSUE_DELAY_MS,
 			query: (ctx) => issueSection(ctx, false)
 		},
 		pulls: {
 			label: 'Pull requests',
-			scoped: true,
+			only: 'scoped',
 			delay: ISSUE_DELAY_MS,
 			query: (ctx) => issueSection(ctx, true)
 		},
 		repos: {
 			label: 'Repositories',
-			scoped: true,
+			only: 'scoped',
 			async query(ctx) {
 				const trimmed = (ctx.query || '').trim();
 				if (!ctx.config?.apiKey || !trimmed) return { results: [] };
