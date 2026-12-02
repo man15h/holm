@@ -4,9 +4,9 @@
 	import IntegrationCard from './IntegrationCard.svelte';
 	import { confirmDiscardUnsaved } from '$lib/unsaved.js';
 
-	let { iconStyle = 'colored' } = $props();
+	let { iconStyle = 'colored', expand = null } = $props();
 
-	let expandedId = $state(null);
+	let expandedId = $state(expand);
 
 	onMount(() => {
 		integrationsStore.load();

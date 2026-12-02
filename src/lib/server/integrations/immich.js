@@ -123,7 +123,8 @@ const adapter = {
 							kind: 'photo',
 							takenAt: asset.fileCreatedAt || asset.localDateTime || null
 						}
-					}))
+					})),
+					more: `${base}/search?${new URLSearchParams({ query: JSON.stringify({ query: trimmed }) })}`
 				};
 			}
 		}

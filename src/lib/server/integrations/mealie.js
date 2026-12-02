@@ -85,7 +85,8 @@ const adapter = {
 								: undefined,
 						href: `${base}/g/${group}/r/${encodeURIComponent(recipe.slug)}`,
 						meta: { kind: 'recipe' }
-					}))
+					})),
+					more: `${base}/g/${group}?${new URLSearchParams({ search: trimmed })}`
 				};
 			}
 		}

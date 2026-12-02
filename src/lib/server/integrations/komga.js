@@ -87,7 +87,8 @@ const adapter = {
 						thumbnail: `/api/integrations/komga/proxy/thumbnail/${series.id}`,
 						href: `${base}/series/${series.id}`,
 						meta: { kind: 'media' }
-					}))
+					})),
+					more: `${base}/search?${new URLSearchParams({ q: trimmed })}`
 				};
 			}
 		}

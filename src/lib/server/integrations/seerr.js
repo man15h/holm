@@ -216,7 +216,8 @@ const adapter = {
 								merge: true
 							}
 						};
-					})
+					}),
+					more: `${base}/search?${new URLSearchParams({ query: trimmed })}`
 				};
 			}
 		}
