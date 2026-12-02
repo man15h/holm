@@ -10,7 +10,7 @@
 //
 // Auth is a Seerr session, never an admin API key, so requests, quotas and
 // approvals belong to the real user. Users who connected Jellyfin or Plex in
-// Holm never see a Seerr sign-in: `connectFromLinked` starts Seerr's
+// Holm never see a Seerr sign-in: `linked.connect` starts Seerr's
 // Jellyfin Quick Connect and approves the code with the user's own Jellyfin
 // token, or hands Seerr the user's Plex token. When the 30-day session
 // lapses, the same path renews it. Anyone else signs in with a code for the
@@ -59,22 +59,24 @@ export default ({ auth, fields, image, HttpError }) => ({
 		{ key: 'userName', type: 'text', label: 'User', hidden: true }
 	],
 
-	linkedTo: ['jellyfin', 'plex'],
+	linked: {
+		to: ['jellyfin', 'plex'],
 
-	// Which of those can actually sign in here: the one Seerr runs on, or
-	// null when Seerr didn't say.
-	async linkedVia({ api, fetch }) {
-		const type = await serverType(api.base, fetch);
-		if (type == null) return null;
-		return type === SERVER.JELLYFIN ? ['jellyfin'] : type === SERVER.PLEX ? ['plex'] : [];
-	},
+		// Which of those can actually sign in here: the one Seerr runs on, or
+		// null when Seerr didn't say.
+		async via({ api, fetch }) {
+			const type = await serverType(api.base, fetch);
+			if (type == null) return null;
+			return type === SERVER.JELLYFIN ? ['jellyfin'] : type === SERVER.PLEX ? ['plex'] : [];
+		},
 
-	async connectFromLinked({ api, config, linked, fetch }) {
-		return (await sessionFromLinked(api.base, config, linked, fetch)) || null;
+		async connect({ api, config, linked, fetch }) {
+			return (await sessionFromLinked(api.base, config, linked, fetch)) || null;
+		}
 	},
 
 	signIn: {
-		// The route tries connectFromLinked first, so with Jellyfin or Plex
+		// The route tries linked.connect first, so with Jellyfin or Plex
 		// connected this signs in without showing a code.
 		label: 'Sign in',
 		help: 'Connecting Jellyfin or Plex in Holm signs you in to Seerr without a code. Otherwise, **Sign in** gives you a code for the app your Seerr uses.',

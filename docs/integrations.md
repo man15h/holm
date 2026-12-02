@@ -222,7 +222,7 @@ To let people search inside a tag, list or folder once they've scoped to the app
 
 Picking `#recipes` turns the chip into `Linkding › #recipes` and asks only the `filters` sections again, with the filter. Typing narrows inside it; Backspace on an empty box or Escape steps back to the app's scope. The row's `href` stays one keypress away as "Open in Linkding" (⌘↵).
 
-The rest of the contract — `details` for a result's detail view, `actions` for writes from a result, `signIn` for code sign-ins like Quick Connect, `signOut`, `linkedTo` / `connectFromLinked` for signing in through another integration, `widgets`, `reminders`, `upcoming`, `queue`, `prepareConfig` — is in [`_types.js`](../src/lib/server/integrations/_types.js). [`papra.js`](../src/lib/server/integrations/papra.js) is a short built-in; [`seerr.js`](../src/lib/server/integrations/seerr.js) uses most of the contract.
+The rest of the contract — `details` for a result's detail view, `actions` for writes from a result, `signIn` for code sign-ins like Quick Connect, `signOut`, `linked` for signing in through another integration, `widgets`, `reminders`, `upcoming`, `queue`, `prepareConfig` — is in [`_types.js`](../src/lib/server/integrations/_types.js). [`papra.js`](../src/lib/server/integrations/papra.js) is a short built-in; [`seerr.js`](../src/lib/server/integrations/seerr.js) uses most of the contract.
 
 ### From a folder (operator)
 

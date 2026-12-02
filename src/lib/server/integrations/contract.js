@@ -13,7 +13,7 @@ export const CONTRACT = 1;
 /** The keys an integration may set, and nothing else (the `Integration` type in _types.js). */
 export const INTEGRATION_KEYS = [
 	'contract', 'id', 'name', 'icon', 'shortcut', 'description', 'auth', 'baseUrl', 'configSchema', 'test',
-	'signIn', 'signOut', 'linkedTo', 'connectFromLinked', 'linkedVia', 'actions', 'details', 'queue',
+	'signIn', 'signOut', 'linked', 'actions', 'details', 'queue',
 	'prepareConfig', 'searchProviders', 'proxy', 'widgets', 'shared', 'multiAccount', 'widgetsOnConnect',
 	'reminders', 'upcoming'
 ];
@@ -22,7 +22,7 @@ const FIELD_TYPES = ['url', 'text', 'secret', 'color'];
 const ID = /^[a-z][a-z0-9-]{0,31}$/;
 
 // Hooks Holm calls with a context, by where they sit on the integration.
-const HOOKS = ['test', 'details', 'queue', 'signOut', 'reminders', 'upcoming', 'connectFromLinked', 'linkedVia'];
+const HOOKS = ['test', 'details', 'queue', 'signOut', 'reminders', 'upcoming'];
 const HOOK_MAPS = { searchProviders: 'query', actions: 'run', proxy: 'fetch' };
 
 /**
@@ -45,6 +45,10 @@ export function prepare(exported) {
 	};
 	for (const name of HOOKS) if (ready[name]) ready[name] = wrap(ready[name]);
 	if (ready.signIn) ready.signIn = { ...ready.signIn, start: wrap(ready.signIn.start), poll: wrap(ready.signIn.poll) };
+	if (ready.linked) {
+		const { connect, via } = ready.linked;
+		ready.linked = { ...ready.linked, ...(connect && { connect: wrap(connect) }), ...(via && { via: wrap(via) }) };
+	}
 	for (const [map, fn] of Object.entries(HOOK_MAPS)) {
 		if (!ready[map]) continue;
 		ready[map] = Object.fromEntries(Object.entries(ready[map]).map(([key, entry]) => [key, { ...entry, [fn]: wrap(entry[fn]) }]));
@@ -96,4 +100,11 @@ function check(a) {
 	}
 	for (const name of HOOKS.slice(1)) if (a[name] != null && typeof a[name] !== 'function') fail(`\`${name}\` must be a function`);
 	if (a.signIn && (typeof a.signIn.start !== 'function' || typeof a.signIn.poll !== 'function')) fail('`signIn` needs start and poll');
+	if (a.linked != null) {
+		const l = a.linked;
+		if (!Array.isArray(l.to) || !l.to.length) fail('`linked` needs a `to` list of integration ids');
+		const extra = Object.keys(l).filter((k) => !['to', 'connect', 'via'].includes(k));
+		if (extra.length) fail(`\`linked\` sets ${extra.join(', ')}, which is not to, connect or via`);
+		for (const k of ['connect', 'via']) if (l[k] != null && typeof l[k] !== 'function') fail(`\`linked.${k}\` must be a function`);
+	}
 }

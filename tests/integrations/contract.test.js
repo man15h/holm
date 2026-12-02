@@ -66,6 +66,19 @@ test('icon defaults to the Dashboard Icons entry named like the id; null stays n
 	assert.equal(prepare({ ...minimal(), icon: 'di:other' }).icon, 'di:other');
 });
 
+test('linked groups to, connect and via, and the old three names fail', async () => {
+	const a = { ...minimal(), linked: { to: ['other'], async connect(ctx) { return { base: ctx.api.base }; }, async via() { return ['other']; } } };
+	const ready = prepare(a);
+	assert.deepEqual(ready.linked.to, ['other']);
+	assert.deepEqual(await ready.linked.connect({ config: { url: 'http://x' }, linked: {}, fetch }), { base: 'http://x' });
+	assert.deepEqual(await ready.linked.via({ config: { url: 'http://x' }, fetch }), ['other']);
+	assert.throws(() => prepare({ ...minimal(), linked: { connect: a.linked.connect } }), /`linked` needs a `to` list/);
+	assert.throws(() => prepare({ ...minimal(), linked: { to: ['other'], connectFromLinked() {} } }), /`linked` sets connectFromLinked/);
+	for (const old of ['linkedTo', 'connectFromLinked', 'linkedVia']) {
+		assert.throws(() => prepare({ ...minimal(), [old]: [] }), new RegExp(`sets ${old}, which is not part of the contract`));
+	}
+});
+
 test('another contract version is refused', () => {
 	assert.throws(() => prepare({ ...minimal(), contract: 2 }), /written for contract 2/);
 });
