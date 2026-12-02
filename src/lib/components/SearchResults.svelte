@@ -223,7 +223,7 @@
 <!-- The detail view's blocks (DETAIL_BLOCKS in resultTypes.js), each given the details reply. -->
 {#snippet factsBlock(d)}
 	<div class="launcher-detail-facts">
-		{#each d.facts || [] as fact}<span>{fact}</span>{/each}
+		{#each d.facts || [] as fact}{#if typeof fact === 'string'}<span>{fact}</span>{:else}<span class="launcher-fact" class:is-warn={fact.warn}>{#if fact.color}<i style:background={fact.color}></i>{/if}{fact.text}</span>{/if}{/each}
 		{#if d.pinned}<span class="launcher-detail-pinned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>Pinned</span>{/if}
 		{#if d.rating}
 			<span class="launcher-detail-rating">
@@ -235,6 +235,9 @@
 {/snippet}
 
 {#snippet genresBlock(d)}
+	{#if d.chips?.length}
+		<div class="launcher-detail-chips">{#each d.chips as c}<span class="launcher-field-chip">{#if c.color}<i style:background={c.color}></i>{/if}{#if c.initials}<b>{c.initials}</b>{/if}{#if c.label}<em>{c.label}</em>{/if}{c.text}</span>{/each}</div>
+	{/if}
 	{#if d.people?.length}
 		<div class="launcher-detail-people">{#each d.people as name}<span class="launcher-field-chip"><b aria-hidden="true">{initialsOf(name)}</b>{name}</span>{/each}</div>
 	{/if}

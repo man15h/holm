@@ -220,17 +220,22 @@ test('a task opens with its facts: identifier, dates, due warning, people', asyn
 	const d = await vikunja.details({ config: config('t-detail'), params: { id: '8' }, fetch: v.fetch });
 	assert.equal(v.calls[0].path, '/api/v1/tasks/8');
 	assert.equal(d.title, 'Renovate the shed');
-	assert.deepEqual(d.facts, ['#8', `Done ${shortDate(iso(2026, 11, 3))}`, `Created ${shortDate(iso(2026, 10, 1))}`]);
-	const byField = d.fields.map((f) => [f.label, f]);
-	assert.equal(byField.map((f) => f[0])[0], 'Project');
-	assert.deepEqual(Object.fromEntries(byField.map(([label, f]) => [label, f])), {
-		Project: { label: 'Project', value: 'Work' },
-		Due: { label: 'Due', value: `${shortDate(day(-3))} · 3 days late`, warn: true },
-		Priority: { label: 'Priority', value: 'Urgent', color: '#ef4444' },
-		Progress: { label: 'Progress', value: '60% done' },
-		Labels: { label: 'Labels', chips: [{ text: 'garden', color: '#0f0f0f' }, { text: 'shed', color: '#e8445a' }, { text: 'autumn', color: null }, { text: 'plain', color: null }] },
-		Assignees: { label: 'Assignees', chips: [{ text: 'Mia Pawellek', initials: 'MP' }] }
-	});
+	assert.deepEqual(d.facts, [
+		'#8',
+		'Work',
+		`Done ${shortDate(iso(2026, 11, 3))}`,
+		{ text: `Due ${shortDate(day(-3))}, 3 days late`, warn: true },
+		{ text: 'Urgent', color: '#ef4444' },
+		'60% done'
+	]);
+	assert.deepEqual(d.chips, [
+		{ text: 'garden', color: '#0f0f0f' },
+		{ text: 'shed', color: '#e8445a' },
+		{ text: 'autumn', color: null },
+		{ text: 'plain', color: null },
+		{ text: 'Mia Pawellek', initials: 'MP' }
+	]);
+	assert.equal(d.fields, undefined);
 	assert.equal(d.markdown, 'Paint it **green**.');
 
 	// A task without any of the optional bits opens without empty rows.
@@ -239,8 +244,8 @@ test('a task opens with its facts: identifier, dates, due warning, people', asyn
 		projects: [{ id: 1, title: 'Inbox' }]
 	});
 	const d2 = await vikunja.details({ config: config('t-bare'), params: { id: '2' }, fetch: bare.fetch });
-	assert.deepEqual(d2.fields.map((f) => f.label), ['Project']);
-	assert.deepEqual(d2.facts, [`Created ${shortDate(iso(2026, 1, 2))}`]);
+	assert.deepEqual(d2.facts, ['Inbox']);
+	assert.deepEqual(d2.chips, []);
 });
 
 test('a detail request with anything but a task id reads as nothing', async () => {
@@ -328,4 +333,16 @@ test('check names Vikunja being out of reach', async () => {
 		ok: false,
 		message: 'Can’t reach Vikunja. Check the connection.'
 	});
+});
+
+test('a task with a checklist counts its boxes on the facts line, a due date soon reads in words', async () => {
+	const v = fakeVikunja({ task: { ...listTask(), due_date: day(1) } });
+	const d = await vikunja.details({ config: config('t-facts'), params: { id: '5' }, fetch: v.fetch });
+	assert.deepEqual(d.facts, ['Inbox', { text: `Due ${shortDate(day(1))}, tomorrow`, warn: true }, { text: 'Medium', color: '#eab308' }, '1 of 3 done']);
+	assert.equal(d.html, checklist());
+	assert.deepEqual(d.checklist, { key: 'check', params: { id: '5' } });
+
+	const later = fakeVikunja({ task: { ...listTask(), due_date: day(10) } });
+	const d2 = await vikunja.details({ config: config('t-facts2'), params: { id: '5' }, fetch: later.fetch });
+	assert.deepEqual(d2.facts[1], { text: `Due ${shortDate(day(10))}`, warn: false });
 });

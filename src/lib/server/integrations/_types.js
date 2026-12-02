@@ -91,9 +91,10 @@
  * @property {{ href: string, name?: string, label?: string, refused?: string }} [download]  The view's Download button, first: `href` is one of this integration's `download` proxy handlers (`ctx.proxyUrl`), `name` the file name to save as when the app sends none, `label` defaults to 'Download', `refused` the line shown in its place when the app refuses the key (a 401 or 403)
  * @property {{ label: string, href: string } | null} [link]  The view's open button
  * @property {{ key: string, label: string, onLabel: string, on: boolean, params: object }[]} [toggles]  Buttons after the open buttons that switch something on or off (an article's Star and Read): a press runs `actions[key]` with `params` plus `{ on }`, the new state, and the button reads `onLabel` while on
- * @property {string[]} [facts]                  facts block: short facts on one line (year, runtime)
+ * @property {(string | { text: string, color?: string, warn?: boolean })[]} [facts]  facts block: short facts on one line (year, runtime); a fact as an object gets a dot in `color` (a state, a priority) or shows in red with `warn` (overdue)
  * @property {boolean} [pinned]                  facts block
  * @property {number|null} [rating]              facts block
+ * @property {{ text: string, color?: string, initials?: string, label?: string }[]} [chips]  genres block: chips under the facts, each with a dot in `color` (a label), `initials` (a person) or a dim `label` before the text ('Parent')
  * @property {string[]} [genres]                 genres block: chips
  * @property {string[]} [people]                 genres block: names, as chips with initials (a photo's people)
  * @property {{ label: string, value?: string, color?: string, warn?: boolean, chips?: { text: string, color?: string, initials?: string }[] }[]} [fields]  fields block: a label and value grid (a work item's state, assignees)
