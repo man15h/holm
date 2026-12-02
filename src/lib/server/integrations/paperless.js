@@ -5,6 +5,7 @@
 
 /** @type {import('./_types.js').IntegrationAdapter} */
 const adapter = {
+	contract: 1,
 	id: 'paperless',
 	name: 'Paperless-ngx',
 	icon: 'di:paperless-ngx',

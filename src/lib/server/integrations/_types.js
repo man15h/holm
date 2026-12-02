@@ -1,10 +1,18 @@
-// JSDoc types for the integration adapter contract.
-// Adapters are plain modules — there's no class to extend, no interface to
-// implement. They default-export an object that matches `IntegrationAdapter`.
+// The integration contract, version 1.
 //
-// Adding a new integration is one new file in this directory plus one line
-// in `index.js` to import it. The rest of the framework — settings UI, API
-// routes, search bar — discovers it generically through this contract.
+// An integration is one plain module. It default-exports a function that
+// takes the toolkit (`Toolkit`, from kit.js) and returns an `Integration`,
+// or the `Integration` itself when it needs nothing from the toolkit. Holm
+// checks it against this contract when it starts (contract.js) and skips one
+// that doesn't fit, with a log line.
+//
+// `contract` must be the version below. A change that would break an
+// integration written to it raises the version; adding an optional key does
+// not.
+//
+// The search bar knows nothing about any one integration: what a result
+// looks like comes from its `meta.kind` in src/lib/integrations/resultTypes.js,
+// and a search section's options come from the fixed list in contract.js.
 
 /**
  * @typedef {Object} ConfigField
@@ -25,6 +33,19 @@
  */
 
 /**
+ * @typedef {Object} ConnectionTest
+ * The standard connection test (kit.js `connectionTest`), declared instead
+ * of writing `test`: required fields filled, `check` passes, `path` answers
+ * 2xx. A 401 or 403 gives `rejected`; another status "Server returned …".
+ * @property {string} path                       Called with `auth`, e.g. '/api/users/me'; `{field}` is that config field's value
+ * @property {'GET'|'POST'} [method]
+ * @property {object} [body]
+ * @property {(config: object) => string|null|undefined} [check]  A message when a value is malformed, else nothing
+ * @property {string | ((res: Response) => Promise<string>)} [rejected]  The message for a 401 or 403
+ * @property {(data: any, ctx: AdapterContext) => string} [ok]  The success message from the reply's JSON
+ */
+
+/**
  * @typedef {Object} TestResult
  * @property {boolean} ok
  * @property {string} message                   Shown verbatim in the UI — keep it short and human
@@ -38,16 +59,19 @@
  * @property {string} [thumbnail]               URL of an image; rendered as a tile
  * @property {string} href                      Where to send the user when they click
  * @property {string} [openLabel]               Label for opening `href`, e.g. 'Play'; defaults to 'Open'
+ * @property {{ text: string, color?: string }[]} [tags]  Small chips on the row (a bookmark's tags)
  * @property {object} [detail]                  Params for the adapter's `details`; a click opens the detail view instead of `href`
  * @property {{ key: string, label: string, params: object }} [action]  Runs `actions[key]` with `params` from a button on the result (e.g. 'Request'); a click still opens `href`
  * @property {{ label: string, params: object }} [filter]  A tag, list or folder to search inside: picking the result scopes the bar to `<app> › label` and asks the app's `filters` providers again with `params` as `filter`; `href` moves to "Open in <app>"
  * @property {Object} [meta]
- * @property {string} [meta.kind]               'photo' triggers the photo-grid variant in SearchResults
+ * @property {string} [meta.kind]               A key of RESULT_TYPES (resultTypes.js): picks the icon, layout, section order and detail style; anything else shows as 'other'
  * @property {string} [meta.takenAt]
  * @property {string} [meta.duration]         A video's length, shown on its thumbnail, e.g. '2:32'
  * @property {string} [meta.info]             A third line under a video's title, e.g. '9.2M views · 12 years ago'
  * @property {string} [meta.color]              A hex color the result's icon is tinted with (a calendar event's account)
  * @property {string} [meta.status]             Short badge, e.g. 'Available'
+ * @property {boolean} [meta.requested]         Asked for and not there yet: the poster shows a disabled Requested instead of `action`
+ * @property {string} [meta.playOn]             The display name of the app `href` plays in (e.g. 'Jellyfin'), for the poster's source icon and the Play button
  * @property {string} [meta.tmdb]               '<movie|tv>:<tmdb id>' — identifies the title across providers
  * @property {{ title: string, artist?: string, duration?: number, stream: string, cover?: string }} [meta.track]  A song Holm can play itself: `stream` is a proxy URL for the audio, `duration` in seconds
  * @property {{ done: number, total: number } | null} [meta.progress]  A checklist's ticked and total boxes, shown on the row as 'N/M done'
@@ -58,9 +82,11 @@
 /**
  * @typedef {Object} SearchProvider
  * @property {string} label                     Shown in the provider switcher dropdown
- * @property {'inline'|'redirect'} mode         inline = dropdown of results; redirect = form-submit to an external URL
- * @property {'media'|'photo'|'video'} [kind]  Results are posters, photos or videos, so the bar shows placeholders of that shape while the first ones load
- * @property {'poster'|'tracks'|'grid'|'video'|'list'} [layout]  Overrides the layout picked from kind: media = poster, photo = grid, else list. video = 16:9 tiles with `meta.duration` on the art and `meta.info` under the title
+ * The keys a search section may set are exactly these (SEARCH_OPTIONS in
+ * contract.js); any other key fails the check at start.
+ * @property {'inline'|'redirect'} [mode]       Defaults to inline = dropdown of results; redirect = form-submit to an external URL
+ * @property {string} [kind]                   A key of RESULT_TYPES: the section's layout and place before its results arrive (posters, photos, videos show placeholders of that shape)
+ * @property {'poster'|'tracks'|'grid'|'video'|'list'} [layout]  Overrides the layout of the kind (resultTypes.js). video = 16:9 tiles with `meta.duration` on the art and `meta.info` under the title
  * @property {'video'} [shelf]                Movies and shows from every provider with shelf 'video' share one "Movies & TV" row
  * @property {boolean} [scoped]                Asked only once the user has scoped the bar to this app (`!<shortcut>`): sections such as Tags or Lists that would crowd an everyday search
  * @property {boolean} [plainOnly]             The opposite of `scoped`: asked only in an everyday search, and dropped once the bar is scoped to this app, whose other sections then answer instead (GitHub's short summary)
@@ -76,9 +102,28 @@
  */
 
 /**
+ * @typedef {Object} Api
+ * `ctx.api`: the app's API, at `baseUrl` (default the `url` field) with the
+ * `auth` headers. Paths start with '/'. `get`/`post`/… return the parsed JSON
+ * and throw an `HttpError` (kit.js) for a status that isn't 2xx; `fetch`
+ * returns the Response as is.
+ * @property {string} base                       The base URL, no trailing slash: for links into the app
+ * @property {(path: string, query?: object) => string} url
+ * @property {(path: string, init?: { method?: string, query?: object, body?: any, headers?: object, accept?: string }) => Promise<Response>} fetch
+ * @property {(path: string, opts?: { query?: object, headers?: object }) => Promise<any>} get
+ * @property {(path: string, body?: any, opts?: { query?: object, headers?: object }) => Promise<any>} post   A plain object body is sent as JSON
+ * @property {(path: string, body?: any, opts?: object) => Promise<any>} put
+ * @property {(path: string, body?: any, opts?: object) => Promise<any>} patch
+ * @property {(path: string, opts?: object) => Promise<any>} delete
+ */
+
+/**
  * @typedef {Object} AdapterContext
+ * Every call Holm makes to an integration gets this.
  * @property {object} config                     The user's stored config
- * @property {typeof fetch} fetch
+ * @property {typeof fetch} fetch                Bounded by the route's deadline; use it for hosts other than the app
+ * @property {Api} api                           The app's API with the user's auth
+ * @property {(key: string, id: string, query?: object) => string} proxyUrl  The browser URL of `proxy[key]` for one id
  * @property {Record<string, object>} [linked]   Only for `linkedTo` adapters: the user's configs for those integrations, when connected
  * @property {(config: object) => Promise<void>} [saveConfig]  Only for `linkedTo` adapters: replaces the stored config (e.g. a renewed session)
  * @property {string} [timeZone]                 Search only: the user's IANA time zone, from the browser (UTC when it sent none)
@@ -128,7 +173,7 @@
  * generic /api/integrations/:id/proxy/:key/* route streams it back to the
  * browser with content-type and cache headers preserved.
  *
- * @property {(ctx: { config: object, params: Record<string,string>, request: Request, fetch: typeof fetch }) => Promise<Response>} fetch
+ * @property {(ctx: AdapterContext & { params: Record<string,string>, request: Request }) => Promise<Response>} fetch
  * @property {string} [defaultCacheControl]                    Cache-Control header to set if upstream doesn't provide one
  * @property {boolean} [stream]                                 Audio or video: the deadline covers the response headers only, so the body can play for as long as it lasts
  */
@@ -143,26 +188,39 @@
  *
  * @property {string} label                                    Button text, e.g. 'Sign in with Quick Connect'
  * @property {string} [help]                                   Markdown shown next to the code
- * @property {(ctx: { config: object, linked?: Record<string, object>, fetch: typeof fetch }) => Promise<{ code: string, link?: string, help?: string, state: object } | { error: string }>} start  `link` is where the user enters the code; `help` replaces `signIn.help` while the code shows
- * @property {(ctx: { config: object, state: object, fetch: typeof fetch }) => Promise<{ status: 'pending' } | { status: 'done', config: object, forLinked?: object } | { status: 'error', error: string }>} poll  `forLinked` is lent to `linkedTo` adapters for one connect and never saved (Plex: the account token)
+ * @property {(ctx: AdapterContext & { linked?: Record<string, object> }) => Promise<{ code: string, link?: string, help?: string, state: object } | { error: string }>} start  `link` is where the user enters the code; `help` replaces `signIn.help` while the code shows
+ * @property {(ctx: AdapterContext & { state: object }) => Promise<{ status: 'pending' } | { status: 'done', config: object, forLinked?: object } | { status: 'error', error: string }>} poll  `forLinked` is lent to `linkedTo` adapters for one connect and never saved (Plex: the account token)
  */
 
 /**
- * @typedef {Object} IntegrationAdapter
- * @property {string} id                                       Must match the config.yml key
+ * @typedef {Object} Toolkit
+ * What an integration file's default export receives (kit.js).
+ * @property {{ bearer: Function, token: Function, header: Function, basic: Function, cookie: Function }} auth  Auth styles for `auth`: `auth.bearer('token')`, `auth.header('x-api-key', 'apiKey')` …
+ * @property {{ url: (name: string, extra?: object) => ConfigField, secret: (key: string, label: string, extra?: object) => ConfigField, apiKey: (extra?: object) => ConfigField, text: (key: string, label: string, extra?: object) => ConfigField }} fields  The standard fields; `extra.helpUrl` is `{ path, label }` on the URL field
+ * @property {(spec: { match: RegExp, path?: (id: string, query: URLSearchParams) => string, url?: (id: string, query: URLSearchParams) => string, cacheControl?: string }) => ProxyHandler} image  A proxy for one image per id: `path` on the app with auth, or `url` on a public host without
+ * @property {typeof Error} HttpError                          What `ctx.api` throws; has `status`
+ */
+
+/**
+ * @typedef {Object} Integration
+ * @property {1} contract                                      The contract version this file is written to
+ * @property {string} id                                       Must match the config.yml key: lowercase letters, digits, dashes
  * @property {string} name                                     Display name
  * @property {string} [icon]                                   Fallback icon — normally resolved from the app with the same id in config.yml
+ * @property {string} [shortcut]                               What the user types after `!` to scope the search bar to this app; defaults to none
  * @property {string} description                              One-line summary
+ * @property {(config: object) => object} [auth]               From the toolkit's `auth`: the headers `ctx.api` signs requests with
+ * @property {string | ((config: object) => string)} [baseUrl] Where `ctx.api` points, when not the `url` field (a fixed host such as GitHub's API)
  * @property {ConfigField[]} configSchema                      Fields rendered in the connect form
- * @property {(ctx: { config: object, fetch: typeof fetch }) => Promise<TestResult>} test
+ * @property {((ctx: AdapterContext) => Promise<TestResult>) | ConnectionTest} test  A function, or the standard test
  * @property {SignIn} [signIn]                                 Replaces the Test/Connect buttons with a code-approval flow
- * @property {(ctx: { config: object, fetch: typeof fetch }) => Promise<void>} [signOut]  Best-effort token revoke on disconnect
+ * @property {(ctx: AdapterContext) => Promise<void>} [signOut]  Best-effort token revoke on disconnect
  * @property {string[]} [linkedTo]                       Ids of integrations this one can sign in through (Seerr: jellyfin, plex)
- * @property {(ctx: { config: object, linked: Record<string, object>, fetch: typeof fetch }) => Promise<object|{ error: string }|null>} [connectFromLinked]  Connects the user without asking, from a linked connection; returns the config to save, null to fall back to `signIn`, or `{ error }` when a code would fail the same way
- * @property {(ctx: { config: object, fetch: typeof fetch }) => Promise<string[]>} [linkedVia]  Which of `linkedTo` can sign in at the operator's URL (Seerr: the server it runs on), for the cards' wording
+ * @property {(ctx: AdapterContext & { linked: Record<string, object> }) => Promise<object|{ error: string }|null>} [connectFromLinked]  Connects the user without asking, from a linked connection; returns the config to save, null to fall back to `signIn`, or `{ error }` when a code would fail the same way
+ * @property {(ctx: AdapterContext) => Promise<string[]>} [linkedVia]  Which of `linkedTo` can sign in at the operator's URL (Seerr: the server it runs on), for the cards' wording
  * @property {Record<string, Action>} [actions]             Writes triggered from search results
  * @property {(ctx: AdapterContext & { params: object }) => Promise<{ title: string, facts?: string[], rating?: number|null, genres?: string[], tagline?: string, overview?: string, cast?: string[], thumbnail?: string, backdrop?: string, link?: { label: string, href: string } | null, pinned?: boolean, fields?: { label: string, value?: string, color?: string, warn?: boolean, chips?: { text: string, color?: string, initials?: string }[] }[], markdown?: string, html?: string, checklist?: { key: string, params: object } } | null>} [details]  Detail view for a result's `detail` params; null when they're invalid. `fields` is a label/value grid (a work item's state, assignees); `markdown` or `html` is a body the browser sanitizes; with `checklist`, its task boxes are live and a tick runs `actions[key]` with `params` plus `{ index, checked, text }`
- * @property {(ctx: { config: object, params: object, fetch: typeof fetch }) => Promise<Array<{ title: string, artist?: string, duration?: number, stream: string, cover?: string }> | null>} [queue]  The tracks for a result's `meta.queue` params, in play order, shaped like `meta.track`; null when the params are invalid
+ * @property {(ctx: AdapterContext & { params: object }) => Promise<Array<{ title: string, artist?: string, duration?: number, stream: string, cover?: string }> | null>} [queue]  The tracks for a result's `meta.queue` params, in play order, shaped like `meta.track`; null when the params are invalid
  * @property {(ctx: { config: object }) => object} [prepareConfig]  Rewrites the merged config just before it is saved, e.g. swapping a password for a derived token
  * @property {Record<string, SearchProvider>} [searchProviders]
  * @property {Record<string, ProxyHandler>} [proxy]            Optional proxy handlers keyed by name (e.g. 'thumbnail')
@@ -170,8 +228,10 @@
  * @property {boolean} [shared]  The operator's, not the user's: every user is connected to the URL in config.yml (`fromOperatorDefault` fields), with nothing to connect; only the user's Use for switches are stored; hidden until the operator sets `default_url`
  * @property {boolean} [multiAccount]  The user can add more accounts under the first (up to 5), stored as `config.accounts`: each a config of the same schema plus an `id`, checked and redacted like the first. The adapter reads them all (see accountsOf in caldav.js)
  * @property {boolean} [widgetsOnConnect]  Turn the widgets switch on when the user first connects (where the operator allows widgets); otherwise it starts off
- * @property {(ctx: { config: object, fetch: typeof fetch, timeZone: string }) => Promise<Reminder[]>} [reminders]  Reminders due in the next day, or already due for an event not yet over, for GET /api/reminders; asked only while the user's widgets switch is on
- * @property {(ctx: { config: object, fetch: typeof fetch, timeZone: string }) => Promise<UpcomingEvent[]>} [upcoming]  The next events, still on now to a week ahead, for GET /api/upcoming; asked only while the user's widgets switch is on
+ * @property {(ctx: AdapterContext & { timeZone: string }) => Promise<Reminder[]>} [reminders]  Reminders due in the next day, or already due for an event not yet over, for GET /api/reminders; asked only while the user's widgets switch is on
+ * @property {(ctx: AdapterContext & { timeZone: string }) => Promise<UpcomingEvent[]>} [upcoming]  The next events, still on now to a week ahead, for GET /api/upcoming; asked only while the user's widgets switch is on
  */
+
+/** @typedef {Integration} IntegrationAdapter  The name before contract 1 */
 
 export {};

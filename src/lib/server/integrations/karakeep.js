@@ -8,6 +8,7 @@
 
 /** @type {import('./_types.js').IntegrationAdapter} */
 const adapter = {
+	contract: 1,
 	id: 'karakeep',
 	name: 'Karakeep',
 	icon: 'di:karakeep',

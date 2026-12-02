@@ -27,6 +27,7 @@ const issuesInFlight = new Map();
 
 /** @type {import('./_types.js').IntegrationAdapter} */
 const adapter = {
+	contract: 1,
 	id: 'gitea',
 	name: 'Gitea',
 	icon: 'di:gitea',

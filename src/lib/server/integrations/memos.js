@@ -26,6 +26,7 @@ const MEMO_UID = /^[A-Za-z0-9_-]{1,64}$/;
 
 /** @type {import('./_types.js').IntegrationAdapter} */
 const adapter = {
+	contract: 1,
 	id: 'memos',
 	name: 'Memos',
 	// dashboard-icons' memos.svg is ~240 KB, over the icon proxy's cap.

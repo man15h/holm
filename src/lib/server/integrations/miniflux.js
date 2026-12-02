@@ -5,6 +5,7 @@
 
 /** @type {import('./_types.js').IntegrationAdapter} */
 const adapter = {
+	contract: 1,
 	id: 'miniflux',
 	name: 'Miniflux',
 	icon: 'di:miniflux',

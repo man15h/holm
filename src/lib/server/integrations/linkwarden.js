@@ -6,6 +6,7 @@
 
 /** @type {import('./_types.js').IntegrationAdapter} */
 const adapter = {
+	contract: 1,
 	id: 'linkwarden',
 	name: 'Linkwarden',
 	// Dashboard Icons has Linkwarden only as PNG/WebP, and `di:` loads SVG.

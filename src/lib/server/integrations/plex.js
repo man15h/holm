@@ -32,6 +32,7 @@ const DIGITS = /^\d+$/;
 
 /** @type {import('./_types.js').IntegrationAdapter} */
 const adapter = {
+	contract: 1,
 	id: 'plex',
 	name: 'Plex',
 	icon: 'di:plex',

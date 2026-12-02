@@ -29,6 +29,7 @@ const DEFAULT_COLOR = 'blue';
 
 /** @type {import('./_types.js').IntegrationAdapter} */
 const adapter = {
+	contract: 1,
 	id: 'caldav',
 	name: 'Calendar',
 	icon: '/api/icon/lucide/calendar',
