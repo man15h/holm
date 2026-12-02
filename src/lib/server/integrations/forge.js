@@ -5,11 +5,6 @@
 // GitHub's own state colours: open green, merged purple, closed red.
 export const STATE_COLORS = { Open: '#3fb950', Merged: '#a371f7', Closed: '#f85149' };
 
-export function issueKind(pr, status) {
-	if (!pr) return status === 'Closed' ? 'issue-closed' : 'issue';
-	return status === 'Merged' ? 'pr-merged' : status === 'Closed' ? 'pr-closed' : 'pr';
-}
-
 export function repoRow(r, stars) {
 	return {
 		id: `repo:${r.id}`,
@@ -31,7 +26,7 @@ export function issueRow(it, repo, merged) {
 		title: it.title,
 		subtitle: [`${repo}#${it.number}`, `updated ${shortDate(it.updated_at)}`].join(' · '),
 		href: it.html_url,
-		meta: { kind: issueKind(!!pr, status), color: STATE_COLORS[status], status }
+		meta: { kind: pr ? 'pr' : 'issue', color: STATE_COLORS[status], status }
 	};
 }
 

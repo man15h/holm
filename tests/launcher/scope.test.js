@@ -18,8 +18,8 @@ const [karakeep, thingport, github, gitea] = [karakeepFile, thingportFile, githu
 
 const providers = [
 	{ providerId: 'karakeep:bookmarks', integrationId: 'karakeep', filters: true },
-	{ providerId: 'karakeep:tags', integrationId: 'karakeep', scoped: true },
-	{ providerId: 'karakeep:lists', integrationId: 'karakeep', scoped: true },
+	{ providerId: 'karakeep:tags', integrationId: 'karakeep', only: 'scoped' },
+	{ providerId: 'karakeep:lists', integrationId: 'karakeep', only: 'scoped' },
 	{ providerId: 'immich:photos', integrationId: 'immich' }
 ];
 const ids = (list) => list.map((p) => p.providerId);
@@ -47,7 +47,7 @@ test('inside a filter, only the providers that take it answer', () => {
 test('the browser learns which providers are scope-only or take a filter', () => {
 	const { searchProviders } = adapterToClient(karakeep);
 	assert.deepEqual(
-		Object.fromEntries(Object.entries(searchProviders).map(([k, p]) => [k, [!!p.scoped, !!p.filters]])),
+		Object.fromEntries(Object.entries(searchProviders).map(([k, p]) => [k, [p.only === 'scoped', !!p.filters]])),
 		{ bookmarks: [false, true], tags: [true, false], lists: [true, false] }
 	);
 });

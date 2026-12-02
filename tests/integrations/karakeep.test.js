@@ -26,9 +26,9 @@ const { bookmarks, tags, lists } = karakeep.searchProviders;
 const bookmark = { id: 'b1', title: 'Pasta', tags: [{ name: 'recipes' }], content: { type: 'link', url: 'https://food.example.com/pasta' } };
 
 test('Tags and Lists are scope-only; only Bookmarks searches inside a filter', () => {
-	assert.equal(tags.scoped, true);
-	assert.equal(lists.scoped, true);
-	assert.ok(!bookmarks.scoped);
+	assert.equal(tags.only, 'scoped');
+	assert.equal(lists.only, 'scoped');
+	assert.ok(!bookmarks.only);
 	assert.equal(bookmarks.filters, true);
 	assert.ok(!tags.filters && !lists.filters);
 });

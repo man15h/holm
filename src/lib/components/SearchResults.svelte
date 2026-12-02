@@ -2,7 +2,7 @@
 	import { marked } from 'marked';
 	import AppIcon from './AppIcon.svelte';
 	import Keys from './Keys.svelte';
-	import { resultType, DETAIL_BLOCKS } from '$lib/integrations/resultTypes.js';
+	import { resultType, resultIcon, DETAIL_BLOCKS } from '$lib/integrations/resultTypes.js';
 
 	// Raycast-style result list. SearchBar owns the data, the selection and
 	// the keyboard; this only renders. Focus never leaves the input: the
@@ -289,7 +289,7 @@
 					{#if detail.thumbnail}
 						<img class="is-loading" use:thumbLoading src={detail.thumbnail} alt="" referrerpolicy="no-referrer" onerror={thumbFailed} />
 					{/if}
-					<svg class="launcher-thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultType(detail.r?.meta?.kind).icon}</svg>
+					<svg class="launcher-thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultIcon(detail.r?.meta?.kind, detail.r?.meta?.status)}</svg>
 				</div>
 				<div class="launcher-detail-info">
 					<div class="launcher-detail-head">
@@ -416,7 +416,7 @@
 										{#if item.more}
 											<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">{@html item.svg}</svg>
 										{:else}
-											<svg class="launcher-thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultType(item.kind).icon}</svg>
+											<svg class="launcher-thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultIcon(item.kind, item.status)}</svg>
 											{#if item.thumbnail}
 												<img class="is-loading" use:thumbLoading src={item.thumbnail} alt="" loading="lazy" referrerpolicy="no-referrer" onerror={thumbFailed} />
 											{/if}
@@ -459,7 +459,7 @@
 										{#if item.thumbnail}
 											<img class="is-loading" use:thumbLoading src={item.thumbnail} alt="" loading="lazy" referrerpolicy="no-referrer" onerror={thumbFailed} />
 										{/if}
-										<svg class="launcher-thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultType(item.kind).icon}</svg>
+										<svg class="launcher-thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultIcon(item.kind, item.status)}</svg>
 										{#if item.play}
 											<button
 												type="button"
@@ -506,12 +506,12 @@
 											<AppIcon icon={item.appIcon} name={item.title} size="w-[18px] h-[18px]" wrapSize="w-7 h-7" iconStyle={item.iconStyle || 'colored'} wrap />
 										{:else if item.thumbnail}
 											<span class="launcher-icon-box">
-												<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultType(item.kind).icon}</svg>
+												<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultIcon(item.kind, item.status)}</svg>
 												<img class="is-loading" use:thumbLoading src={item.thumbnail} alt="" loading="lazy" referrerpolicy="no-referrer" onerror={thumbFailed} />
 											</span>
 										{:else}
 											<span class="launcher-icon-box" style:color={item.color}>
-												<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">{@html item.svg || resultType(item.kind).icon}</svg>
+												<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">{@html item.svg || resultIcon(item.kind, item.status)}</svg>
 											</span>
 										{/if}
 									</span>

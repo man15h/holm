@@ -49,7 +49,7 @@ export default ({ auth, fields }) => ({
 	searchProviders: {
 		summary: {
 			label: 'Gitea',
-			plainOnly: true,
+			only: 'plain',
 			async query(ctx) {
 				const trimmed = (ctx.query || '').trim();
 				if (!trimmed) return { results: [] };
@@ -59,17 +59,17 @@ export default ({ auth, fields }) => ({
 		},
 		issues: {
 			label: 'Issues',
-			scoped: true,
+			only: 'scoped',
 			query: (ctx) => issueSection(ctx, false)
 		},
 		pulls: {
 			label: 'Pull requests',
-			scoped: true,
+			only: 'scoped',
 			query: (ctx) => issueSection(ctx, true)
 		},
 		repos: {
 			label: 'Repositories',
-			scoped: true,
+			only: 'scoped',
 			async query(ctx) {
 				const trimmed = (ctx.query || '').trim();
 				if (!trimmed) return { results: [] };

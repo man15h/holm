@@ -763,6 +763,7 @@
 						duration: r.meta?.duration,
 						info: r.meta?.info,
 						kind: r.meta?.kind,
+						status: r.meta?.status,
 						color: r.meta?.color,
 						// A failed action reports here; success shows on the chip. The
 						// play mark already says "Available", so that badge is dropped.

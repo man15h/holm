@@ -70,7 +70,7 @@
  * @property {string} [meta.duration]         A video's length, shown on its thumbnail, e.g. '2:32'
  * @property {string} [meta.info]             A third line under a video's title, e.g. '9.2M views · 12 years ago'
  * @property {string} [meta.color]              A hex color the result's icon is tinted with (a calendar event's account)
- * @property {string} [meta.status]             Short badge, e.g. 'Available'
+ * @property {string} [meta.status]             Short badge, e.g. 'Available'; a type with `states` (resultTypes.js) also takes its glyph from it (`issue` Closed, `pr` Merged or Closed)
  * @property {boolean} [meta.requested]         Asked for and not there yet: the poster shows a disabled Requested instead of `action`
  * @property {string} [meta.playOn]             The display name of the app `href` plays in (e.g. 'Jellyfin'), for the poster's source icon and the Play button
  * @property {string} [meta.tmdb]               '<movie|tv>:<tmdb id>' — identifies the title across providers
@@ -111,8 +111,7 @@
  * @property {string} [kind]                   A key of RESULT_TYPES: the section's layout and place before its results arrive (posters, photos, videos show placeholders of that shape)
  * @property {'poster'|'tracks'|'grid'|'video'|'list'} [layout]  Overrides the layout of the kind (resultTypes.js). video = 16:9 tiles with `meta.duration` on the art and `meta.info` under the title
  * @property {'video'} [shelf]                Movies and shows from every provider with shelf 'video' share one "Movies & TV" row
- * @property {boolean} [scoped]                Asked only once the user has scoped the bar to this app (`!<shortcut>`): sections such as Tags or Lists that would crowd an everyday search
- * @property {boolean} [plainOnly]             The opposite of `scoped`: asked only in an everyday search, and dropped once the bar is scoped to this app, whose other sections then answer instead (GitHub's short summary)
+ * @property {'scoped'|'plain'} [only]        Left out, the section is asked in both searches. 'scoped': asked only once the user has scoped the bar to this app (`!<shortcut>`), for sections such as Tags or Lists that would crowd an everyday search. 'plain': asked only in an everyday search, and dropped once the bar is scoped to this app, whose other sections then answer instead (GitHub's short summary)
  * @property {number} [delay]                  Ms after the last keystroke before this provider is asked, for an API with a tight rate limit; never less than the bar's 250 ms
  * @property {boolean} [filters]               Searches inside a picked `filter`: it receives `filter`, and is the only kind of provider asked while one is picked
  * @property {(config: object) => string} [failMessage]  Shown instead of "Search failed: …" when the query throws or times out (Invidious: "Couldn’t reach <host>…")
