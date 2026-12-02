@@ -64,6 +64,7 @@ export const fields = {
 };
 
 const IMAGE_KEYS = ['match', 'path', 'url', 'cacheControl'];
+const DOWNLOAD_KEYS = ['match', 'path'];
 
 /**
  * A proxy handler for one image (or other media file) per id. The id is the
@@ -93,9 +94,12 @@ export function image(spec) {
  * type: the detail view's Download points at it. `path(id, query, config)`
  * is fetched from the app with its auth. Only the reply's body is streamed
  * on, never cached, and a reply the app refuses (401, 403) reaches the
- * browser as a 403 with no body.
+ * browser as a 403 with no body. Any other key throws, as for `image`.
  */
-export function download({ match, path }) {
+export function download(spec) {
+	const extra = Object.keys(spec || {}).filter((k) => !DOWNLOAD_KEYS.includes(k));
+	if (extra.length) throw new Error(`download() sets ${extra.join(', ')}, which is not one of ${DOWNLOAD_KEYS.join(', ')}`);
+	const { match, path } = spec;
 	return {
 		download: true,
 		stream: true,
