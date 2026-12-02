@@ -81,6 +81,28 @@
  */
 
 /**
+ * @typedef {Object} Details
+ * What `details` returns. The view is made of the named blocks in
+ * DETAIL_BLOCKS (src/lib/integrations/resultTypes.js); each key below
+ * belongs to one of them, and a block with none of its keys isn't shown.
+ * @property {string} title
+ * @property {string} [thumbnail]                The art beside the head blocks
+ * @property {string} [backdrop]                 The wide image across the top
+ * @property {{ label: string, href: string } | null} [link]  The view's open button
+ * @property {string[]} [facts]                  facts block: short facts on one line (year, runtime)
+ * @property {boolean} [pinned]                  facts block
+ * @property {number|null} [rating]              facts block
+ * @property {string[]} [genres]                 genres block: chips
+ * @property {{ label: string, value?: string, color?: string, warn?: boolean, chips?: { text: string, color?: string, initials?: string }[] }[]} [fields]  fields block: a label and value grid (a work item's state, assignees)
+ * @property {string} [markdown]                 text block: a body the browser sanitizes
+ * @property {string} [html]                     text block, likewise
+ * @property {{ key: string, params: object }} [checklist]  text block: its task boxes are live, and a tick runs `actions[key]` with `params` plus `{ index, checked, text }`
+ * @property {string} [tagline]                  about block
+ * @property {string} [overview]                 about block; its links are clickable
+ * @property {string[]} [cast]                   about block
+ */
+
+/**
  * @typedef {Object} SearchProvider
  * @property {string} label                     Shown in the provider switcher dropdown
  * The keys a search section may set are exactly these (SEARCH_OPTIONS in
@@ -220,7 +242,7 @@
  * @property {(ctx: AdapterContext & { linked: Record<string, object> }) => Promise<object|{ error: string }|null>} [connectFromLinked]  Connects the user without asking, from a linked connection; returns the config to save, null to fall back to `signIn`, or `{ error }` when a code would fail the same way
  * @property {(ctx: AdapterContext) => Promise<string[]>} [linkedVia]  Which of `linkedTo` can sign in at the operator's URL (Seerr: the server it runs on), for the cards' wording
  * @property {Record<string, Action>} [actions]             Writes triggered from search results
- * @property {(ctx: AdapterContext & { params: object }) => Promise<{ title: string, facts?: string[], rating?: number|null, genres?: string[], tagline?: string, overview?: string, cast?: string[], thumbnail?: string, backdrop?: string, link?: { label: string, href: string } | null, pinned?: boolean, fields?: { label: string, value?: string, color?: string, warn?: boolean, chips?: { text: string, color?: string, initials?: string }[] }[], markdown?: string, html?: string, checklist?: { key: string, params: object } } | null>} [details]  Detail view for a result's `detail` params; null when they're invalid. `fields` is a label/value grid (a work item's state, assignees); `markdown` or `html` is a body the browser sanitizes; with `checklist`, its task boxes are live and a tick runs `actions[key]` with `params` plus `{ index, checked, text }`
+ * @property {(ctx: AdapterContext & { params: object }) => Promise<Details | null>} [details]  Detail view for a result's `detail` params; null when they're invalid
  * @property {(ctx: AdapterContext & { params: object }) => Promise<Array<{ title: string, artist?: string, duration?: number, stream: string, cover?: string }> | null>} [queue]  The tracks for a result's `meta.queue` params, in play order, shaped like `meta.track`; null when the params are invalid
  * @property {(ctx: { config: object }) => object} [prepareConfig]  Rewrites the merged config just before it is saved, e.g. swapping a password for a derived token
  * @property {Record<string, SearchProvider>} [searchProviders]
