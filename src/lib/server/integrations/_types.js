@@ -87,11 +87,14 @@
  * @property {string} title
  * @property {string} [thumbnail]                The art beside the head blocks
  * @property {string} [backdrop]                 The wide image across the top
+ * @property {string} [photo]                    A photo across the top, whole and uncropped, in place of `backdrop` and the art (Immich)
+ * @property {{ href: string, name?: string, label?: string, refused?: string }} [download]  The view's Download button, first: `href` is one of this integration's `download` proxy handlers (`ctx.proxyUrl`), `name` the file name to save as when the app sends none, `label` defaults to 'Download', `refused` the line shown in its place when the app refuses the key (a 401 or 403)
  * @property {{ label: string, href: string } | null} [link]  The view's open button
  * @property {string[]} [facts]                  facts block: short facts on one line (year, runtime)
  * @property {boolean} [pinned]                  facts block
  * @property {number|null} [rating]              facts block
  * @property {string[]} [genres]                 genres block: chips
+ * @property {string[]} [people]                 genres block: names, as chips with initials (a photo's people)
  * @property {{ label: string, value?: string, color?: string, warn?: boolean, chips?: { text: string, color?: string, initials?: string }[] }[]} [fields]  fields block: a label and value grid (a work item's state, assignees)
  * @property {string} [markdown]                 text block: a body the browser sanitizes
  * @property {string} [html]                     text block, likewise
@@ -195,6 +198,7 @@
  * @property {(ctx: AdapterContext & { params: Record<string,string>, request: Request }) => Promise<Response>} fetch
  * @property {string} [cacheControl]                           Cache-Control header to set if upstream doesn't provide one
  * @property {boolean} [stream]                                 Audio or video: the deadline covers the response headers only, so the body can play for as long as it lasts
+ * @property {boolean} [download]                               A file to save, from the toolkit's `download`: any type passes, always as an attachment, and a 401 or 403 from the app reaches the browser as a bare 403
  */
 
 /**
@@ -228,6 +232,7 @@
  * @property {{ bearer: Function, token: Function, header: Function, basic: Function, cookie: Function }} auth  Auth styles for `auth`: `auth.bearer('token')`, `auth.header('x-api-key', 'apiKey')` …
  * @property {{ url: (name: string, extra?: object) => ConfigField, secret: (key: string, label: string, extra?: object) => ConfigField, apiKey: (extra?: object) => ConfigField, text: (key: string, label: string, extra?: object) => ConfigField }} fields  The standard fields; `extra.helpUrl` is `{ path, label }` on the URL field
  * @property {(spec: { match: RegExp, path?: (id: string, query: URLSearchParams) => string, url?: (id: string, query: URLSearchParams) => string, cacheControl?: string }) => ProxyHandler} image  A proxy for one image per id: `path` on the app with auth, or `url` on a public host without
+ * @property {(spec: { match: RegExp, path: (id: string, query: URLSearchParams, config: object) => string }) => ProxyHandler} download  A proxy for one file per id, saved as a download whatever its type: a details reply's `download.href`
  * @property {typeof Error} HttpError                          What `ctx.api` throws; has `status`
  */
 

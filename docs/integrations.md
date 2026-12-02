@@ -9,8 +9,8 @@ Holm has two kinds of app support.
 
 | App | What you can search | How users connect | Default scope |
 |---|---|---|---|
-| Immich | Photos (smart search) | URL + API key | `!photos` |
-| Paperless-ngx | Documents (full text) | URL + API token | `!d` |
+| Immich | Photos (smart search); a photo opens whole, with when and where it was taken and who is in it, and **Download original** | URL + API key (`user.read`, `asset.read`, `asset.view`, `asset.download`; a key without `asset.download` searches but can't download) | `!photos` |
+| Paperless-ngx | Documents (full text); a document opens with its first page, correspondent, type, date, pages and tags, and **Download** | URL + API token | `!d` |
 | Nextcloud | Files | URL + username + app password | `!f` |
 | Jellyfin | Movies, shows and music | Quick Connect sign-in, no key to copy | `!jf` |
 | Planka | Cards, by name (cached up to 5 minutes, `cache_ttl`) | URL + API key | `!p` |
@@ -25,7 +25,7 @@ Holm has two kinds of app support.
 | Miniflux | Articles from the user's feeds (full text) | URL + API key | `!rss` |
 | Komga | Comics, manga and book series (full text) | URL + API key (Komga 1.20 or later) | `!komga` |
 | Kavita | Manga, comics and book series | URL + Auth Key (Kavita 0.8.9 or later) | `!kavita` |
-| Papra | Documents, by name and content | URL + read-only API token + organization ID | `!papra` |
+| Papra | Documents, by name and content; a document opens with when it was added, its type, size and tags, and **Download** | URL + read-only API token + organization ID | `!papra` |
 | Thingport | 3D models; under `!tp`, collections and tags too; "More" opens Thingport's results page | URL + API token | `!tp` |
 | Memos | The user's own memos (full text), with tags, date and checklist progress; a memo opens in full, and its checklist boxes tick from Holm | URL + access token (Memos 0.26 or later, 26.10's `/api` included) | `!memo` |
 | Plane | Work items, by title or ID (`WEB-42`), across the workspace's projects; a work item opens with its state, priority, assignees, labels, due date and description | URL + workspace + API key (Plane 1.1 or later) | `!plane` |
@@ -226,6 +226,7 @@ The file default-exports a function. Holm calls it once at start with the toolki
 - **`details`** — a result with `detail` opens a detail view instead of `href`; `details({ params })` gets those params back from the browser, so check them, and returns `null` for bad ones. What it returns is made of blocks: `facts` (a line of short facts), `genres` (chips), `fields`, `markdown` or `html`, `overview`, with `link` as the view's open button. The full list is `Details` in `_types.js`.
 - **`actions`** — writes a result can trigger: `action: { key, label, params }` on the result runs `actions[key].run({ params })`, which returns `{ ok, message }`. Its params come from the browser, so check them too. On a poster or photo tile the action is a button on the art; on a list row, like a bookmark, it is in the row's **Actions** menu (⌘K), and in the detail view it is a button beside **Open**. Once it succeeds, the button on the art and in the detail view shows `message`, disabled; the Actions menu drops the entry, and the row itself shows nothing.
 - **`image`** — a proxy for the app's images, so the browser never sees the key: `proxy: { thumbnail: image({ match: /^\d+$/, path: (id) => `/api/items/${id}/thumb` }) }`. Results point at it with `ctx.proxyUrl('thumbnail', id)`. `match` checks the id; `url` instead of `path` fetches from a fixed public host, without auth. The proxy passes on images and audio only.
+- **`download`** — the same for a file to save, of any type: `proxy: { file: download({ match: /^\d+$/, path: (id, query, config) => `/api/items/${id}/file` }) }`. Holm always sends it as an attachment, so the browser saves it and never opens it as Holm; a 401 or 403 from the app reaches the browser as a 403 with no body. A `details` reply's `download: { href: ctx.proxyUrl('file', id), name, label, refused }` puts a **Download** button first in the detail view, and `refused` is the line shown in its place when the app refuses the key.
 
 To let people search inside a tag, list or folder once they've scoped to the app, add an `only: 'scoped'` section whose results carry a `filter`, and mark the section that searches inside it `filters: true`:
 
