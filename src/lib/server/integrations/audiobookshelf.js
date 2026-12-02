@@ -16,7 +16,7 @@ const COVER_SIZE = 520;
 
 const ITEM_ID = /^[A-Za-z0-9-]+$/;
 
-/** @type {import('./_types.js').Integration} */
+/** @type {import('./_types.js').IntegrationFile} */
 export default ({ auth, fields, image }) => ({
 	contract: 1,
 	id: 'audiobookshelf',

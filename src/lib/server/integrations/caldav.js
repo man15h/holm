@@ -31,7 +31,7 @@ const COLORS = [
 ];
 const DEFAULT_COLOR = 'blue';
 
-/** @type {import('./_types.js').Integration} */
+/** @type {import('./_types.js').IntegrationFile} */
 export default ({ fields }) => ({
 	contract: 1,
 	id: 'caldav',

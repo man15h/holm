@@ -12,6 +12,14 @@ export const CONTRACT = 1;
 /** The options a search section may set, and nothing else. */
 export const SEARCH_OPTIONS = ['label', 'mode', 'kind', 'layout', 'shelf', 'scoped', 'plainOnly', 'delay', 'filters', 'failMessage', 'query'];
 
+/** The keys an integration may set, and nothing else (the `Integration` type in _types.js). */
+export const INTEGRATION_KEYS = [
+	'contract', 'id', 'name', 'icon', 'shortcut', 'description', 'auth', 'baseUrl', 'configSchema', 'test',
+	'signIn', 'signOut', 'linkedTo', 'connectFromLinked', 'linkedVia', 'actions', 'details', 'queue',
+	'prepareConfig', 'searchProviders', 'proxy', 'widgets', 'shared', 'multiAccount', 'widgetsOnConnect',
+	'reminders', 'upcoming'
+];
+
 const FIELD_TYPES = ['url', 'text', 'secret', 'color'];
 const ID = /^[a-z][a-z0-9-]{0,31}$/;
 
@@ -50,6 +58,8 @@ function check(a) {
 		throw new Error(why);
 	};
 	if (!a || typeof a !== 'object') fail('does not export an integration');
+	const unknown = Object.keys(a).filter((k) => !INTEGRATION_KEYS.includes(k));
+	if (unknown.length) fail(`sets ${unknown.join(', ')}, which is not part of the contract`);
 	if (a.contract !== CONTRACT) fail(`is written for contract ${a.contract ?? '(none)'}, this Holm speaks ${CONTRACT}`);
 	if (!ID.test(a.id || '')) fail('needs an `id` of lowercase letters, digits and dashes');
 	for (const key of ['name', 'description']) if (typeof a[key] !== 'string' || !a[key]) fail(`needs a \`${key}\``);

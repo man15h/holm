@@ -50,7 +50,7 @@ function loadCards(cacheKey, api) {
 	return pending;
 }
 
-/** @type {import('./_types.js').Integration} */
+/** @type {import('./_types.js').IntegrationFile} */
 export default ({ auth, fields }) => ({
 	contract: 1,
 	id: 'planka',

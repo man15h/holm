@@ -24,7 +24,7 @@ const API_PATHS = ['/api', '/api/v1'];
 // Memo IDs are short base58-ish strings; anything else isn't one.
 const MEMO_UID = /^[A-Za-z0-9_-]{1,64}$/;
 
-/** @type {import('./_types.js').Integration} */
+/** @type {import('./_types.js').IntegrationFile} */
 export default ({ auth, fields }) => ({
 	contract: 1,
 	id: 'memos',

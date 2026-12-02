@@ -6,7 +6,7 @@
 // Paperless document ids are integers.
 const DOC_ID = /^\d+$/;
 
-/** @type {import('./_types.js').Integration} */
+/** @type {import('./_types.js').IntegrationFile} */
 export default ({ auth, fields, image }) => ({
 	contract: 1,
 	id: 'paperless',

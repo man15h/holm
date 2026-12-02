@@ -4,7 +4,7 @@
 //   - searchProviders.files — searches files via OCS Unified Search API
 //   - proxy.thumbnail — the files' thumbnails, fetched with the user's app password
 
-/** @type {import('./_types.js').Integration} */
+/** @type {import('./_types.js').IntegrationFile} */
 export default ({ auth, fields }) => {
 	const basic = auth.basic('username', 'appPassword');
 	return {

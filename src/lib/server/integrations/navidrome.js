@@ -27,7 +27,7 @@ const COVER_SIZE = 520;
 
 const COVER_ID = /^[A-Za-z0-9_-]+$/;
 
-/** @type {import('./_types.js').Integration} */
+/** @type {import('./_types.js').IntegrationFile} */
 export default ({ fields, HttpError }) => ({
 	contract: 1,
 	id: 'navidrome',

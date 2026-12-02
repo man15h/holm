@@ -22,7 +22,7 @@ const SUMMARY_ISSUES = 3;
 // One search per server, token and query, whichever sections ask for it.
 const issues = issueCache();
 
-/** @type {import('./_types.js').Integration} */
+/** @type {import('./_types.js').IntegrationFile} */
 export default ({ auth, fields }) => ({
 	contract: 1,
 	id: 'gitea',

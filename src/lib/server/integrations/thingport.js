@@ -23,7 +23,7 @@ const IMAGE_PATH = /^(plate\/[A-Za-z0-9_-]+\/thumb\.jpg|preview-image\/[A-Za-z0-
 
 const searches = new Map(); // `${base}\n${token}\n${query}` → { promise, expiresAt }
 
-/** @type {import('./_types.js').Integration} */
+/** @type {import('./_types.js').IntegrationFile} */
 export default ({ auth, fields }) => ({
 	contract: 1,
 	id: 'thingport',
