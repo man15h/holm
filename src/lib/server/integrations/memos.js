@@ -71,6 +71,7 @@ export default ({ auth, fields }) => ({
 	searchProviders: {
 		memos: {
 			label: 'Memos',
+			kind: 'document',
 			async query({ api, config, query, limit }) {
 				if (!config?.url || !config?.apiKey) return { results: [] };
 				const trimmed = (query || '').trim();
@@ -95,7 +96,7 @@ export default ({ auth, fields }) => ({
 							openLabel: 'Open in Memos',
 							detail: { uid },
 							tags: memo.tags || [],
-							meta: { kind: 'document', progress: progressOf(memo.content) }
+							meta: { progress: progressOf(memo.content) }
 						};
 					})
 				};

@@ -36,6 +36,7 @@ export default ({ auth, fields, image }) => ({
 	searchProviders: {
 		documents: {
 			label: 'Documents',
+			kind: 'document',
 			async query({ api, proxyUrl, query, limit }) {
 				const trimmed = (query || '').trim();
 				if (!trimmed) return { results: [] };
@@ -50,8 +51,7 @@ export default ({ auth, fields, image }) => ({
 							? stripHighlightTags(doc.__search_hit__.highlights)
 							: doc.correspondent_name || '',
 						thumbnail: proxyUrl('thumbnail', String(doc.id)),
-						href: `${api.base}/documents/${doc.id}/details`,
-						meta: { kind: 'document' }
+						href: `${api.base}/documents/${doc.id}/details`
 					})),
 					more: `${api.base}/documents?${new URLSearchParams({ query: trimmed })}`
 				};

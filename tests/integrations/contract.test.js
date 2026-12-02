@@ -49,6 +49,17 @@ test('only takes scoped or plain, and the old scoped and plainOnly names fail', 
 	}
 });
 
+test('a result without meta.kind takes its section\'s kind, and one that sets it keeps it', async () => {
+	const a = minimal();
+	a.searchProviders.items.kind = 'document';
+	a.searchProviders.items.query = async () => ({ results: [{ id: '1' }, { id: '2', meta: { status: 'Open' } }, { id: '3', meta: { kind: 'file' } }], more: 'm' });
+	const out = await prepare(a).searchProviders.items.query({});
+	assert.deepEqual(out.results.map((r) => r.meta), [{ kind: 'document' }, { status: 'Open', kind: 'document' }, { kind: 'file' }]);
+	assert.equal(out.more, 'm');
+	const bare = await prepare(minimal()).searchProviders.items.query({});
+	assert.deepEqual(bare, { results: [] });
+});
+
 test('another contract version is refused', () => {
 	assert.throws(() => prepare({ ...minimal(), contract: 2 }), /written for contract 2/);
 });

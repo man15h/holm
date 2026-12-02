@@ -163,7 +163,7 @@ export default ({ fields, image, HttpError }) => ({
 							href: `${base}/web/#/details?id=${encodeURIComponent(item.Id)}${server}`,
 							// Movies and shows open a detail view; Play is its button.
 							...(VIDEO_TYPES.has(item.Type) ? { openLabel: 'Play', detail: { id: item.Id } } : {}),
-							meta: { kind: 'media', tmdb: tmdbKey(item) }
+							meta: { tmdb: tmdbKey(item) }
 						};
 					})
 				};

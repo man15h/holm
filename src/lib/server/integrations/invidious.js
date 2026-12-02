@@ -75,7 +75,6 @@ export default ({ image }) => ({
 							thumbnail: proxyUrl('thumb', v.videoId),
 							href: `${open}/watch?v=${v.videoId}`,
 							meta: {
-								kind: 'video',
 								duration: v.liveNow ? 'LIVE' : formatLength(v.lengthSeconds),
 								info: [v.viewCountText, v.publishedText].filter(Boolean).join(' · ')
 							}

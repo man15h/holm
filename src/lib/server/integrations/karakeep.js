@@ -35,6 +35,7 @@ export default ({ auth, fields, image }) => ({
 	searchProviders: {
 		bookmarks: {
 			label: 'Bookmarks',
+			kind: 'bookmark',
 			filters: true,
 			async query({ api, proxyUrl, query, limit, filter }) {
 				const scope = filterQuery(filter);
@@ -59,8 +60,7 @@ export default ({ auth, fields, image }) => ({
 							title,
 							subtitle: subtitle.slice(0, 120),
 							thumbnail: proxyUrl('screenshot', String(bm.id)),
-							href: isLink ? content.url : `${base}/dashboard/preview/${bm.id}`,
-							meta: { kind: 'bookmark' }
+							href: isLink ? content.url : `${base}/dashboard/preview/${bm.id}`
 						};
 					}),
 					more: `${base}/dashboard/search?${new URLSearchParams({ q: trimmed })}`
@@ -69,6 +69,7 @@ export default ({ auth, fields, image }) => ({
 		},
 		tags: {
 			label: 'Tags',
+			kind: 'tag',
 			only: 'scoped',
 			async query({ api, query, limit }) {
 				const needle = (query || '').trim().toLowerCase();
@@ -87,14 +88,14 @@ export default ({ auth, fields, image }) => ({
 							title: `#${t.name}`,
 							subtitle: bookmarkCount(t.numBookmarks),
 							href: `${base}/dashboard/tags/${encodeURIComponent(t.id)}`,
-							filter: { label: `#${t.name}`, params: { tag: t.name } },
-							meta: { kind: 'tag' }
+							filter: { label: `#${t.name}`, params: { tag: t.name } }
 						}))
 				};
 			}
 		},
 		lists: {
 			label: 'Lists',
+			kind: 'collection',
 			only: 'scoped',
 			async query({ api, query, limit }) {
 				const needle = (query || '').trim().toLowerCase();
@@ -111,8 +112,7 @@ export default ({ auth, fields, image }) => ({
 							title: l.icon ? `${l.icon} ${l.name}` : l.name,
 							subtitle: l.type === 'smart' ? 'Smart list' : 'List',
 							href: `${base}/dashboard/lists/${encodeURIComponent(l.id)}`,
-							filter: { label: l.name, params: { list: l.name } },
-							meta: { kind: 'collection' }
+							filter: { label: l.name, params: { list: l.name } }
 						}))
 				};
 			}

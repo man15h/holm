@@ -66,8 +66,7 @@ export default ({ auth, fields, HttpError }) => ({
 						title: s.localizedName || s.name || 'Untitled',
 						subtitle: [s.libraryName, s.releaseYear > 0 ? String(s.releaseYear) : ''].filter(Boolean).join(' · '),
 						thumbnail: proxyUrl('cover', String(s.seriesId)),
-						href: `${api.base}/library/${s.libraryId}/series/${s.seriesId}`,
-						meta: { kind: 'media' }
+						href: `${api.base}/library/${s.libraryId}/series/${s.seriesId}`
 					}))
 				};
 			}

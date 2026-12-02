@@ -50,8 +50,7 @@ export default ({ auth, fields, image }) => ({
 						title: series.metadata?.title || series.name || 'Untitled',
 						subtitle: subtitleFor(series),
 						thumbnail: proxyUrl('thumbnail', series.id),
-						href: `${api.base}/series/${series.id}`,
-						meta: { kind: 'media' }
+						href: `${api.base}/series/${series.id}`
 					})),
 					more: `${api.base}/search?${new URLSearchParams({ q: trimmed })}`
 				};

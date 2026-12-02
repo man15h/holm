@@ -87,6 +87,7 @@ export default ({ fields }) => ({
 	searchProviders: {
 		events: {
 			label: 'Events',
+			kind: 'event',
 			async query({ config, query, limit, fetch, timeZone }) {
 				const term = (query || '').trim();
 				if (!term || !config?.url) return { results: [] };
@@ -105,7 +106,7 @@ export default ({ fields }) => ({
 							title: e.summary || 'Untitled event',
 							subtitle: [formatWhen(e, timeZone), e.location].filter(Boolean).join(' · '),
 							...(href ? { href } : { detail: detailParams(e, timeZone) }),
-							meta: { kind: 'event', color: colorOf(e.account) }
+							meta: { color: colorOf(e.account) }
 						};
 					})
 				};

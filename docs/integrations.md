@@ -160,8 +160,7 @@ export default ({ auth, fields }) => ({
 						id: String(b.id),
 						title: b.title || b.url,
 						subtitle: b.url,
-						href: b.url,
-						meta: { kind: 'bookmark' }
+						href: b.url
 					}))
 				};
 			}
@@ -187,7 +186,7 @@ The file default-exports a function. Holm calls it once at start with the toolki
   |---|---|
   | `label` | The section's title |
   | `query(ctx)` | Returns `{ results, more? }`; `ctx` has `query`, `limit`, `config`, `api`, and `filter` inside a picked filter. `more` is where "More in <app>" goes |
-  | `kind` | A result type (below): the section's layout and its place before results arrive |
+  | `kind` | A result type (below): the section's layout, its place before results arrive, and the type of each result that sets no `meta.kind` |
   | `shelf: 'video'` | Joins the shared "Movies & TV" row |
   | `only: 'scoped'` | Asked only once the user scopes the bar to this app (`!ld`) |
   | `only: 'plain'` | The opposite: asked only in an everyday search. Left out, the section is asked in both |
@@ -195,7 +194,7 @@ The file default-exports a function. Holm calls it once at start with the toolki
   | `delay` | Ms to wait after typing stops, for an API with a tight rate limit |
   | `failMessage(config)` | Shown instead of "Search failed: …" |
 
-- **Results** — `{ id, title, href }`, and optionally `subtitle`, `thumbnail`, `tags`, `openLabel`, `detail` (opens `details`), `action` (a button that runs one of `actions`), `filter` and `meta`. `meta.kind` picks the result's type, and `meta.status` its state where the type has one.
+- **Results** — `{ id, title, href }`, and optionally `subtitle`, `thumbnail`, `tags`, `openLabel`, `detail` (opens `details`), `action` (a button that runs one of `actions`), `filter` and `meta`. `meta.kind` picks the result's type where it differs from the section's `kind`, and `meta.status` its state where the type has one.
 - **Result types** — a type sets a result's icon, its section's layout and order, and how its detail view looks. They are one table, [`resultTypes.js`](../src/lib/integrations/resultTypes.js): `document`, `file`, `event`, `card`, `bookmark`, `model`, `collection`, `tag`, `media`, `music`, `video`, `photo`, `recipe`, `article`, `repo`, `issue`, `pr`. A type may have a glyph per state: `issue` with `meta.status: 'Closed'`, and `pr` with `'Merged'` or `'Closed'`, get their own. Any other kind shows as a plain row. A new type is a new row in that table, which is a change to Holm, not to an integration.
 - **`image`** — a proxy for the app's images, so the browser never sees the key: `proxy: { thumbnail: image({ match: /^\d+$/, path: (id) => `/api/items/${id}/thumb` }) }`. Results point at it with `ctx.proxyUrl('thumbnail', id)`. `match` checks the id; `url` instead of `path` fetches from a fixed public host, without auth. The proxy passes on images and audio only.
 
@@ -204,9 +203,10 @@ To let people search inside a tag, list or folder once they've scoped to the app
 ```js
 	tags: {
 		label: 'Tags',
+		kind: 'tag',
 		only: 'scoped',
 		async query({ api, query }) {
-			return { results: [{ id, title: '#recipes', href, filter: { label: '#recipes', params: { tag: 'recipes' } }, meta: { kind: 'tag' } }] };
+			return { results: [{ id, title: '#recipes', href, filter: { label: '#recipes', params: { tag: 'recipes' } } }] };
 		}
 	},
 	items: {
