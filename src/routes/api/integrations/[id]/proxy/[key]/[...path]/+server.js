@@ -122,7 +122,9 @@ export async function GET({ cookies, url, params, request, fetch }) {
 	}
 	if (handler.download) headers.set('content-disposition', attachment(upstream.headers.get('content-disposition')));
 	else if (isOpaque(upstream.headers.get('content-type'))) headers.set('content-disposition', 'attachment');
-	if (!headers.has('cache-control') && handler.cacheControl) {
+	// A download is session-gated: no browser or proxy keeps it.
+	if (handler.download) headers.set('cache-control', 'private, no-store');
+	else if (!headers.has('cache-control') && handler.cacheControl) {
 		headers.set('cache-control', handler.cacheControl);
 	}
 

@@ -99,7 +99,6 @@ export function download({ match, path }) {
 	return {
 		download: true,
 		stream: true,
-		cacheControl: 'private, no-store',
 		async fetch(ctx) {
 			const segments = ctx.params.path || [];
 			const id = segments[0];
