@@ -144,8 +144,8 @@
  * @property {typeof fetch} fetch                Bounded by the route's deadline; use it for hosts other than the app
  * @property {Api} api                           The app's API with the user's auth
  * @property {(key: string, id: string, query?: object) => string} proxyUrl  The browser URL of `proxy[key]` for one id
- * @property {Record<string, object>} [linked]   Only for `linkedTo` adapters: the user's configs for those integrations, when connected
- * @property {(config: object) => Promise<void>} [saveConfig]  Only for `linkedTo` adapters: replaces the stored config (e.g. a renewed session)
+ * @property {Record<string, object>} [linked]   Only with `linked`: the user's configs for those integrations, when connected
+ * @property {(config: object) => Promise<void>} [saveConfig]  Only with `linked`: replaces the stored config (e.g. a renewed session)
  * @property {string} [timeZone]                 Search only: the user's IANA time zone, from the browser (UTC when it sent none)
  */
 
@@ -209,7 +209,18 @@
  * @property {string} label                                    Button text, e.g. 'Sign in with Quick Connect'
  * @property {string} [help]                                   Markdown shown next to the code
  * @property {(ctx: AdapterContext & { linked?: Record<string, object> }) => Promise<{ code: string, link?: string, help?: string, state: object } | { error: string }>} start  `link` is where the user enters the code; `help` replaces `signIn.help` while the code shows
- * @property {(ctx: AdapterContext & { state: object }) => Promise<{ status: 'pending' } | { status: 'done', config: object, forLinked?: object } | { status: 'error', error: string }>} poll  `forLinked` is lent to `linkedTo` adapters for one connect and never saved (Plex: the account token)
+ * @property {(ctx: AdapterContext & { state: object }) => Promise<{ status: 'pending' } | { status: 'done', config: object, forLinked?: object } | { status: 'error', error: string }>} poll  `forLinked` is lent to integrations `linked` to this one for one connect and never saved (Plex: the account token)
+ */
+
+/**
+ * @typedef {Object} Linked
+ * Signing in through another integration: Holm connects the user without
+ * asking when one of `to` is connected, and passes its config as
+ * `ctx.linked` on every call so the integration can renew its own session.
+ *
+ * @property {string[]} to                                     Ids of the integrations it can sign in through (Seerr: jellyfin, plex)
+ * @property {(ctx: AdapterContext & { linked: Record<string, object> }) => Promise<object|{ error: string }|null>} [connect]  Connects the user from a linked connection; returns the config to save, null to fall back to `signIn`, or `{ error }` when a code would fail the same way
+ * @property {(ctx: AdapterContext) => Promise<string[]>} [via]  Which of `to` can sign in at the operator's URL (Seerr: the server it runs on), for the cards' wording
  */
 
 /**
@@ -235,9 +246,7 @@
  * @property {((ctx: AdapterContext) => Promise<TestResult>) | ConnectionTest} test  A function, or the standard test
  * @property {SignIn} [signIn]                                 Replaces the Test/Connect buttons with a code-approval flow
  * @property {(ctx: AdapterContext) => Promise<void>} [signOut]  Best-effort token revoke on disconnect
- * @property {string[]} [linkedTo]                       Ids of integrations this one can sign in through (Seerr: jellyfin, plex)
- * @property {(ctx: AdapterContext & { linked: Record<string, object> }) => Promise<object|{ error: string }|null>} [connectFromLinked]  Connects the user without asking, from a linked connection; returns the config to save, null to fall back to `signIn`, or `{ error }` when a code would fail the same way
- * @property {(ctx: AdapterContext) => Promise<string[]>} [linkedVia]  Which of `linkedTo` can sign in at the operator's URL (Seerr: the server it runs on), for the cards' wording
+ * @property {Linked} [linked]                               Signs in through another integration's connection (Seerr through Jellyfin or Plex)
  * @property {Record<string, Action>} [actions]             Writes triggered from search results
  * @property {(ctx: AdapterContext & { params: object }) => Promise<Details | null>} [details]  Detail view for a result's `detail` params; null when they're invalid
  * @property {(ctx: AdapterContext & { params: object }) => Promise<Array<{ title: string, artist?: string, duration?: number, stream: string, cover?: string }> | null>} [queue]  The tracks for a result's `meta.queue` params, in play order, shaped like `meta.track`; null when the params are invalid
