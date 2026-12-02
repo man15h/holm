@@ -2008,13 +2008,15 @@ body.search-active .launcher-host { z-index: 40; }
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0 6px;
 	font-size: 0.72rem;
 	color: var(--hero-search-text-dim);
+	/* Every fact starts with a dot; the first in each line sits in the clipped margin, so a wrapped line starts without one. */
+	margin-left: -12px;
+	clip-path: inset(0 0 0 12px);
 }
 /* A fact stays whole; one wider than the panel (a long address) ends in an ellipsis. */
 .launcher-detail-facts > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.launcher-detail-facts > span + span::before { content: '·'; margin-right: 6px; }
+.launcher-detail-facts > span::before { content: '·'; display: inline-block; width: 12px; text-align: center; }
 .launcher-detail-rating { display: inline-flex; align-items: center; gap: 3px; color: var(--hero-search-text-strong); }
 .launcher-detail-rating svg { width: 11px; height: 11px; color: var(--accent, #f5b942); }
 .launcher-detail-info .launcher-tags { flex-wrap: wrap; }
@@ -2124,10 +2126,18 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-cast { color: var(--hero-search-text-dim); }
 .launcher-detail-cast span { color: var(--hero-search-text-strong); font-weight: 600; margin-right: 4px; }
 
-/* Detail view: pinned mark, a fields grid (Plane), Markdown or HTML (a memo,
-   a work item's description) with a live checklist, and a row's done count. */
+/* Detail view: pinned mark, facts with a dot (state, priority) or in red
+   (overdue), chips under them (labels, people), a fields grid, Markdown or
+   HTML (a memo, a task's description) with a live checklist, and a row's
+   done count. */
 .launcher-detail-pinned { display: inline-flex; align-items: center; gap: 3px; color: var(--accent, #f5b942); }
 .launcher-detail-pinned svg { width: 11px; height: 11px; }
+.launcher-fact { display: inline-flex; align-items: center; gap: 5px; }
+.launcher-fact i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.launcher-fact.is-warn { color: #f87171; }
+.theme-light .launcher-fact.is-warn { color: #b91c1c; }
+.launcher-detail-chips { display: flex; flex-wrap: wrap; gap: 6px; color: var(--hero-search-text-strong); }
+.launcher-detail-chips em { font-style: normal; color: var(--hero-search-text-dim); margin-right: 2px; }
 .launcher-detail-fields {
 	display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px;
 	margin: 18px 20px 0; padding: 14px 16px; font-size: 0.78rem;
@@ -2135,11 +2145,11 @@ body.search-active .launcher-host { z-index: 40; }
 }
 .launcher-detail-fields dt { color: var(--hero-search-text-dim); }
 .launcher-detail-fields dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; color: var(--hero-search-text-strong); min-width: 0; }
-.launcher-field-value, .launcher-field-chip { display: inline-flex; align-items: center; gap: 6px; }
-.launcher-field-value.is-warn { color: #f87171; }
+.launcher-field-value, .launcher-field-value.is-warn { color: #f87171; }
 .theme-light .launcher-field-value.is-warn { color: #b91c1c; }
 .launcher-field-value i, .launcher-field-chip i { width: 8px; height: 8px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18); }
 .theme-light .launcher-field-value i, .theme-light .launcher-field-chip i { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15); }
+.launcher-field-chip { display: inline-flex; align-items: center; gap: 6px; }
 .launcher-field-chip { padding: 1px 8px 1px 6px; border-radius: 999px; border: 1px solid var(--hero-search-chip-border); font-size: 0.72rem; }
 .launcher-field-chip b { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: -4px; border-radius: 50%; font-size: 0.58rem; font-weight: 600; background: var(--hero-search-chip-border); }
 .launcher-detail-md { max-width: 72ch; margin: 18px 20px 0; font-size: 0.85rem; line-height: 1.6; color: var(--hero-search-text-strong); overflow-wrap: anywhere; }

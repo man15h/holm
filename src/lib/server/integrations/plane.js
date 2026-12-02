@@ -149,19 +149,21 @@ export default ({ auth, fields }) => ({
 			: null;
 		const priority = PRIORITY[it.priority];
 		const due = dueOf(it.target_date);
-		const rows = [
-			project.name && { label: 'Project', value: project.identifier ? `${project.name} (${project.identifier})` : project.name },
-			it.state?.name && { label: 'State', value: it.state.name, color: safeColor(it.state.color) },
-			priority && { label: 'Priority', value: priority.label, color: priority.color },
-			it.assignees?.length && { label: 'Assignees', chips: it.assignees.map((a) => ({ text: personName(a), initials: initialsOf(personName(a)) })) },
-			it.labels?.length && { label: 'Labels', chips: it.labels.map((l) => ({ text: l.name, color: safeColor(l.color) })) },
-			due && { label: 'Due', value: due.text, warn: due.warn },
-			parent && { label: 'Parent', value: [itemKey(parent), parent.name].filter(Boolean).join(' · ') }
-		].filter(Boolean);
 		return {
 			title: it.name || 'Untitled',
-			facts: [project.identifier && it.sequence_id ? `${project.identifier}-${it.sequence_id}` : '', it.updated_at ? `Updated ${ago(it.updated_at)}` : ''].filter(Boolean),
-			fields: rows,
+			facts: [
+				project.identifier && it.sequence_id && `${project.identifier}-${it.sequence_id}`,
+				project.name,
+				it.state?.name && { text: it.state.name, color: safeColor(it.state.color) },
+				priority && { text: priority.label, color: priority.color },
+				due && { text: due.text, warn: due.warn },
+				it.updated_at && `Updated ${ago(it.updated_at)}`
+			].filter(Boolean),
+			chips: [
+				...(it.labels || []).map((l) => ({ text: l.name, color: safeColor(l.color) })),
+				...(it.assignees || []).map((a) => ({ text: personName(a), initials: initialsOf(personName(a)) })),
+				parent && { label: 'Parent', text: [itemKey(parent), parent.name].filter(Boolean).join(' ') }
+			].filter(Boolean),
 			html: hasText(it.description_html) ? it.description_html : ''
 		};
 	}
@@ -198,8 +200,9 @@ function dueOf(date) {
 	today.setHours(0, 0, 0, 0);
 	const days = Math.round((d - today) / DAY_MS);
 	const when = days === 0 ? 'today' : days === 1 ? 'tomorrow' : days === -1 ? 'yesterday' : days < 0 ? `${-days} days late` : '';
-	const text = d.toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' });
-	return { text: when ? `${text} · ${when}` : text, warn: days <= 1 };
+	const sameYear = d.getFullYear() === today.getFullYear();
+	const text = d.toLocaleDateString('en', { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) });
+	return { text: when ? `Due ${text}, ${when}` : `Due ${text}`, warn: days <= 1 };
 }
 
 function ago(iso) {

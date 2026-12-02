@@ -254,23 +254,21 @@ const adapter = {
 		const project = projects.get(t.project_id);
 		const html = htmlOf(t);
 		const progress = htmlProgressOf(html);
-		const fields = [
-			project && { label: 'Project', value: project },
-			due && { label: 'Due', value: due.text, warn: due.warn },
-			priority && { label: 'Priority', value: priority.label, color: priority.color },
-			t.percent_done > 0 && t.percent_done < 1 && { label: 'Progress', value: `${Math.round(t.percent_done * 100)}% done` },
-			t.labels?.length && { label: 'Labels', chips: t.labels.map((l) => ({ text: l.title, color: safeColor(l.hex_color) })) },
-			t.assignees?.length && { label: 'Assignees', chips: t.assignees.map((a) => ({ text: personName(a), initials: initialsOf(a) })) }
-		].filter(Boolean);
 		return {
 			title: t.title || 'Untitled',
 			facts: [
 				t.identifier && `#${String(t.identifier).replace(/^#/, '')}`,
+				project,
 				t.done && dateOf(t.done_at) && `Done ${shortDate(t.done_at)}`,
-				dateOf(t.created) && `Created ${shortDate(t.created)}`,
+				due && { text: due.text, warn: due.warn },
+				priority && { text: priority.label, color: priority.color },
+				t.percent_done > 0 && t.percent_done < 1 && `${Math.round(t.percent_done * 100)}% done`,
 				progress && `${progress.done} of ${progress.total} done`
 			].filter(Boolean),
-			fields,
+			chips: [
+				...(t.labels || []).map((l) => ({ text: l.title, color: safeColor(l.hex_color) })),
+				...(t.assignees || []).map((a) => ({ text: personName(a), initials: initialsOf(a) }))
+			],
 			...(html ? { html, checklist: { key: 'check', params: { id: params.id } } } : { markdown: (t.description || '').trim() })
 		};
 	},
@@ -395,7 +393,7 @@ function dueOf(iso) {
 	if (!d) return null;
 	const days = daysFromToday(d);
 	const when = days === 0 ? 'today' : days === 1 ? 'tomorrow' : days === -1 ? 'yesterday' : days < 0 ? `${-days} days late` : '';
-	return { text: when ? `${shortDate(iso)} · ${when}` : shortDate(iso), warn: days <= 1 };
+	return { text: when ? `Due ${shortDate(iso)}, ${when}` : `Due ${shortDate(iso)}`, warn: days <= 1 };
 }
 
 // A due date on a search row: only when there is one (unset ones come as
