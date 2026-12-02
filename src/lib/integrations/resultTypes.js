@@ -5,8 +5,8 @@
 //
 //   icon    the glyph when there's no thumbnail: SVG children on a 24×24
 //           stroke-only viewBox
-//   layout  how a section of this kind lays out (a provider's `layout`
-//           overrides it): list, grid (photo tiles), poster, video, tracks
+//   layout  how a section of this kind lays out: list, grid (photo tiles),
+//           poster, video, tracks (compact cover-and-title cards)
 //   order   where the section sits; lower comes first. Documents and files
 //           lead, since a search on a home dashboard is most often for a paper
 //   detail  the detail view's look: poster (art beside the text) or compact
@@ -33,11 +33,8 @@ export const BUTTONS = ['details', 'play', 'search-inside', 'open', 'open-other-
  */
 export const DETAIL_BLOCKS = { head: ['facts', 'genres'], body: ['fields', 'text', 'about'] };
 
-/** The section layouts a type or provider may pick. */
-export const LAYOUTS = ['list', 'grid', 'poster', 'video', 'tracks'];
-
 /** The options a search section may set, and nothing else. contract.js checks them. */
-export const SEARCH_OPTIONS = ['label', 'kind', 'layout', 'shelf', 'only', 'delay', 'filters', 'failMessage', 'query'];
+export const SEARCH_OPTIONS = ['label', 'kind', 'shelf', 'only', 'delay', 'filters', 'failMessage', 'query'];
 
 const LINK = ['open', 'open-other-tab', 'copy-link'];
 
@@ -78,6 +75,11 @@ export const RESULT_TYPES = {
 	media: {
 		icon: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="m10 8 6 4-6 4Z"/>',
 		layout: 'poster', order: 8, detail: 'poster', buttons: LINK
+	},
+	// Albums, artists, songs and playlists: media's look, in compact cards.
+	music: {
+		icon: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="m10 8 6 4-6 4Z"/>',
+		layout: 'tracks', order: 8, detail: 'poster', buttons: LINK
 	},
 	// No glyph of its own today: a video without a thumbnail shows the file icon.
 	video: {

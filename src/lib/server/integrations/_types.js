@@ -107,8 +107,7 @@
  * @property {string} label                     Shown in the provider switcher dropdown
  * The keys a search section may set are exactly these (SEARCH_OPTIONS in
  * resultTypes.js); any other key fails the check at start.
- * @property {string} [kind]                   A key of RESULT_TYPES: the section's layout and place before its results arrive (posters, photos, videos show placeholders of that shape)
- * @property {'poster'|'tracks'|'grid'|'video'|'list'} [layout]  Overrides the layout of the kind (resultTypes.js). video = 16:9 tiles with `meta.duration` on the art and `meta.info` under the title
+ * @property {string} [kind]                   A key of RESULT_TYPES: the section's layout and place before its results arrive (posters, photos, videos show placeholders of that shape). `video` lays out 16:9 tiles with `meta.duration` on the art and `meta.info` under the title; `music` compact cover-and-title cards
  * @property {'video'} [shelf]                Movies and shows from every provider with shelf 'video' share one "Movies & TV" row
  * @property {'scoped'|'plain'} [only]        Left out, the section is asked in both searches. 'scoped': asked only once the user has scoped the bar to this app (`!<shortcut>`), for sections such as Tags or Lists that would crowd an everyday search. 'plain': asked only in an everyday search, and dropped once the bar is scoped to this app, whose other sections then answer instead (GitHub's short summary)
  * @property {number} [delay]                  Ms after the last keystroke before this provider is asked, for an API with a tight rate limit; never less than the bar's 250 ms
