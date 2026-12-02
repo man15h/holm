@@ -24,7 +24,7 @@ export const BUTTONS = ['details', 'play', 'search-inside', 'open', 'open-other-
  * integration's `details` reply (_types.js).
  *
  *   facts   `facts`, `pinned` and `rating`, on one line
- *   genres  `genres` as chips
+ *   genres  `people` as name chips with initials, then `genres` as chips
  *   fields  `fields`, a label and value grid
  *   text    `markdown` or `html`, live boxes with `checklist`
  *   about   `tagline`, `overview` (its links clickable) and `cast`

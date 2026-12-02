@@ -10,6 +10,8 @@
 //   fields  the URL and key fields every connect form has
 //   image   a proxy handler for the app's images, so the browser never sees
 //           the key; results point at it with `ctx.proxyUrl(...)`
+//   download  the same for a file the user saves: any type, always as an
+//           attachment
 //   HttpError  what `ctx.api` throws for a reply that isn't 2xx
 
 /** Thrown by `ctx.api` for a reply that isn't 2xx; `status` is the HTTP status. */
@@ -85,8 +87,29 @@ export function image({ match, path, url, cacheControl = 'private, max-age=3600'
 	};
 }
 
+/**
+ * A proxy handler for one file per id, served as a download whatever its
+ * type: the detail view's Download points at it. `path(id, query, config)`
+ * is fetched from the app with its auth. Only the reply's body is streamed
+ * on, never cached, and a reply the app refuses (401, 403) reaches the
+ * browser as a 403 with no body.
+ */
+export function download({ match, path }) {
+	return {
+		download: true,
+		stream: true,
+		defaultCacheControl: 'private, no-store',
+		async fetch(ctx) {
+			const segments = ctx.params.path || [];
+			const id = segments[0];
+			if (segments.length !== 1 || !match.test(id)) return new Response('Invalid id', { status: 400 });
+			return ctx.api.fetch(path(id, new URL(ctx.request.url).searchParams, ctx.config || {}));
+		}
+	};
+}
+
 /** The toolkit object integration files receive. */
-export const kit = Object.freeze({ auth, fields, image, HttpError });
+export const kit = Object.freeze({ auth, fields, image, download, HttpError });
 
 // ── Holm's side: what every call's context gets ─────────────────────────────
 

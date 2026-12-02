@@ -66,6 +66,11 @@
 		return parts;
 	}
 
+	// A person's chip in the detail view: "Maya Rao" → "MR".
+	function initialsOf(name) {
+		return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+	}
+
 	function thumbFailed(e) {
 		e.currentTarget.classList.remove('is-loading');
 		e.currentTarget.style.display = 'none';
@@ -226,6 +231,9 @@
 {/snippet}
 
 {#snippet genresBlock(d)}
+	{#if d.people?.length}
+		<div class="launcher-detail-people">{#each d.people as name}<span class="launcher-field-chip"><b aria-hidden="true">{initialsOf(name)}</b>{name}</span>{/each}</div>
+	{/if}
 	{#if d.genres?.length}
 		<div class="launcher-tags">{#each d.genres as g}<span class="launcher-tag">{g}</span>{/each}</div>
 	{/if}
@@ -274,8 +282,11 @@
 		<div class="launcher-scroll launcher-detail" role="region" aria-label="Details for {detail.title}">
 			<!-- An event never has a backdrop, so it gets the short hero while loading
 			     too, rather than a movie-sized one that collapses when it lands. -->
-			<div class="launcher-detail-hero" class:is-empty={!detail.data?.backdrop && (!detail.loading || compact)}>
-				{#if detail.data?.backdrop}
+			<div class="launcher-detail-hero" class:is-photo={detail.data?.photo} class:is-empty={!detail.data?.backdrop && !detail.data?.photo && (!detail.loading || compact)}>
+				{#if detail.data?.photo}
+					<!-- A photo shows whole, never cropped or faded: it's what the view is about. -->
+					<img class="launcher-detail-photo is-loading" use:thumbLoading src={detail.data.photo} alt={detail.title} referrerpolicy="no-referrer" onerror={thumbFailed} />
+				{:else if detail.data?.backdrop}
 					<img class="launcher-detail-backdrop is-loading" use:thumbLoading src={detail.data.backdrop} alt="" referrerpolicy="no-referrer" onerror={thumbFailed} />
 				{/if}
 				<button type="button" class="launcher-detail-back" onmousedown={(e) => e.preventDefault()} onclick={ondetailclose}>
@@ -285,12 +296,14 @@
 			</div>
 			<!-- An event, memo or work item is compact: its icon, then title and facts, with the buttons on the right. -->
 			<div class="launcher-detail-body" class:is-compact={!detail.thumbnail && compact}>
-				<div class="launcher-detail-poster launcher-thumb-wrap" class:is-icon={!detail.thumbnail && compact} style:color={detail.r?.meta?.color}>
-					{#if detail.thumbnail}
-						<img class="is-loading" use:thumbLoading src={detail.thumbnail} alt="" referrerpolicy="no-referrer" onerror={thumbFailed} />
-					{/if}
-					<svg class="launcher-thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultType(detail.r?.meta?.kind).icon}</svg>
-				</div>
+				{#if !detail.data?.photo}
+					<div class="launcher-detail-poster launcher-thumb-wrap" class:is-icon={!detail.thumbnail && compact} style:color={detail.r?.meta?.color}>
+						{#if detail.thumbnail}
+							<img class="is-loading" use:thumbLoading src={detail.thumbnail} alt="" referrerpolicy="no-referrer" onerror={thumbFailed} />
+						{/if}
+						<svg class="launcher-thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultType(detail.r?.meta?.kind).icon}</svg>
+					</div>
+				{/if}
 				<div class="launcher-detail-info">
 					<div class="launcher-detail-head">
 						<h3 class="launcher-detail-title">{detail.title}</h3>
@@ -302,6 +315,18 @@
 						{#if detail.badge}<div class="launcher-error launcher-detail-error">{detail.badge}</div>{/if}
 					</div>
 					<div class="launcher-detail-buttons">
+						<!-- Download leads; a key the app refuses puts its line where the button was. -->
+						{#if detail.download?.error}
+							<div class="launcher-detail-refused" role="alert">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+								{detail.download.error}
+							</div>
+						{:else if detail.download}
+							<button type="button" class="launcher-detail-btn is-primary" disabled={detail.download.busy} onmousedown={(e) => e.preventDefault()} onclick={detail.download.run}>
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+								{detail.download.busy ? `${detail.download.label}…` : detail.download.label}
+							</button>
+						{/if}
 						{#if detail.request}
 							<button
 								type="button"
@@ -317,13 +342,13 @@
 							</button>
 						{/if}
 						{#if detail.link}
-							<button type="button" class="launcher-detail-btn" class:is-primary={!detail.request} onmousedown={(e) => e.preventDefault()} onclick={detail.link.run}>
+							<button type="button" class="launcher-detail-btn" class:is-primary={!detail.request && !detail.download} onmousedown={(e) => e.preventDefault()} onclick={detail.link.run}>
 								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg>
 								{detail.link.label}
 							</button>
 						{/if}
 						{#if detail.open}
-							<button type="button" class="launcher-detail-btn" class:is-primary={!detail.request && !detail.link} onmousedown={(e) => e.preventDefault()} onclick={detail.open.run}>
+							<button type="button" class="launcher-detail-btn" class:is-primary={!detail.request && !detail.link && !detail.download} onmousedown={(e) => e.preventDefault()} onclick={detail.open.run}>
 								{#if detail.open.label.startsWith('Play')}<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>{/if}
 								{detail.open.label}
 							</button>
