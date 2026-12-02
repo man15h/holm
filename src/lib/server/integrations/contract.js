@@ -46,7 +46,6 @@ export function prepare(exported) {
 		if (!ready[map]) continue;
 		ready[map] = Object.fromEntries(Object.entries(ready[map]).map(([key, entry]) => [key, { ...entry, [fn]: wrap(entry[fn]) }]));
 	}
-	for (const p of Object.values(ready.searchProviders || {})) p.mode ||= 'inline';
 	return ready;
 }
 
@@ -73,7 +72,6 @@ function check(a) {
 		const extra = Object.keys(p || {}).filter((k) => !SEARCH_OPTIONS.includes(k));
 		if (extra.length) fail(`search section ${key} sets ${extra.join(', ')}, which is not a search option`);
 		if (typeof p.label !== 'string' || typeof p.query !== 'function') fail(`search section ${key} needs a label and a query`);
-		if (p.mode && p.mode !== 'inline' && p.mode !== 'redirect') fail(`search section ${key} has mode ${p.mode}`);
 		if (p.kind && !RESULT_TYPES[p.kind]) fail(`search section ${key} has kind ${p.kind}, which is not a result type`);
 		if (p.layout && !LAYOUTS.includes(p.layout)) fail(`search section ${key} has layout ${p.layout}`);
 		if (p.only != null && p.only !== 'scoped' && p.only !== 'plain') fail(`search section ${key} has only ${p.only}, which is not scoped or plain`);

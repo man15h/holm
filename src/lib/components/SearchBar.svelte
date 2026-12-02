@@ -74,7 +74,7 @@
 	// ── Provider model — unified search ───────────────────────────
 	// There is no provider switcher. The form's submit target is the
 	// configured web search (Enter key fires it in a new tab). Every
-	// connected integration that exposes inline-mode search providers
+	// connected integration that exposes search providers
 	// runs automatically on every keystroke; results land in the dropdown
 	// below the bar. With the user's `surfaces.search` toggle off, an app
 	// sits out plain search but still answers its own `!` scope.
@@ -88,7 +88,6 @@
 			if (!it.userState?.connected) continue;
 			if (!(it.availableSurfaces || []).includes('search')) continue;
 			for (const [key, prov] of Object.entries(it.searchProviders || {})) {
-				if (prov.mode !== 'inline') continue;
 				out.push({
 					// The section's own options (SEARCH_OPTIONS), then what Holm knows of it.
 					...Object.fromEntries(SEARCH_OPTIONS.filter((o) => o in prov).map((o) => [o, prov[o]])),

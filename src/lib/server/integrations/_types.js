@@ -107,7 +107,6 @@
  * @property {string} label                     Shown in the provider switcher dropdown
  * The keys a search section may set are exactly these (SEARCH_OPTIONS in
  * resultTypes.js); any other key fails the check at start.
- * @property {'inline'|'redirect'} [mode]       Defaults to inline = dropdown of results; redirect = form-submit to an external URL
  * @property {string} [kind]                   A key of RESULT_TYPES: the section's layout and place before its results arrive (posters, photos, videos show placeholders of that shape)
  * @property {'poster'|'tracks'|'grid'|'video'|'list'} [layout]  Overrides the layout of the kind (resultTypes.js). video = 16:9 tiles with `meta.duration` on the art and `meta.info` under the title
  * @property {'video'} [shelf]                Movies and shows from every provider with shelf 'video' share one "Movies & TV" row

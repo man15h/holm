@@ -195,7 +195,6 @@ The file default-exports a function. Holm calls it once at start with the toolki
   | `filters: true` | Searches inside a picked tag or list (below) |
   | `delay` | Ms to wait after typing stops, for an API with a tight rate limit |
   | `failMessage(config)` | Shown instead of "Search failed: …" |
-  | `mode: 'redirect'` | A form that opens the app's own search instead of listing results; the default is `inline` |
 
 - **Results** — `{ id, title, href }`, and optionally `subtitle`, `thumbnail`, `tags`, `openLabel`, `detail` (opens `details`), `action` (a button that runs one of `actions`), `filter` and `meta`. `meta.kind` picks the result's type, and `meta.status` its state where the type has one.
 - **Result types** — a type sets a result's icon, its section's layout and order, and how its detail view looks. They are one table, [`resultTypes.js`](../src/lib/integrations/resultTypes.js): `document`, `file`, `event`, `card`, `bookmark`, `model`, `collection`, `tag`, `media`, `video`, `photo`, `recipe`, `article`, `repo`, `issue`, `pr`. A type may have a glyph per state: `issue` with `meta.status: 'Closed'`, and `pr` with `'Merged'` or `'Closed'`, get their own. Any other kind shows as a plain row. A new type is a new row in that table, which is a change to Holm, not to an integration.
