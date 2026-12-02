@@ -60,6 +60,12 @@ test('a result without meta.kind takes its section\'s kind, and one that sets it
 	assert.deepEqual(bare, { results: [] });
 });
 
+test('icon defaults to the Dashboard Icons entry named like the id; null stays none', () => {
+	assert.equal(prepare(minimal()).icon, 'di:example');
+	assert.equal(prepare({ ...minimal(), icon: null }).icon, null);
+	assert.equal(prepare({ ...minimal(), icon: 'di:other' }).icon, 'di:other');
+});
+
 test('another contract version is refused', () => {
 	assert.throws(() => prepare({ ...minimal(), contract: 2 }), /written for contract 2/);
 });

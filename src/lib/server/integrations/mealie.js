@@ -13,7 +13,6 @@ export default ({ auth, fields, image }) => ({
 	contract: 1,
 	id: 'mealie',
 	name: 'Mealie',
-	icon: 'di:mealie',
 	shortcut: 'r',
 	description: 'Recipe manager — search your recipes',
 	auth: auth.bearer('apiKey'),

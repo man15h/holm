@@ -11,7 +11,6 @@ export default ({ auth, fields }) => {
 		contract: 1,
 		id: 'nextcloud',
 		name: 'Nextcloud',
-		icon: 'di:nextcloud',
 		shortcut: 'f',
 		description: 'File storage with search',
 		// OCS endpoints answer only requests that say they are API calls.

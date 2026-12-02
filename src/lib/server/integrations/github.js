@@ -46,7 +46,6 @@ export default ({ auth, fields }) => ({
 	contract: 1,
 	id: 'github',
 	name: 'GitHub',
-	icon: 'di:github',
 	shortcut: 'gh',
 	description: 'Your repositories, issues and pull requests',
 	baseUrl: API,

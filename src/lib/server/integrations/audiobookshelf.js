@@ -21,7 +21,6 @@ export default ({ auth, fields, image }) => ({
 	contract: 1,
 	id: 'audiobookshelf',
 	name: 'Audiobookshelf',
-	icon: 'di:audiobookshelf',
 	shortcut: 'abs',
 	description: 'Audiobooks and podcasts — search your libraries',
 	auth: auth.bearer('apiKey'),

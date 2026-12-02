@@ -13,7 +13,6 @@ export default ({ auth, fields, image }) => ({
 	contract: 1,
 	id: 'immich',
 	name: 'Immich',
-	icon: 'di:immich',
 	shortcut: 'photos',
 	description: 'Photo library with smart search',
 	auth: auth.header('x-api-key', 'apiKey'),

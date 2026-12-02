@@ -37,7 +37,6 @@ export default ({ fields, image, HttpError }) => ({
 	contract: 1,
 	id: 'plex',
 	name: 'Plex',
-	icon: 'di:plex',
 	shortcut: 'plex',
 	description: 'Media server — search movies, shows and music',
 	auth: (config) => plexHeaders({ ...config, token: config.accessToken }),

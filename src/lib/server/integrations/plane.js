@@ -38,7 +38,6 @@ export default ({ auth, fields }) => ({
 	contract: 1,
 	id: 'plane',
 	name: 'Plane',
-	icon: 'di:plane',
 	shortcut: 'plane',
 	description: 'Project tracking with work item search',
 	auth: auth.header('x-api-key', 'apiKey'),

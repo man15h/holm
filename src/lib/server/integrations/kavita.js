@@ -16,7 +16,6 @@ export default ({ auth, fields, HttpError }) => ({
 	contract: 1,
 	id: 'kavita',
 	name: 'Kavita',
-	icon: 'di:kavita',
 	shortcut: 'kavita',
 	description: 'Manga, comics and ebook reader',
 	auth: auth.header('x-api-key', 'apiKey'),

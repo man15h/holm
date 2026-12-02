@@ -8,7 +8,6 @@ export default ({ auth, fields }) => ({
 	contract: 1,
 	id: 'miniflux',
 	name: 'Miniflux',
-	icon: 'di:miniflux',
 	shortcut: 'rss',
 	description: 'Minimalist feed reader',
 	auth: auth.header('X-Auth-Token', 'apiKey'),

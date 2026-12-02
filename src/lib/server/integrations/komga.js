@@ -14,7 +14,6 @@ export default ({ auth, fields, image }) => ({
 	contract: 1,
 	id: 'komga',
 	name: 'Komga',
-	icon: 'di:komga',
 	shortcut: 'komga',
 	description: 'Comics, manga and ebook server',
 	auth: auth.header('X-API-Key', 'apiKey'),

@@ -55,7 +55,6 @@ export default ({ auth, fields }) => ({
 	contract: 1,
 	id: 'planka',
 	name: 'Planka',
-	icon: 'di:planka',
 	shortcut: 'p',
 	description: 'Kanban boards with card search',
 	auth: auth.header('X-Api-Key', 'apiKey'),
