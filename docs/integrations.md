@@ -19,10 +19,10 @@ Holm has two kinds of app support.
 | Plex | Movies, shows and music | Code at plex.tv/link, no key to copy | `!plex` |
 | Navidrome | Artists, albums, playlists and songs; optional player for songs, albums and playlists | URL + username + password (only a derived token is kept) | `!nd` |
 | Audiobookshelf | Audiobooks and podcasts | URL + API key (before 2.26, the account's API token) | `!abs` |
-| Mealie | Recipes | URL + API token | `!r` |
+| Mealie | Recipes; a recipe opens in full, with its photo, ingredients and steps | URL + API token | `!r` |
 | Seerr | Movies and shows: play what's there, request what isn't | Automatic through Jellyfin or Plex; otherwise a Quick Connect code | `!sr` |
 | Calendar (CalDAV) | Events, by title, a month back to a year ahead; optional reminders and upcoming events on the page | URL + username + app password | `!cal` |
-| Miniflux | Articles from the user's feeds (full text) | URL + API key | `!rss` |
+| Miniflux | Articles from the user's feeds (full text); an article opens in full and is marked read, as in Miniflux, with **Star** and **Read** buttons | URL + API key | `!rss` |
 | Komga | Comics, manga and book series (full text) | URL + API key (Komga 1.20 or later) | `!komga` |
 | Kavita | Manga, comics and book series | URL + Auth Key (Kavita 0.8.9 or later) | `!kavita` |
 | Papra | Documents, by name and content; a document opens with when it was added, its type, size and tags, and **Download** | URL + read-only API token + organization ID | `!papra` |

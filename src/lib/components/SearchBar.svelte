@@ -563,6 +563,28 @@
 		detailView = { ...detailView, downloading: false, downloadError };
 	}
 
+	// A detail view's switch (an article's Star or Read): saved through the
+	// integration's action, then shown in its new state; a refusal shows as
+	// the view's error line and leaves it as it was.
+	async function flipToggle(t) {
+		const view = detailView;
+		if (!view || view.togglesBusy?.[t.key]) return;
+		const seq = detailSeq;
+		const on = !t.on;
+		detailView = { ...view, toggleError: '', togglesBusy: { ...view.togglesBusy, [t.key]: true } };
+		const res = await integrationsStore
+			.runAction(view.p.integrationId, t.key, { ...t.params, on })
+			.catch(() => ({ ok: false, message: 'Can’t reach Holm. Check your connection.' }));
+		if (seq !== detailSeq) return;
+		const toggles = res.ok ? detailView.data.toggles.map((x) => (x.key === t.key ? { ...x, on } : x)) : detailView.data.toggles;
+		detailView = {
+			...detailView,
+			data: { ...detailView.data, toggles },
+			toggleError: res.ok ? '' : res.message,
+			togglesBusy: { ...detailView.togglesBusy, [t.key]: false }
+		};
+	}
+
 	// "Play on Jellyfin": Seerr says which server it plays from; a Jellyfin or
 	// Plex result plays on itself. The button wears the accent, like the poster ▶.
 	function openOn(p, r) {
@@ -575,7 +597,7 @@
 		...detailView,
 		title: detailView.data?.title || detailView.r.title,
 		thumbnail: detailView.data?.thumbnail || detailView.r.thumbnail,
-		badge: (actionState[detailView.key]?.ok === false && actionState[detailView.key].message) || '',
+		badge: detailView.toggleError || (actionState[detailView.key]?.ok === false && actionState[detailView.key].message) || '',
 		request: resultAction(detailView.key, detailView.p, detailView.r),
 		open: detailView.r.href
 			? { ...openOn(detailView.p, detailView.r), run: () => openUrl(detailView.r.href, true) }
@@ -588,7 +610,8 @@
 		// Only ever this integration's own proxy, on Holm.
 		download: detailView.data?.download?.href?.startsWith(`/api/integrations/${detailView.p.integrationId}/proxy/`)
 			? { label: detailView.data.download.label || 'Download', busy: !!detailView.downloading, error: detailView.downloadError || '', run: downloadFile }
-			: null
+			: null,
+		toggles: (detailView.data?.toggles || []).map((t) => ({ ...t, busy: !!detailView.togglesBusy?.[t.key], run: () => flipToggle(t) }))
 	});
 
 	function appItem(app) {

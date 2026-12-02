@@ -2,6 +2,12 @@
 //
 // Surfaces:
 //   - searchProviders.articles — full-text search over the user's feed entries
+//   - details — an article in full, marked read on opening, as Miniflux's own
+//     reader does
+//   - actions.star, actions.read — star or unstar it, mark it read or unread
+
+// Entry IDs are Miniflux's row numbers.
+const ENTRY_ID = /^\d{1,18}$/;
 
 /** @type {import('./_types.js').IntegrationFile} */
 export default ({ auth, fields }) => ({
@@ -46,12 +52,62 @@ export default ({ auth, fields }) => ({
 							title: entry.title || entry.url || 'Untitled',
 							subtitle: [entry.feed?.title, date].filter(Boolean).join(' · ').slice(0, 120),
 							thumbnail: iconId ? proxyUrl('icon', String(iconId)) : undefined,
-							// Opening it in Miniflux marks it read and keeps the reader view.
-							href: `${api.base}/search/entry/${entry.id}?${new URLSearchParams({ q: trimmed })}`
+							// The article itself; a click opens it in place.
+							href: /^https?:\/\//.test(entry.url || '') ? entry.url : `${api.base}/search/entry/${entry.id}?${new URLSearchParams({ q: trimmed })}`,
+							openLabel: /^https?:\/\//.test(entry.url || '') ? 'Open original' : 'Open in Miniflux',
+							detail: { id: String(entry.id) }
 						};
 					}),
 					more: `${api.base}/search?${new URLSearchParams({ q: trimmed })}`
 				};
+			}
+		}
+	},
+
+	/**
+	 * An article in full: its feed, author, date and reading time, then the
+	 * text. Opening it marks it read, and the Read button marks it unread again.
+	 */
+	async details({ api, proxyUrl, params }) {
+		if (!ENTRY_ID.test(params?.id || '')) return null;
+		const entry = await api.get(`/v1/entries/${params.id}`);
+		if (entry.status === 'unread') await setStatus(api, params.id, 'read');
+		const iconId = entry.feed?.icon?.icon_id;
+		return {
+			title: entry.title || entry.url || 'Untitled',
+			thumbnail: iconId ? proxyUrl('icon', String(iconId)) : undefined,
+			facts: [
+				entry.feed?.title || '',
+				entry.author ? `by ${entry.author}` : '',
+				formatDate(entry.published_at),
+				entry.reading_time > 0 ? `${entry.reading_time} min read` : ''
+			].filter(Boolean),
+			html: entry.content || '',
+			toggles: [
+				{ key: 'star', label: 'Star', onLabel: 'Starred', on: !!entry.starred, params: { id: params.id } },
+				{ key: 'read', label: 'Mark read', onLabel: 'Read', on: true, params: { id: params.id } }
+			]
+		};
+	},
+
+	actions: {
+		// Miniflux only flips the star, so it is read first and flipped only
+		// when it isn't already as asked.
+		star: {
+			async run({ api, params }) {
+				const { id, on } = params || {};
+				if (!ENTRY_ID.test(id || '') || typeof on !== 'boolean') return { ok: false, message: 'Invalid article' };
+				return saved(async () => {
+					const entry = await api.get(`/v1/entries/${id}`);
+					if (!!entry.starred !== on) await api.put(`/v1/entries/${id}/bookmark`);
+				});
+			}
+		},
+		read: {
+			async run({ api, params }) {
+				const { id, on } = params || {};
+				if (!ENTRY_ID.test(id || '') || typeof on !== 'boolean') return { ok: false, message: 'Invalid article' };
+				return saved(() => setStatus(api, id, on ? 'read' : 'unread'));
 			}
 		}
 	},
@@ -79,6 +135,24 @@ export default ({ auth, fields }) => ({
 		}
 	}
 });
+
+function setStatus(api, id, status) {
+	return api.put('/v1/entries', { entry_ids: [Number(id)], status });
+}
+
+// A write's result: no answer at all reads as a connection error, a refused
+// key as one, and any other answer keeps its status.
+async function saved(write) {
+	try {
+		await write();
+		return { ok: true, message: 'Saved' };
+	} catch (err) {
+		if (err?.status === 401 || err?.status === 403) return { ok: false, message: 'Miniflux refused the change. Check the API key.' };
+		if (err?.status === 404) return { ok: false, message: 'This article is gone from Miniflux' };
+		if (err?.status) return { ok: false, message: `Miniflux answered ${err.status}` };
+		return { ok: false, message: 'Can’t reach Miniflux. Check the connection.' };
+	}
+}
 
 function formatDate(iso) {
 	const d = iso ? new Date(iso) : null;

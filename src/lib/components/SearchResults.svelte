@@ -115,8 +115,12 @@
 		node.addEventListener('animationend', done);
 	}
 
-	// A compact detail view (resultTypes.js) shows the icon, not a poster, also while loading.
-	const compact = $derived(resultType(detail?.r?.meta?.kind).detail === 'compact');
+	// The detail view's look (resultTypes.js). Compact shows the icon, not a
+	// poster, also while loading; icon does too, with the thumbnail in it (a
+	// feed's); hero wears the backdrop as a photo and has no poster.
+	const look = $derived(resultType(detail?.r?.meta?.kind).detail);
+	const compact = $derived(look === 'compact' || look === 'icon');
+	const iconOnly = $derived(look === 'icon' || (compact && !detail?.thumbnail));
 
 	// A memo's Markdown or a work item's HTML, sanitized in the browser (on the
 	// server, DOMPurify runs on jsdom, which leaks per call). Links open in a
@@ -265,6 +269,21 @@
 	{/if}
 {/snippet}
 
+{#snippet recipeBlock(d)}
+	{#if d.recipe?.ingredients?.length || d.recipe?.steps?.length}
+		<div class="launcher-detail-recipe">
+			<section>
+				<h4>Ingredients {#if d.recipe.servings}<span>{d.recipe.servings}</span>{/if}</h4>
+				<ul>{#each d.recipe.ingredients || [] as ing}<li class:is-section={ing.section}>{ing.section || ing.text}</li>{/each}</ul>
+			</section>
+			<section>
+				<h4>Steps</h4>
+				<ol>{#each d.recipe.steps || [] as step}{#if step.section}<li class="is-section">{step.section}</li>{:else}<li>{#if step.title}<b>{step.title}</b>{' '}{/if}{step.text}</li>{/if}{/each}</ol>
+			</section>
+		</div>
+	{/if}
+{/snippet}
+
 {#snippet aboutBlock(d)}
 	<div class="launcher-detail-text">
 		{#if d.tagline}<p class="launcher-detail-tagline">{d.tagline}</p>{/if}
@@ -277,12 +296,12 @@
 
 <div class="launcher-panel hero-search-results" style:min-height={panelOpen && actionsHeight ? `${actionsHeight + 54}px` : null}>
 	{#if detail}
-		{@const blocks = { facts: factsBlock, genres: genresBlock, fields: fieldsBlock, text: textBlock, about: aboutBlock }}
+		{@const blocks = { facts: factsBlock, genres: genresBlock, fields: fieldsBlock, recipe: recipeBlock, text: textBlock, about: aboutBlock }}
 		<!-- Detail view: one title, Spotlight-style, in place of the list. -->
 		<div class="launcher-scroll launcher-detail" role="region" aria-label="Details for {detail.title}">
 			<!-- An event never has a backdrop, so it gets the short hero while loading
 			     too, rather than a movie-sized one that collapses when it lands. -->
-			<div class="launcher-detail-hero" class:is-photo={detail.data?.photo} class:is-empty={!detail.data?.backdrop && !detail.data?.photo && (!detail.loading || compact)}>
+			<div class="launcher-detail-hero" class:is-photo={detail.data?.photo} class:is-hero={look === 'hero' && detail.data?.backdrop} class:is-empty={!detail.data?.backdrop && !detail.data?.photo && (!detail.loading || compact)}>
 				{#if detail.data?.photo}
 					<!-- A photo shows whole, never cropped or faded: it's what the view is about. -->
 					<img class="launcher-detail-photo is-loading" use:thumbLoading src={detail.data.photo} alt={detail.title} referrerpolicy="no-referrer" onerror={thumbFailed} />
@@ -294,10 +313,10 @@
 					Results
 				</button>
 			</div>
-			<!-- An event, memo or work item is compact: its icon, then title and facts, with the buttons on the right. -->
-			<div class="launcher-detail-body" class:is-compact={!detail.thumbnail && compact}>
-				{#if !detail.data?.photo}
-					<div class="launcher-detail-poster launcher-thumb-wrap" class:is-icon={!detail.thumbnail && compact} style:color={detail.r?.meta?.color}>
+			<!-- An event, memo, work item or article is compact: its icon, then title and facts, with the buttons on the right. -->
+			<div class="launcher-detail-body" class:is-compact={iconOnly} class:is-hero={look === 'hero'}>
+				{#if !detail.data?.photo && look !== 'hero'}
+					<div class="launcher-detail-poster launcher-thumb-wrap" class:is-icon={iconOnly} style:color={detail.r?.meta?.color}>
 						{#if detail.thumbnail}
 							<img class="is-loading" use:thumbLoading src={detail.thumbnail} alt="" referrerpolicy="no-referrer" onerror={thumbFailed} />
 						{/if}
@@ -353,6 +372,16 @@
 								{detail.open.label}
 							</button>
 						{/if}
+						{#each detail.toggles || [] as t (t.key)}
+							<button type="button" class="launcher-detail-btn is-toggle" class:is-star={t.key === 'star'} class:is-on={t.on} aria-pressed={t.on} disabled={t.busy} onmousedown={(e) => e.preventDefault()} onclick={t.run}>
+								{#if t.key === 'star'}
+									<svg viewBox="0 0 24 24" fill={t.on ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
+								{:else}
+									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{#if t.on}<path d="M4 12.5 9 17.5 20 6.5"/>{:else}<circle cx="12" cy="12" r="8"/>{/if}</svg>
+								{/if}
+								{t.on ? t.onLabel : t.label}
+							</button>
+						{/each}
 					</div>
 				</div>
 			</div>
