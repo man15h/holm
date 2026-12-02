@@ -316,13 +316,16 @@
 	>
 		<AppIcon {icon} name={integration.name} size="w-3.5 h-3.5" wrapSize="w-5 h-5" {iconStyle} wrap />
 		<div class="flex-1 min-w-0">
-			<!-- flex-wrap: on a narrow screen a long name pushes the pill onto its own line -->
-			<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-				<span class="text-[0.8rem] text-content font-medium">{integration.name}</span>
-				{#if integration.custom}
+			{#if integration.custom}
+				<!-- flex-wrap: on a narrow screen a long name pushes the pill onto its own line.
+				     min-h matches the 24px line the bare name span gets from this div. -->
+				<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-h-[1.5rem]">
+					<span class="text-[0.8rem] text-content font-medium">{integration.name}</span>
 					<span class="text-[0.65rem] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-surface-input text-content-dim border border-border-card">Custom</span>
-				{/if}
-			</div>
+				</div>
+			{:else}
+				<span class="text-[0.8rem] text-content font-medium">{integration.name}</span>
+			{/if}
 			{#if integration.operatorNote}
 				<span class="block text-[0.7rem] text-content-dim truncate">{integration.operatorNote}</span>
 			{:else if signedInAs && !expanded}
