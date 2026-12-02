@@ -193,8 +193,8 @@ search:
 # Pluggable third-party app adapters. Shipped adapters: Immich, Paperless,
 # Nextcloud, Planka, Karakeep, Linkwarden, Jellyfin, Plex, Navidrome,
 # Audiobookshelf, Mealie, Seerr, Calendar (CalDAV), Miniflux, Komga, Kavita,
-# Papra, Thingport, Memos, Plane, GitHub, Gitea. Add more in
-# src/lib/server/integrations/.
+# Papra, Thingport, Memos, Plane, GitHub, Gitea. Add your own
+# with integrations_dir (below).
 #
 # Each key must match the adapter's `id`. If an app in the section above has
 # the same `id`, the integration uses its icon; otherwise the adapter's own.
@@ -223,6 +223,14 @@ search:
 #
 # Generate one with:
 #   openssl rand -hex 32
+#
+# ── Your own integrations ─────────────────────────────────
+# A folder of integration files (docs/integrations.md), relative to this
+# file. Each .js file in it is loaded when Holm starts and is enabled like a
+# shipped one, with a block under integrations: below. A file may add an
+# integration, never replace a shipped one. Its code runs inside Holm and can
+# read every user's stored keys: only put files there you have read.
+# integrations_dir: ./integrations
 #
 integrations:
   immich:

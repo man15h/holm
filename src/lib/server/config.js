@@ -149,6 +149,14 @@ export function getIntegrationsConfig() {
 	return config.integrations || {};
 }
 
+// The operator's folder of integration files, relative to config.yml; null
+// when unset or while integrations are off.
+export function getIntegrationsDir() {
+	const config = getConfig();
+	if (!config.integrations_dir || config.database?.enabled === false) return null;
+	return resolve(dirname(resolve(configPath)), String(config.integrations_dir));
+}
+
 // Rendered once per file version: isomorphic-dompurify runs on jsdom, which
 // leaks ~110 KB per sanitize call, and this runs on every layout load.
 let _privacyCache = { key: null, html: null };

@@ -47,7 +47,9 @@ export function adapterToClient(adapter, { icon, name, tip, shortcut } = {}) {
 		// Shared integrations have nothing for the user to connect: Settings
 		// shows this line, and their ⋯ menu opens only the Use for switches.
 		operatorNote: adapter.shared ? 'Set by your admin' : null,
-		multiAccount: !!adapter.multiAccount
+		multiAccount: !!adapter.multiAccount,
+		// Loaded from the operator's integrations_dir, not shipped with Holm.
+		custom: !!adapter.custom
 	};
 }
 
