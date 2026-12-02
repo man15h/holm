@@ -26,7 +26,7 @@ export const OBJECT_KEYS = {
 	test: ['path', 'method', 'body', 'check', 'rejected', 'ok'],
 	signIn: ['label', 'help', 'start', 'poll'],
 	actions: ['run'],
-	proxy: ['fetch', 'cacheControl', 'stream'],
+	proxy: ['fetch', 'cacheControl', 'stream', 'download'],
 	widgets: ['label', 'description']
 };
 
