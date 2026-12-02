@@ -316,7 +316,13 @@
 	>
 		<AppIcon {icon} name={integration.name} size="w-3.5 h-3.5" wrapSize="w-5 h-5" {iconStyle} wrap />
 		<div class="flex-1 min-w-0">
-			<span class="text-[0.8rem] text-content font-medium">{integration.name}</span>
+			<!-- flex-wrap: on a narrow screen a long name pushes the pill onto its own line -->
+			<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+				<span class="text-[0.8rem] text-content font-medium">{integration.name}</span>
+				{#if integration.custom}
+					<span class="text-[0.65rem] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-surface-input text-content-dim border border-border-card">Custom</span>
+				{/if}
+			</div>
 			{#if integration.operatorNote}
 				<span class="block text-[0.7rem] text-content-dim truncate">{integration.operatorNote}</span>
 			{:else if signedInAs && !expanded}
@@ -388,6 +394,12 @@
 	<!-- Expandable config form -->
 	{#if expanded}
 		<div bind:this={formEl} class="px-3 pb-3 pt-3 space-y-3 border-t border-border-card" data-form-type="other">
+			{#if integration.custom}
+				<div class="flex gap-2 text-[0.7rem] text-content-dim leading-relaxed px-2 py-1.5 rounded-lg bg-surface-card/40 border border-border-card">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3 shrink-0 mt-0.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+					<span>Custom integration, added from a file on this server. It isn't part of Holm, so ask whoever runs Holm before you enter a key.</span>
+				</div>
+			{/if}
 			{#if integration.tip}
 				<div class="text-[0.7rem] text-content-dim/70 leading-relaxed px-2 py-1.5 rounded-lg bg-surface-card/40 border border-border-card">
 					{integration.tip}
