@@ -75,7 +75,7 @@ export default ({ auth, fields, HttpError }) => ({
 	proxy: {
 		// Not the toolkit's `image`: the key also goes in the query (see top).
 		cover: {
-			defaultCacheControl: 'private, max-age=86400',
+			cacheControl: 'private, max-age=86400',
 			async fetch({ api, config, params }) {
 				const id = params.path?.[0];
 				if (params.path?.length !== 1 || !SERIES_ID.test(id || '')) {

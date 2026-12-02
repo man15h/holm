@@ -59,7 +59,7 @@ export default ({ auth, fields }) => {
 			// Hand-written, not `image`: the id is a whole upstream URL, which
 			// may carry the server's own subpath, so it can't be an API path.
 			thumbnail: {
-				defaultCacheControl: 'private, max-age=3600',
+				cacheControl: 'private, max-age=3600',
 				async fetch({ api, config, params, fetch }) {
 					const id = params.path?.[0];
 					if (!id) return new Response('Missing thumbnail reference', { status: 400 });

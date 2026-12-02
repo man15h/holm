@@ -175,7 +175,7 @@ export default ({ fields, HttpError }) => ({
 
 	proxy: {
 		cover: {
-			defaultCacheControl: 'private, max-age=86400',
+			cacheControl: 'private, max-age=86400',
 			async fetch({ api, config, params }) {
 				const id = params.path?.[0];
 				if (!id || !COVER_ID.test(id)) {
@@ -188,7 +188,7 @@ export default ({ fields, HttpError }) => ({
 		// requests: Safari won't play audio from a server that doesn't.
 		stream: {
 			stream: true,
-			defaultCacheControl: 'private, no-store',
+			cacheControl: 'private, no-store',
 			async fetch({ api, config, params, request }) {
 				const id = params.path?.[0];
 				if (!id || !COVER_ID.test(id)) {

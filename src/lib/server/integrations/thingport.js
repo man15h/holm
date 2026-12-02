@@ -113,7 +113,7 @@ export default ({ auth, fields }) => ({
 	proxy: {
 		// Hand-written, not `image`: the id is a path of several segments.
 		image: {
-			defaultCacheControl: 'private, max-age=3600',
+			cacheControl: 'private, max-age=3600',
 			async fetch({ api, params }) {
 				const path = (params.path || []).join('/');
 				if (!IMAGE_PATH.test(path)) return new Response('Invalid image path', { status: 400 });

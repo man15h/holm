@@ -54,10 +54,7 @@ export default ({ auth, fields, image }) => ({
 						title: asset.originalFileName || asset.id,
 						// 256×256, ~20 KB: search results are small tiles.
 						thumbnail: proxyUrl('thumbnail', asset.id, { size: 'thumbnail' }),
-						href: `${api.base}/photos/${asset.id}`,
-						meta: {
-							takenAt: asset.fileCreatedAt || asset.localDateTime || null
-						}
+						href: `${api.base}/photos/${asset.id}`
 					})),
 					more: `${api.base}/search?${new URLSearchParams({ query: JSON.stringify({ query: trimmed }) })}`
 				};

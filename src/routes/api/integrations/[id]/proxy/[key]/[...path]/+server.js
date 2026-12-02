@@ -16,7 +16,7 @@ import { isProxiedMedia, isOpaque } from '$lib/server/integrations/proxyMedia.js
 // Headers preserved from upstream: content-type, content-length,
 // content-range, accept-ranges (so audio can be fetched in ranges), etag,
 // last-modified, cache-control. If upstream omits cache-control we fall
-// back to the handler's defaultCacheControl.
+// back to the handler's cacheControl.
 
 // Covers streaming the body too: these are thumbnails, not downloads. A
 // `stream` handler (audio) gets it for the response headers only.
@@ -100,8 +100,8 @@ export async function GET({ cookies, url, params, request, fetch }) {
 		if (v) headers.set(name, v);
 	}
 	if (isOpaque(upstream.headers.get('content-type'))) headers.set('content-disposition', 'attachment');
-	if (!headers.has('cache-control') && handler.defaultCacheControl) {
-		headers.set('cache-control', handler.defaultCacheControl);
+	if (!headers.has('cache-control') && handler.cacheControl) {
+		headers.set('cache-control', handler.cacheControl);
 	}
 
 	return new Response(upstream.body, { status: upstream.status, headers });

@@ -41,11 +41,6 @@ export const auth = {
 	cookie: (key) => (config) => ifSet(config[key])({ cookie: config[key] })
 };
 
-// `helpUrl` takes `{ path, label }`: the link opens that path on the URL field.
-function withHelpUrl(extra = {}) {
-	return extra.helpUrl ? { ...extra, helpUrl: { baseKey: 'url', ...extra.helpUrl } } : extra;
-}
-
 export const fields = {
 	/** The app's base URL, pre-filled from the operator's `default_url`. */
 	url: (name, extra = {}) => ({
@@ -59,11 +54,11 @@ export const fields = {
 		...extra
 	}),
 	/** A required secret: a token, a key, a password. */
-	secret: (key, label, extra = {}) => ({ key, type: 'secret', label, required: true, ...withHelpUrl(extra) }),
+	secret: (key, label, extra = {}) => ({ key, type: 'secret', label, required: true, ...extra }),
 	/** The common case of `secret`: `apiKey`, labelled API Key. */
 	apiKey: (extra = {}) => fields.secret('apiKey', 'API Key', extra),
 	/** A required line of text. */
-	text: (key, label, extra = {}) => ({ key, type: 'text', label, required: true, ...withHelpUrl(extra) })
+	text: (key, label, extra = {}) => ({ key, type: 'text', label, required: true, ...extra })
 };
 
 /**
@@ -74,7 +69,7 @@ export const fields = {
  */
 export function image({ match, path, url, cacheControl = 'private, max-age=3600' }) {
 	return {
-		defaultCacheControl: cacheControl,
+		cacheControl,
 		async fetch(ctx) {
 			const segments = ctx.params.path || [];
 			const id = segments[0];
