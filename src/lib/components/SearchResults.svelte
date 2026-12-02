@@ -2,6 +2,7 @@
 	import { marked } from 'marked';
 	import AppIcon from './AppIcon.svelte';
 	import Keys from './Keys.svelte';
+	import { resultType, DETAIL_BLOCKS } from '$lib/integrations/resultTypes.js';
 
 	// Raycast-style result list. SearchBar owns the data, the selection and
 	// the keyboard; this only renders. Focus never leaves the input: the
@@ -65,28 +66,6 @@
 		return parts;
 	}
 
-	const KIND_ICONS = {
-		document: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>',
-		file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
-		card: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 7h8"/><path d="M8 11h4"/>',
-		bookmark: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
-		recipe: '<path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/>',
-		article: '<path d="M15 18h-5"/><path d="M18 14h-8"/><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="10" y="6" rx="1"/>',
-		photo: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
-		media: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="m10 8 6 4-6 4Z"/>',
-		event: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 2v4"/><path d="M16 2v4"/>',
-		model: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
-		collection: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
-		// GitHub and Gitea rows: the glyph says what it is, its colour the state.
-		repo: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>',
-		issue: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
-		'issue-closed': '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
-		pr: '<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M6 9v12"/>',
-		'pr-merged': '<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/>',
-		'pr-closed': '<circle cx="6" cy="6" r="3"/><path d="M6 9v12"/><path d="m21 3-6 6"/><path d="m21 9-6-6"/><path d="M18 11.5V15"/><circle cx="18" cy="18" r="3"/>',
-		tag: '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>'
-	};
-
 	function thumbFailed(e) {
 		e.currentTarget.classList.remove('is-loading');
 		e.currentTarget.style.display = 'none';
@@ -131,8 +110,8 @@
 		node.addEventListener('animationend', done);
 	}
 
-	// Kinds whose detail view is compact (an icon, not a poster), also while loading.
-	const COMPACT = new Set(['event', 'document', 'card']);
+	// A compact detail view (resultTypes.js) shows the icon, not a poster, also while loading.
+	const compact = $derived(resultType(detail?.r?.meta?.kind).detail === 'compact');
 
 	// A memo's Markdown or a work item's HTML, sanitized in the browser (on the
 	// server, DOMPurify runs on jsdom, which leaks per call). Links open in a
@@ -232,13 +211,70 @@
 	}
 </script>
 
+<!-- The detail view's blocks (DETAIL_BLOCKS in resultTypes.js), each given the details reply. -->
+{#snippet factsBlock(d)}
+	<div class="launcher-detail-facts">
+		{#each d.facts || [] as fact}<span>{fact}</span>{/each}
+		{#if d.pinned}<span class="launcher-detail-pinned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>Pinned</span>{/if}
+		{#if d.rating}
+			<span class="launcher-detail-rating">
+				<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
+				{d.rating}
+			</span>
+		{/if}
+	</div>
+{/snippet}
+
+{#snippet genresBlock(d)}
+	{#if d.genres?.length}
+		<div class="launcher-tags">{#each d.genres as g}<span class="launcher-tag">{g}</span>{/each}</div>
+	{/if}
+{/snippet}
+
+{#snippet fieldsBlock(d)}
+	{#if d.fields?.length}
+		<dl class="launcher-detail-fields">
+			{#each d.fields as f}
+				<dt>{f.label}</dt>
+				<dd>
+					{#if f.chips}
+						{#each f.chips as c}<span class="launcher-field-chip">{#if c.color}<i style:background={c.color}></i>{/if}{#if c.initials}<b>{c.initials}</b>{/if}{c.text}</span>{/each}
+					{:else}
+						<span class="launcher-field-value" class:is-warn={f.warn}>{#if f.color}<i style:background={f.color}></i>{/if}{f.value}</span>
+					{/if}
+				</dd>
+			{/each}
+		</dl>
+	{/if}
+{/snippet}
+
+{#snippet textBlock(d)}
+	{#if d.markdown || d.html}
+		<div
+			class="launcher-detail-md"
+			use:richText={{ markdown: d.markdown ?? null, html: d.html, checklist: !!d.checklist, states: detail.taskStates, ontoggle: ontaskcheck }}
+		></div>
+	{/if}
+{/snippet}
+
+{#snippet aboutBlock(d)}
+	<div class="launcher-detail-text">
+		{#if d.tagline}<p class="launcher-detail-tagline">{d.tagline}</p>{/if}
+		{#if d.overview}<p>{#each linkParts(d.overview) as part}{#if part.href}<a href={part.href} target="_blank" rel="noopener noreferrer">{part.href}</a>{:else}{part.text}{/if}{/each}</p>{/if}
+		{#if d.cast?.length}
+			<p class="launcher-detail-cast"><span>Cast</span> {d.cast.join(' · ')}</p>
+		{/if}
+	</div>
+{/snippet}
+
 <div class="launcher-panel hero-search-results" style:min-height={panelOpen && actionsHeight ? `${actionsHeight + 54}px` : null}>
 	{#if detail}
+		{@const blocks = { facts: factsBlock, genres: genresBlock, fields: fieldsBlock, text: textBlock, about: aboutBlock }}
 		<!-- Detail view: one title, Spotlight-style, in place of the list. -->
 		<div class="launcher-scroll launcher-detail" role="region" aria-label="Details for {detail.title}">
 			<!-- An event never has a backdrop, so it gets the short hero while loading
 			     too, rather than a movie-sized one that collapses when it lands. -->
-			<div class="launcher-detail-hero" class:is-empty={!detail.data?.backdrop && (!detail.loading || COMPACT.has(detail.r?.meta?.kind))}>
+			<div class="launcher-detail-hero" class:is-empty={!detail.data?.backdrop && (!detail.loading || compact)}>
 				{#if detail.data?.backdrop}
 					<img class="launcher-detail-backdrop is-loading" use:thumbLoading src={detail.data.backdrop} alt="" referrerpolicy="no-referrer" onerror={thumbFailed} />
 				{/if}
@@ -248,30 +284,18 @@
 				</button>
 			</div>
 			<!-- An event, memo or work item is compact: its icon, then title and facts, with the buttons on the right. -->
-			<div class="launcher-detail-body" class:is-compact={!detail.thumbnail && COMPACT.has(detail.r?.meta?.kind)}>
-				<div class="launcher-detail-poster launcher-thumb-wrap" class:is-icon={!detail.thumbnail && COMPACT.has(detail.r?.meta?.kind)} style:color={detail.r?.meta?.color}>
+			<div class="launcher-detail-body" class:is-compact={!detail.thumbnail && compact}>
+				<div class="launcher-detail-poster launcher-thumb-wrap" class:is-icon={!detail.thumbnail && compact} style:color={detail.r?.meta?.color}>
 					{#if detail.thumbnail}
 						<img class="is-loading" use:thumbLoading src={detail.thumbnail} alt="" referrerpolicy="no-referrer" onerror={thumbFailed} />
 					{/if}
-					<svg class="launcher-thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html KIND_ICONS[detail.r?.meta?.kind] || KIND_ICONS.media}</svg>
+					<svg class="launcher-thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultType(detail.r?.meta?.kind).icon}</svg>
 				</div>
 				<div class="launcher-detail-info">
 					<div class="launcher-detail-head">
 						<h3 class="launcher-detail-title">{detail.title}</h3>
 						{#if detail.data}
-							<div class="launcher-detail-facts">
-								{#each detail.data.facts || [] as fact}<span>{fact}</span>{/each}
-								{#if detail.data.pinned}<span class="launcher-detail-pinned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>Pinned</span>{/if}
-								{#if detail.data.rating}
-									<span class="launcher-detail-rating">
-										<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
-										{detail.data.rating}
-									</span>
-								{/if}
-							</div>
-							{#if detail.data.genres?.length}
-								<div class="launcher-tags">{#each detail.data.genres as g}<span class="launcher-tag">{g}</span>{/each}</div>
-							{/if}
+							{#each DETAIL_BLOCKS.head as name}{@render blocks[name](detail.data)}{/each}
 						{:else if detail.r?.subtitle}
 							<div class="launcher-detail-facts"><span>{detail.r.subtitle}</span></div>
 						{/if}
@@ -312,33 +336,7 @@
 			{:else if detail.error}
 				<div class="launcher-error">{detail.error}</div>
 			{:else if detail.data}
-				{#if detail.data.fields?.length}
-					<dl class="launcher-detail-fields">
-						{#each detail.data.fields as f}
-							<dt>{f.label}</dt>
-							<dd>
-								{#if f.chips}
-									{#each f.chips as c}<span class="launcher-field-chip">{#if c.color}<i style:background={c.color}></i>{/if}{#if c.initials}<b>{c.initials}</b>{/if}{c.text}</span>{/each}
-								{:else}
-									<span class="launcher-field-value" class:is-warn={f.warn}>{#if f.color}<i style:background={f.color}></i>{/if}{f.value}</span>
-								{/if}
-							</dd>
-						{/each}
-					</dl>
-				{/if}
-				{#if detail.data.markdown || detail.data.html}
-					<div
-						class="launcher-detail-md"
-						use:richText={{ markdown: detail.data.markdown ?? null, html: detail.data.html, checklist: !!detail.data.checklist, states: detail.taskStates, ontoggle: ontaskcheck }}
-					></div>
-				{/if}
-				<div class="launcher-detail-text">
-					{#if detail.data.tagline}<p class="launcher-detail-tagline">{detail.data.tagline}</p>{/if}
-					{#if detail.data.overview}<p>{#each linkParts(detail.data.overview) as part}{#if part.href}<a href={part.href} target="_blank" rel="noopener noreferrer">{part.href}</a>{:else}{part.text}{/if}{/each}</p>{/if}
-					{#if detail.data.cast?.length}
-						<p class="launcher-detail-cast"><span>Cast</span> {detail.data.cast.join(' · ')}</p>
-					{/if}
-				</div>
+				{#each DETAIL_BLOCKS.body as name}{@render blocks[name](detail.data)}{/each}
 			{/if}
 		</div>
 	{:else}
@@ -418,7 +416,7 @@
 										{#if item.more}
 											<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">{@html item.svg}</svg>
 										{:else}
-											<svg class="launcher-thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html KIND_ICONS[item.kind] || KIND_ICONS.file}</svg>
+											<svg class="launcher-thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultType(item.kind).icon}</svg>
 											{#if item.thumbnail}
 												<img class="is-loading" use:thumbLoading src={item.thumbnail} alt="" loading="lazy" referrerpolicy="no-referrer" onerror={thumbFailed} />
 											{/if}
@@ -461,7 +459,7 @@
 										{#if item.thumbnail}
 											<img class="is-loading" use:thumbLoading src={item.thumbnail} alt="" loading="lazy" referrerpolicy="no-referrer" onerror={thumbFailed} />
 										{/if}
-										<svg class="launcher-thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html KIND_ICONS[item.kind] || KIND_ICONS.file}</svg>
+										<svg class="launcher-thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultType(item.kind).icon}</svg>
 										{#if item.play}
 											<button
 												type="button"
@@ -508,12 +506,12 @@
 											<AppIcon icon={item.appIcon} name={item.title} size="w-[18px] h-[18px]" wrapSize="w-7 h-7" iconStyle={item.iconStyle || 'colored'} wrap />
 										{:else if item.thumbnail}
 											<span class="launcher-icon-box">
-												<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html KIND_ICONS[item.kind] || KIND_ICONS.file}</svg>
+												<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultType(item.kind).icon}</svg>
 												<img class="is-loading" use:thumbLoading src={item.thumbnail} alt="" loading="lazy" referrerpolicy="no-referrer" onerror={thumbFailed} />
 											</span>
 										{:else}
 											<span class="launcher-icon-box" style:color={item.color}>
-												<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">{@html item.svg || KIND_ICONS[item.kind] || KIND_ICONS.file}</svg>
+												<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">{@html item.svg || resultType(item.kind).icon}</svg>
 											</span>
 										{/if}
 									</span>

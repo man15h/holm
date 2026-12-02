@@ -11,14 +11,31 @@
 //           lead, since a search on a home dashboard is most often for a paper
 //   detail  the detail view's look: poster (art beside the text) or compact
 //           (the icon, also while it loads)
-//   buttons the result's buttons, from BUTTONS, before any the result adds
-//           itself (details, play, its `action`, search inside a `filter`)
+//   buttons the result's buttons, from BUTTONS. The result brings the rest
+//           itself (details, play, its `action`, search inside a `filter`),
+//           and all of them line up in BUTTONS order
 
 /** The buttons a result can have, in the order the ⌘K panel lists them. */
 export const BUTTONS = ['details', 'play', 'search-inside', 'open', 'open-other-tab', 'copy-link', 'action'];
 
+/**
+ * The blocks a detail view is made of, in the order it shows them: `head`
+ * beside the art under the title, `body` below. Each shows these keys of an
+ * integration's `details` reply (_types.js).
+ *
+ *   facts   `facts`, `pinned` and `rating`, on one line
+ *   genres  `genres` as chips
+ *   fields  `fields`, a label and value grid
+ *   text    `markdown` or `html`, live boxes with `checklist`
+ *   about   `tagline`, `overview` (its links clickable) and `cast`
+ */
+export const DETAIL_BLOCKS = { head: ['facts', 'genres'], body: ['fields', 'text', 'about'] };
+
 /** The section layouts a type or provider may pick. */
 export const LAYOUTS = ['list', 'grid', 'poster', 'video', 'tracks'];
+
+/** The options a search section may set, and nothing else. contract.js checks them. */
+export const SEARCH_OPTIONS = ['label', 'mode', 'kind', 'layout', 'shelf', 'scoped', 'plainOnly', 'delay', 'filters', 'failMessage', 'query'];
 
 const LINK = ['open', 'open-other-tab', 'copy-link'];
 
@@ -69,9 +86,12 @@ export const RESULT_TYPES = {
 		icon: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
 		layout: 'grid', order: 10, detail: 'poster', buttons: LINK
 	},
-	// No glyph of its own today, like video.
 	recipe: {
-		icon: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
+		icon: '<path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/>',
+		layout: 'list', order: 99, detail: 'poster', buttons: LINK
+	},
+	article: {
+		icon: '<path d="M15 18h-5"/><path d="M18 14h-8"/><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="10" y="6" rx="1"/>',
 		layout: 'list', order: 99, detail: 'poster', buttons: LINK
 	},
 	// GitHub and Gitea rows: the glyph says what it is, `meta.color` the state.
