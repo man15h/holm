@@ -731,7 +731,7 @@
 				.filter((r) => r.meta?.merge || !merged.has(r.meta?.tmdb))
 				.map(fromMediaServer);
 			const kind = results[0]?.meta?.kind || p.kind || 'other';
-			const layout = p.layout || resultType(kind).layout;
+			const layout = resultType(kind).layout;
 			// Songs sit three to a row: with a "More" card, five leave it room on
 			// the second row instead of a row of its own.
 			// The provider's own results page for this query, else the app itself.

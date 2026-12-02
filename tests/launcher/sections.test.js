@@ -28,7 +28,7 @@ test('video providers share one shelf: playable first, then requestable, then re
 });
 
 test('sections without a shelf are only ordered by kind', () => {
-	const out = arrangeProviderSections([section('photo', 'photo', []), section('nav', 'media', [], { layout: 'tracks' }), section('x', 'other', [])]);
+	const out = arrangeProviderSections([section('photo', 'photo', []), section('nav', 'music', [], { layout: 'tracks' }), section('x', 'other', [])]);
 	assert.deepEqual(out.map((s) => s.id), ['nav', 'photo', 'x']);
 });
 

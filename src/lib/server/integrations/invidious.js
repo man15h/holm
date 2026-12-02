@@ -56,7 +56,6 @@ export default ({ image }) => ({
 		videos: {
 			label: 'YouTube',
 			kind: 'video',
-			layout: 'video',
 			failMessage: (config) => unreachable(httpBase(config?.url) || 'the Invidious server'),
 			async query({ api, proxyUrl, config, query, limit }) {
 				const base = api.base;

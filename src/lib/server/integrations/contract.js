@@ -4,7 +4,7 @@
 // that fails the check is skipped with a log line; the rest of Holm runs.
 
 import { kit, apiFor, proxyUrlFor, connectionTest } from './kit.js';
-import { RESULT_TYPES, LAYOUTS, SEARCH_OPTIONS } from '../../integrations/resultTypes.js';
+import { RESULT_TYPES, SEARCH_OPTIONS } from '../../integrations/resultTypes.js';
 
 /** The contract version this Holm speaks. An integration sets `contract` to it. */
 export const CONTRACT = 1;
@@ -73,7 +73,6 @@ function check(a) {
 		if (extra.length) fail(`search section ${key} sets ${extra.join(', ')}, which is not a search option`);
 		if (typeof p.label !== 'string' || typeof p.query !== 'function') fail(`search section ${key} needs a label and a query`);
 		if (p.kind && !RESULT_TYPES[p.kind]) fail(`search section ${key} has kind ${p.kind}, which is not a result type`);
-		if (p.layout && !LAYOUTS.includes(p.layout)) fail(`search section ${key} has layout ${p.layout}`);
 		if (p.only != null && p.only !== 'scoped' && p.only !== 'plain') fail(`search section ${key} has only ${p.only}, which is not scoped or plain`);
 		if (p.shelf && p.shelf !== 'video') fail(`search section ${key} has shelf ${p.shelf}`);
 	}

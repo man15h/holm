@@ -89,9 +89,7 @@ export default ({ fields, HttpError }) => ({
 	searchProviders: {
 		music: {
 			label: 'Music',
-			kind: 'media',
-			// All music: compact cover-and-title cards, not posters.
-			layout: 'tracks',
+			kind: 'music',
 			async query({ api, proxyUrl, config, query, limit }) {
 				if (!config?.token) return { results: [] };
 				const trimmed = (query || '').trim();
@@ -156,7 +154,7 @@ export default ({ fields, HttpError }) => ({
 							subtitle: item.subtitle,
 							thumbnail,
 							href: item.href,
-							meta: track ? { kind: 'media', track } : queue ? { kind: 'media', queue } : { kind: 'media' }
+							meta: track ? { kind: 'music', track } : queue ? { kind: 'music', queue } : { kind: 'music' }
 						};
 					})
 				};
