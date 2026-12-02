@@ -258,7 +258,7 @@ const adapter = {
 			project && { label: 'Project', value: project },
 			due && { label: 'Due', value: due.text, warn: due.warn },
 			priority && { label: 'Priority', value: priority.label, color: priority.color },
-			t.percent_done > 0 && t.percent_done < 100 && { label: 'Progress', value: `${t.percent_done}% done` },
+			t.percent_done > 0 && t.percent_done < 1 && { label: 'Progress', value: `${Math.round(t.percent_done * 100)}% done` },
 			t.labels?.length && { label: 'Labels', chips: t.labels.map((l) => ({ text: l.title, color: safeColor(l.hex_color) })) },
 			t.assignees?.length && { label: 'Assignees', chips: t.assignees.map((a) => ({ text: personName(a), initials: initialsOf(a) })) }
 		].filter(Boolean);
@@ -432,9 +432,11 @@ function initialsOf(a) {
 	return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 }
 
-// Vikunja's colours are hex; anything else isn't put in a style attribute.
+// Vikunja stores colours as hex without the "#"; anything else isn't put in
+// a style attribute.
 function safeColor(c) {
-	return /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : null;
+	const hex = String(c || '').replace(/^#/, '');
+	return /^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex) ? `#${hex}` : null;
 }
 
 function stripTrailingSlash(url) {

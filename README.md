@@ -125,7 +125,7 @@ What Holm deliberately leaves out: server stats, container health, uptime widget
 | Thingport | 3D models; under `!tp`, collections and tags too |
 | Memos | Your own memos, opened in full with live checklists (Memos 0.26 or later) |
 | Plane | Work items, by title or ID, opened with state, assignees and description |
-| Vikunja | Tasks, open ones first; under `!vk`, typed text becomes a new task in your Inbox |
+| Vikunja | Tasks, open ones first, opened with live checklists; under `!vk`, typed text becomes a new task in your Inbox |
 | GitHub | Your repos, plus issues and PRs you're involved in (one owner's repos per token, plus public ones); under `!gh`, repos, issues and PRs in sections of their own |
 | Gitea | Repos, issues and PRs on your Gitea server; under `!gt`, in sections of their own |
 | Invidious | YouTube videos, from the Invidious server set in `config.yml`; no sign-in |
