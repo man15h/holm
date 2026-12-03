@@ -2008,13 +2008,15 @@ body.search-active .launcher-host { z-index: 40; }
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0 6px;
 	font-size: 0.72rem;
 	color: var(--hero-search-text-dim);
+	/* Every fact starts with a dot; the first in each line sits in the clipped margin, so a wrapped line starts without one. */
+	margin-left: -12px;
+	clip-path: inset(0 0 0 12px);
 }
 /* A fact stays whole; one wider than the panel (a long address) ends in an ellipsis. */
 .launcher-detail-facts > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.launcher-detail-facts > span + span::before { content: '·'; margin-right: 6px; }
+.launcher-detail-facts > span::before { content: '·'; display: inline-block; width: 12px; text-align: center; }
 .launcher-detail-rating { display: inline-flex; align-items: center; gap: 3px; color: var(--hero-search-text-strong); }
 .launcher-detail-rating svg { width: 11px; height: 11px; color: var(--accent, #f5b942); }
 .launcher-detail-info .launcher-tags { flex-wrap: wrap; }
@@ -2124,10 +2126,18 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-cast { color: var(--hero-search-text-dim); }
 .launcher-detail-cast span { color: var(--hero-search-text-strong); font-weight: 600; margin-right: 4px; }
 
-/* Detail view: pinned mark, a fields grid (Plane), Markdown or HTML (a memo,
-   a work item's description) with a live checklist, and a row's done count. */
+/* Detail view: pinned mark, facts with a dot (state, priority) or in red
+   (overdue), chips under them (labels, people), a fields grid, Markdown or
+   HTML (a memo, a task's description) with a live checklist, and a row's
+   done count. */
 .launcher-detail-pinned { display: inline-flex; align-items: center; gap: 3px; color: var(--accent, #f5b942); }
 .launcher-detail-pinned svg { width: 11px; height: 11px; }
+.launcher-fact { display: inline-flex; align-items: center; gap: 5px; }
+.launcher-fact i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.launcher-fact.is-warn { color: #f87171; }
+.theme-light .launcher-fact.is-warn { color: #b91c1c; }
+.launcher-detail-chips { display: flex; flex-wrap: wrap; gap: 6px; color: var(--hero-search-text-strong); }
+.launcher-detail-chips em { font-style: normal; color: var(--hero-search-text-dim); margin-right: 2px; }
 .launcher-detail-fields {
 	display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px;
 	margin: 18px 20px 0; padding: 14px 16px; font-size: 0.78rem;
@@ -2153,6 +2163,13 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-md li::marker { color: var(--hero-search-text-dim); }
 .launcher-detail-md li:has(> input[type='checkbox']) { list-style: none; margin-left: -20px; position: relative; padding: 3px 0; }
 .launcher-detail-md li:has(> input:checked) { color: var(--hero-search-text-dim); text-decoration: line-through; text-decoration-color: rgba(127, 127, 127, 0.6); }
+/* Vikunja's editor draws the box in a label and the text in a block beside it. */
+.launcher-detail-md li[data-type='taskItem'] { list-style: none; margin-left: -20px; padding: 3px 0; display: flex; flex-wrap: wrap; align-items: baseline; }
+.launcher-detail-md li[data-type='taskItem'] > label { flex: none; }
+.launcher-detail-md li[data-type='taskItem'] > div { flex: 1; min-width: 0; }
+.launcher-detail-md li[data-type='taskItem'] > div > p { margin: 0; }
+.launcher-detail-md li[data-type='taskItem'] > .launcher-check-error { flex-basis: 100%; }
+.launcher-detail-md li[data-type='taskItem']:has(> label > input:checked) > div > p { color: var(--hero-search-text-dim); text-decoration: line-through; text-decoration-color: rgba(127, 127, 127, 0.6); }
 .launcher-detail-md input[type='checkbox'] { width: 15px; height: 15px; margin: 0 8px 0 0; vertical-align: -2px; cursor: pointer; accent-color: var(--accent, #f5b942); }
 .launcher-detail-md input[type='checkbox']:disabled { cursor: default; }
 .launcher-detail-md a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
@@ -2163,7 +2180,8 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-md blockquote { padding-left: 12px; border-left: 3px solid var(--hero-search-chip-border); color: var(--hero-search-text-dim); }
 .launcher-detail-md li.is-saving, .launcher-detail-md li.is-saving:has(> input:checked),
 .launcher-detail-md li.is-error, .launcher-detail-md li.is-error:has(> input:checked) { color: var(--hero-search-text-strong); text-decoration: none; }
-.launcher-detail-md li.is-saving > input { display: none; }
+.launcher-detail-md li.is-saving > div > p, .launcher-detail-md li.is-error > div > p { color: var(--hero-search-text-strong); text-decoration: none; }
+.launcher-detail-md li.is-saving > input, .launcher-detail-md li.is-saving > label > input { display: none; }
 /* A feed's icon beside an article's title, in place of the type's glyph. */
 .launcher-detail-poster.is-icon:has(img) { width: 48px; box-shadow: none; }
 .launcher-detail-poster.is-icon img { border-radius: 10px; }
