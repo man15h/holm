@@ -81,12 +81,10 @@ export default ({ auth, fields, download }) => ({
 		const { document: doc } = await api.get(`/api/organizations/${config.organization}/documents/${id}`);
 		return {
 			title: doc?.name || `Document ${id}`,
-			facts: [
-				'Papra',
-				doc?.createdAt ? `Added ${formatDay(doc.createdAt)}` : '',
-				fileType(doc?.mimeType, doc?.name),
-				formatSize(doc?.originalSize)
-			].filter(Boolean),
+			fields: [
+				{ label: 'Added', value: doc?.createdAt ? formatDay(doc.createdAt) : '' },
+				{ label: 'File', value: [fileType(doc?.mimeType, doc?.name), formatSize(doc?.originalSize)].filter(Boolean).join(' · ') }
+			].filter((f) => f.value),
 			genres: (doc?.tags || []).map((tag) => tag?.name).filter(Boolean),
 			download: { href: proxyUrl('file', id), name: doc?.name || undefined }
 		};

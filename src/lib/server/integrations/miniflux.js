@@ -82,10 +82,16 @@ export default ({ auth, fields }) => ({
 				formatDate(entry.published_at),
 				entry.reading_time > 0 ? `${entry.reading_time} min read` : ''
 			].filter(Boolean),
+			fields: [
+				{ label: 'Feed', value: entry.feed?.title || '' },
+				{ label: 'Author', value: entry.author || '' },
+				{ label: 'Published', value: formatDate(entry.published_at) },
+				{ label: 'Reading', value: entry.reading_time > 0 ? `${entry.reading_time} min` : '' }
+			].filter((f) => f.value),
 			html: entry.content || '',
 			toggles: [
-				{ key: 'star', label: 'Star', onLabel: 'Starred', on: !!entry.starred, params: { id: params.id } },
-				{ key: 'read', label: 'Mark read', onLabel: 'Read', on: true, params: { id: params.id } }
+				{ key: 'star', label: 'Star', onLabel: 'Star', on: !!entry.starred, params: { id: params.id } },
+				{ key: 'read', label: 'Read', onLabel: 'Read', on: true, params: { id: params.id } }
 			]
 		};
 	},

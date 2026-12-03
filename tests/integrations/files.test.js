@@ -62,7 +62,13 @@ test('paperless: a document opens with its names, pages and Download', async () 
 	const config = { url: 'https://paper.example', token: 'paperless-test-1' };
 	const d = await paperless.details({ config, params: { id: '7' }, fetch });
 	assert.equal(d.title, 'Car insurance renewal 2027');
-	assert.deepEqual(d.facts, ['Paperless', 'Northstar Insurance', 'Invoice', 'Nov 2, 2026', '2 pages', 'PDF']);
+	assert.deepEqual(d.fields, [
+		{ label: 'From', value: 'Northstar Insurance' },
+		{ label: 'Type', value: 'Invoice' },
+		{ label: 'Created', value: 'Nov 2, 2026' },
+		{ label: 'Pages', value: '2' },
+		{ label: 'File', value: 'PDF' }
+	]);
 	assert.deepEqual(d.genres, ['insurance', 'car']);
 	assert.equal(d.thumbnail, '/api/integrations/paperless/proxy/thumbnail/7');
 	assert.deepEqual(d.download, { href: '/api/integrations/paperless/proxy/file/7', name: 'renewal.pdf' });
@@ -76,7 +82,7 @@ test('paperless: a document opens with its names, pages and Download', async () 
 test('paperless: no page count before 2.13, and a name it can’t read drops out', async () => {
 	const { fetch } = fakeApp({ '/api/documents/8/': { id: 8, title: 'Scan', correspondent: 9, tags: [], created: '2026-01-05T00:00:00Z', page_count: null, mime_type: 'image/png', original_file_name: 'scan.png' } });
 	const d = await paperless.details({ config: { url: 'https://paper.example', token: 'paperless-test-2' }, params: { id: '8' }, fetch });
-	assert.deepEqual(d.facts, ['Paperless', 'Jan 5, 2026', 'PNG']);
+	assert.deepEqual(d.fields, [{ label: 'Created', value: 'Jan 5, 2026' }, { label: 'File', value: 'PNG' }]);
 });
 
 test('paperless: anything but a numeric id is refused before a request', async () => {
@@ -90,7 +96,7 @@ test('papra: a document opens with when it was added, its type, size and tags', 
 		'/api/organizations/org_abc/documents/doc_xyz': { document: { id: 'doc_xyz', name: 'Travel insurance — Lisbon trip.pdf', mimeType: 'application/pdf', originalSize: 312_000, createdAt: '2026-09-18T10:00:00.000Z', tags: [{ name: 'travel' }, { name: 'insurance' }] } }
 	});
 	const d = await papra.details({ config: { url: 'https://papra.example', token: 't', organization: 'org_abc' }, params: { id: 'doc_xyz' }, fetch });
-	assert.deepEqual(d.facts, ['Papra', 'Added Sep 18, 2026', 'PDF', '312 KB']);
+	assert.deepEqual(d.fields, [{ label: 'Added', value: 'Sep 18, 2026' }, { label: 'File', value: 'PDF · 312 KB' }]);
 	assert.deepEqual(d.genres, ['travel', 'insurance']);
 	assert.equal(d.thumbnail, undefined);
 	assert.equal(d.download.href, '/api/integrations/papra/proxy/file/doc_xyz');
@@ -122,7 +128,11 @@ test('immich: a photo opens whole, with place, people and Download original', as
 	});
 	const d = await immich.details({ config: { url: 'https://photos.example', apiKey: 'k' }, params: { id }, fetch });
 	assert.equal(d.photo, `/api/integrations/immich/proxy/thumbnail/${id}?size=preview`);
-	assert.deepEqual(d.facts.map((f) => f.replace(/\s/g, ' ')), ['Immich', 'Jul 14, 2025, 7:42 AM', 'Lauterbrunnen, Switzerland', 'JPEG', '4.1 MB', '4032 × 3024']);
+	assert.deepEqual(d.fields.map((f) => [f.label, f.value.replace(/\s/g, ' ')]), [
+		['Taken', 'Jul 14, 2025, 7:42 AM'],
+		['Place', 'Lauterbrunnen, Switzerland'],
+		['File', 'JPEG · 4.1 MB · 4032 × 3024']
+	]);
 	assert.deepEqual(d.people, ['Maya Rao', 'Leo Rao']);
 	assert.equal(d.download.href, `/api/integrations/immich/proxy/original/${id}`);
 	assert.equal(d.download.label, 'Download original');

@@ -87,14 +87,15 @@ export default ({ auth, fields, image, download }) => ({
 		return {
 			title: asset?.originalFileName || id,
 			photo: proxyUrl('thumbnail', id, { size: 'preview' }),
-			facts: [
-				'Immich',
-				formatDay(asset?.localDateTime || asset?.fileCreatedAt, { time: true }),
-				[exif.city, exif.country].filter(Boolean).join(', '),
-				fileType(asset?.originalMimeType, asset?.originalFileName),
-				formatSize(exif.fileSizeInByte),
-				width && height ? `${width} × ${height}` : ''
-			].filter(Boolean),
+			fields: [
+				{ label: 'Taken', value: formatDay(asset?.localDateTime || asset?.fileCreatedAt, { time: true }) },
+				{ label: 'Place', value: [exif.city, exif.country].filter(Boolean).join(', ') },
+				{ label: 'Camera', value: [exif.make, exif.model].filter(Boolean).join(' ') },
+				{
+					label: 'File',
+					value: [fileType(asset?.originalMimeType, asset?.originalFileName), formatSize(exif.fileSizeInByte), width && height ? `${width} × ${height}` : ''].filter(Boolean).join(' · ')
+				}
+			].filter((f) => f.value),
 			people: (asset?.people || []).map((person) => person?.name).filter(Boolean),
 			download: {
 				href: proxyUrl('original', id),
