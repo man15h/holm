@@ -9,6 +9,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { prepare } from '../../src/lib/server/integrations/contract.js';
 
 // One second: long enough for the first two queries to share one window,
 // short enough to expire inside this test.
@@ -16,7 +17,7 @@ const dir = mkdtempSync(join(tmpdir(), 'vikunja-ttl-'));
 writeFileSync(join(dir, 'config.yml'), 'apps: []\nintegrations:\n  vikunja:\n    cache_ttl: 1\n', 'utf8');
 process.env.CONFIG_PATH = join(dir, 'config.yml');
 
-const vikunja = (await import('../../src/lib/server/integrations/vikunja.js')).default;
+const vikunja = prepare((await import('../../src/lib/server/integrations/vikunja.js')).default);
 
 function fakeVikunja({ user, projects }) {
 	const calls = [];

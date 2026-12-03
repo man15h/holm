@@ -1,4 +1,4 @@
-// Vikunja integration adapter.
+// Vikunja integration.
 //
 // Surfaces:
 //   - searchProviders.tasks — searches the user's tasks across every project
@@ -45,41 +45,30 @@ const PRIORITY = {
 	5: { label: 'Do now', color: '#ef4444' }
 };
 
-/** @type {import('./_types.js').IntegrationAdapter} */
-const adapter = {
+/** @type {import('./_types.js').IntegrationFile} */
+export default ({ auth, fields }) => ({
+	contract: 1,
 	id: 'vikunja',
 	name: 'Vikunja',
-	icon: 'di:vikunja',
 	shortcut: 'vk',
 	description: 'To-dos: search tasks, add one to your Inbox',
+	auth: auth.bearer('token'),
 
 	configSchema: [
-		{
-			key: 'url',
-			type: 'url',
-			label: 'Vikunja URL',
-			required: true,
-			placeholder: 'https://vikunja.example.com',
-			help: 'Base URL of your Vikunja server',
-			fromOperatorDefault: 'default_url'
-		},
-		{
-			key: 'token',
-			type: 'secret',
-			label: 'API token',
-			required: true,
+		fields.url('Vikunja'),
+		fields.secret('token', 'API token', {
 			help: '1. Open **Settings** → **API tokens**\n2. Create a token: under **tasks**, tick read, create and update; under **projects**, tick read; under **other**, tick user\n3. Copy the token — it is only shown once',
-			helpUrl: { baseKey: 'url', path: '/user/settings/api-tokens', label: 'Open Vikunja API tokens' }
-		}
+			helpUrl: { path: '/user/settings/api-tokens', label: 'Open Vikunja API tokens' }
+		})
 	],
 
-	async test({ config, fetch }) {
+	// Not the standard test: a reply without a username isn't Vikunja.
+	async test({ api, config }) {
 		if (!config?.url || !config?.token) {
 			return { ok: false, message: 'URL and API token are required' };
 		}
-		const base = stripTrailingSlash(config.url);
 		try {
-			const res = await fetch(`${base}/api/v1/user`, { method: 'GET', headers: headersOf(config) });
+			const res = await api.fetch('/api/v1/user', { accept: 'application/json' });
 			if (!res.ok) {
 				if (res.status === 401 || res.status === 403) {
 					return { ok: false, message: 'API token rejected — check that it is valid and not expired' };
@@ -99,8 +88,8 @@ const adapter = {
 		// section comes first: with nothing picked, Enter files the task.
 		quickadd: {
 			label: 'Quick add',
-			mode: 'inline',
-			scoped: true, // never asked in an everyday search, only under the scope
+			kind: 'card',
+			only: 'scoped',
 			async query({ query }) {
 				const title = cleanTitle(query);
 				if (!title) return { results: [] };
@@ -112,8 +101,7 @@ const adapter = {
 							id: `new-${Date.now().toString(36)}`,
 							title,
 							subtitle: 'New task in your Inbox',
-							action: { key: 'create', label: 'Add to Inbox', params: { title } },
-							meta: { kind: 'card' }
+							action: { key: 'create', label: 'Add to Inbox', params: { title } }
 						}
 					]
 				};
@@ -122,33 +110,19 @@ const adapter = {
 
 		tasks: {
 			label: 'Tasks',
-			mode: 'inline',
-			async query({ config, query, limit, fetch }) {
+			kind: 'card',
+			async query({ api, config, query, limit }) {
 				if (!config?.url || !config?.token) return { results: [] };
 				const trimmed = (query || '').trim();
 				if (!trimmed) return { results: [] };
 
-				const base = stripTrailingSlash(config.url);
 				const max = Math.min(limit || 10, 25);
-				const params = new URLSearchParams({
-					s: trimmed,
-					sort_by: 'relevance',
-					order_by: 'desc',
-					per_page: String(max)
-				});
-				const res = await fetch(`${base}/api/v1/tasks?${params}`, {
-					method: 'GET',
-					headers: headersOf(config)
-				});
-				if (!res.ok) {
-					throw new Error(`Vikunja search failed: ${res.status}`);
-				}
-				const found = await res.json();
+				const found = await api.get('/api/v1/tasks', { query: { s: trimmed, sort_by: 'relevance', order_by: 'desc', per_page: max } });
 				if (!Array.isArray(found)) return { results: [] };
 
 				// Open ones first, within what the API already ranked.
 				const tasks = [...found.filter((t) => !t.done), ...found.filter((t) => t.done)];
-				const projects = await projectNames(base, config, fetch).catch(() => new Map());
+				const projects = await projectNames(api, config).catch(() => new Map());
 
 				return {
 					results: tasks.slice(0, max).map((t) => ({
@@ -158,10 +132,10 @@ const adapter = {
 							.filter(Boolean)
 							.join(' · ')
 							.slice(0, 120),
-						href: `${base}/tasks/${t.id}`,
+						href: `${api.base}/tasks/${t.id}`,
 						openLabel: 'Open in Vikunja',
 						detail: { id: String(t.id) },
-						meta: { kind: 'card', status: t.done ? 'Done' : '', progress: htmlProgressOf(htmlOf(t)) }
+						meta: { status: t.done ? 'Done' : '', progress: htmlProgressOf(htmlOf(t)) }
 					}))
 				};
 			}
@@ -173,23 +147,18 @@ const adapter = {
 			// Files the typed text as a task where Vikunja itself would file a
 			// quick-add one: the user's Inbox, unless they moved their default
 			// project.
-			async run({ config, params, fetch }) {
+			async run({ api, config, params }) {
 				if (!config?.url || !config?.token) {
 					return { ok: false, message: 'Vikunja is not connected' };
 				}
 				const title = cleanTitle(params?.title);
 				if (!title) return { ok: false, message: 'Type what to add' };
 				try {
-					const base = stripTrailingSlash(config.url);
-					const inbox = await inboxOf(base, config, fetch);
+					const inbox = await inboxOf(api, config);
 					if (!inbox) {
 						return { ok: false, message: 'No Inbox found — set a default project in Vikunja' };
 					}
-					const res = await fetch(`${base}/api/v1/projects/${inbox.id}/tasks`, {
-						method: 'PUT',
-						headers: { ...headersOf(config), 'content-type': 'application/json' },
-						body: JSON.stringify({ title })
-					});
+					const res = await api.fetch(`/api/v1/projects/${inbox.id}/tasks`, { method: 'PUT', body: { title }, accept: 'application/json' });
 					if (!res.ok) {
 						if (res.status === 401 || res.status === 403) {
 							return { ok: false, message: 'Vikunja refused the task — the token needs write access' };
@@ -218,13 +187,13 @@ const adapter = {
 		 * saved.
 		 */
 		check: {
-			async run({ config, params, fetch }) {
+			async run({ api, config, params }) {
 				const { id, index, checked, text } = params || {};
 				if (!config?.url || !config?.token || !TASK_ID.test(id || '') || !Number.isInteger(index) || index < 0 || typeof checked !== 'boolean') {
 					return { ok: false, message: 'Invalid checklist item' };
 				}
 				try {
-					return await saveTask(stripTrailingSlash(config.url), config, fetch, { id, index, checked, text });
+					return await saveTask(api, { id, index, checked, text });
 				} catch (err) {
 					if (err?.name === 'TypeError' || err?.name === 'TimeoutError' || err?.name === 'AbortError') {
 						return { ok: false, message: 'Can’t reach Vikunja. Check the connection.' };
@@ -239,16 +208,15 @@ const adapter = {
 	 * A task's facts and description, its checklist live (actions.check saves
 	 * it); project names come from the cache.
 	 */
-	async details({ config, params, fetch }) {
+	async details({ api, config, params }) {
 		if (!config?.url || !config?.token || !TASK_ID.test(params?.id || '')) return null;
-		const base = stripTrailingSlash(config.url);
-		const res = await fetch(`${base}/api/v1/tasks/${params.id}`, { method: 'GET', headers: headersOf(config) });
+		const res = await api.fetch(`/api/v1/tasks/${params.id}`, { accept: 'application/json' });
 		if (!res.ok) {
 			throw new Error(res.status === 404 ? 'This task is gone from Vikunja' : `Vikunja answered ${res.status}`);
 		}
 		const t = await res.json();
 		if (!t?.id) return null;
-		const projects = await projectNames(base, config, fetch).catch(() => new Map());
+		const projects = await projectNames(api, config).catch(() => new Map());
 		const priority = PRIORITY[t.priority];
 		const due = dueOf(t.due_date);
 		const project = projects.get(t.project_id);
@@ -271,16 +239,14 @@ const adapter = {
 			],
 			...(html ? { html, checklist: { key: 'check', params: { id: params.id } } } : { markdown: (t.description || '').trim() })
 		};
-	},
-
-	widgets: {}
-};
+	}
+});
 
 // Re-reads the task, then saves item `index` if it still reads `text`.
 // Vikunja replaces the whole task on an update, so what it sent goes back
 // with only the description changed.
-async function saveTask(base, config, fetch, { id, index, checked, text }) {
-	const res = await fetch(`${base}/api/v1/tasks/${id}`, { method: 'GET', headers: headersOf(config) });
+async function saveTask(api, { id, index, checked, text }) {
+	const res = await api.fetch(`/api/v1/tasks/${id}`, { accept: 'application/json' });
 	if (!res.ok) throw new Error(res.status === 404 ? 'This task is gone from Vikunja' : `Vikunja answered ${res.status}`);
 	const t = await res.json();
 	const html = htmlOf(t);
@@ -289,10 +255,10 @@ async function saveTask(base, config, fetch, { id, index, checked, text }) {
 		return { ok: false, message: 'This task changed in Vikunja. Go back and open it again.' };
 	}
 	if (task.checked === checked) return { ok: true, message: 'Saved' };
-	const saved = await fetch(`${base}/api/v1/tasks/${id}`, {
+	const saved = await api.fetch(`/api/v1/tasks/${id}`, {
 		method: 'POST',
-		headers: { ...headersOf(config), 'content-type': 'application/json' },
-		body: JSON.stringify({ ...t, description: setHtmlTask(t.description, index, checked) })
+		body: { ...t, description: setHtmlTask(t.description, index, checked) },
+		accept: 'application/json'
 	});
 	if (!saved.ok) {
 		if (saved.status === 401 || saved.status === 403) return { ok: false, message: 'Vikunja refused the change. The token needs tasks → update.' };
@@ -310,14 +276,12 @@ function htmlOf(t) {
 
 // The user, their default project and the project names, cached per token:
 // every lookup runs on a keystroke and has to be served from one call.
-async function userOf(base, config, fetch) {
+async function userOf(api, config) {
 	const key = `${config.url}:${config.token}`;
 	const cached = cache.get(key);
 	if (cached && Date.now() < cached.expiresAt) return cached;
 
-	const res = await fetch(`${base}/api/v1/user`, { method: 'GET', headers: headersOf(config) });
-	if (!res.ok) throw new Error(`Vikunja /user failed: ${res.status}`);
-	const user = await res.json();
+	const user = await api.get('/api/v1/user');
 	const entry = {
 		// Where Vikunja itself files a quick-add task: 0 when unset.
 		defaultProjectId: Number(user?.settings?.default_project_id) || 0,
@@ -332,16 +296,11 @@ async function userOf(base, config, fetch) {
 
 // Project id → title, refreshed when the cache runs out. A page that fills
 // up ends the list, so one more is asked for big installs.
-async function projectNames(base, config, fetch) {
-	const entry = await userOf(base, config, fetch);
+async function projectNames(api, config) {
+	const entry = await userOf(api, config);
 	if (entry.projectFull && entry.projects.size) return entry.projects;
 	for (let page = 1; page <= 3 && !entry.projectFull; page++) {
-		const res = await fetch(`${base}/api/v1/projects?per_page=100&page=${page}`, {
-			method: 'GET',
-			headers: headersOf(config)
-		});
-		if (!res.ok) throw new Error(`Vikunja projects failed: ${res.status}`);
-		const projects = await res.json();
+		const projects = await api.get('/api/v1/projects', { query: { per_page: 100, page } });
 		for (const p of Array.isArray(projects) ? projects : []) entry.projects.set(p.id, p.title || '');
 		if (!Array.isArray(projects) || projects.length < 100) entry.projectFull = true;
 	}
@@ -350,10 +309,10 @@ async function projectNames(base, config, fetch) {
 
 // Where quick tasks go, sticky until the cache expires: the default project
 // as Vikunja's own quick-add uses it, else a project titled Inbox.
-async function inboxOf(base, config, fetch) {
-	const entry = await userOf(base, config, fetch);
+async function inboxOf(api, config) {
+	const entry = await userOf(api, config);
 	if (entry.inbox) return entry.inbox;
-	await projectNames(base, config, fetch).catch(() => {});
+	await projectNames(api, config).catch(() => {});
 	if (entry.defaultProjectId) {
 		const id = entry.defaultProjectId;
 		entry.inbox = { id, title: entry.projects.get(id) || 'Inbox' };
@@ -436,16 +395,3 @@ function safeColor(c) {
 	const hex = String(c || '').replace(/^#/, '');
 	return /^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex) ? `#${hex}` : null;
 }
-
-function stripTrailingSlash(url) {
-	return url.endsWith('/') ? url.slice(0, -1) : url;
-}
-
-function headersOf(config) {
-	return {
-		Authorization: `Bearer ${config.token}`,
-		accept: 'application/json'
-	};
-}
-
-export default adapter;
