@@ -119,6 +119,9 @@
 	// poster, also while loading; icon does too, with the thumbnail in it (a
 	// feed's); hero wears the backdrop as a photo and has no poster.
 	const look = $derived(resultType(detail?.r?.meta?.kind).detail);
+	// An article's full view is the reader: one readable column.
+	const reader = $derived(detail?.r?.meta?.kind === 'article');
+
 	const compact = $derived(look === 'compact' || look === 'icon');
 	const iconOnly = $derived(look === 'icon' || (compact && !detail?.thumbnail));
 
@@ -297,11 +300,69 @@
 	</div>
 {/snippet}
 
+{#snippet actionButtons(v, lead)}
+	<!-- The yellow button is what Enter does, and wears its ↵; each action shows once. -->
+	<div class="launcher-detail-buttons">
+		{#if lead}
+			<button type="button" class="launcher-detail-btn is-primary" onmousedown={(e) => e.preventDefault()} onclick={lead.run}>
+				{#if lead.label.startsWith('Play')}<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>{/if}
+				{lead.label}
+				<Keys keys="↵" />
+			</button>
+		{/if}
+		{#if v.request}
+			<button
+				type="button"
+				class="launcher-detail-btn is-primary"
+				class:is-done={v.request.done}
+				use:landed={v.request.done}
+				disabled={v.request.busy || v.request.done}
+				onmousedown={(e) => e.preventDefault()}
+				onclick={() => v.request.run?.()}
+			>
+				{#if v.request.done}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{/if}
+				{v.request.busy ? `${v.request.label}…` : v.request.label}
+			</button>
+		{/if}
+		{#if v.link}
+			<button type="button" class="launcher-detail-btn" class:is-primary={!v.request && !lead} onmousedown={(e) => e.preventDefault()} onclick={v.link.run}>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg>
+				{v.link.label}
+			</button>
+		{/if}
+		{#if v.open && v.open.label !== lead?.label}
+			<button type="button" class="launcher-detail-btn" onmousedown={(e) => e.preventDefault()} onclick={v.open.run}>
+				{#if v.open.label.startsWith('Play')}<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>{/if}
+				{v.open.label}
+			</button>
+		{/if}
+		<!-- A key the app refuses greys Download out where it is, with one quiet line under the row. -->
+		{#if v.download}
+			<button type="button" class="launcher-detail-btn" class:is-busy={v.download.busy} disabled={v.download.busy || !!v.download.error} onmousedown={(e) => e.preventDefault()} onclick={v.download.run}>
+				{#if v.download.busy}<span class="launcher-spinner" aria-hidden="true"></span>{:else}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>{/if}
+				{v.download.label}
+			</button>
+		{/if}
+		{#each v.toggles || [] as t (t.key)}
+			<!-- The label never changes: on fills the icon and tints the button. -->
+			<button type="button" class="launcher-detail-btn is-toggle" class:is-star={t.key === 'star'} class:is-on={t.on} aria-pressed={t.on} disabled={t.busy} onmousedown={(e) => e.preventDefault()} onclick={t.run}>
+				{#if t.key === 'star'}
+					<svg viewBox="0 0 24 24" fill={t.on ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
+				{:else}
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{#if t.on}<path d="M4 12.5 9 17.5 20 6.5"/>{:else}<circle cx="12" cy="12" r="8"/>{/if}</svg>
+				{/if}
+				{t.label}
+			</button>
+		{/each}
+	</div>
+	{#if v.download?.error}<p class="launcher-detail-refused" role="alert">{v.download.error}</p>{/if}
+{/snippet}
+
 <div class="launcher-panel hero-search-results" style:min-height={panelOpen && actionsHeight ? `${actionsHeight + 54}px` : null}>
 	{#if detail}
 		{@const blocks = { facts: factsBlock, genres: genresBlock, fields: fieldsBlock, recipe: recipeBlock, text: textBlock, about: aboutBlock }}
 		<!-- Detail view: one title, Spotlight-style, in place of the list. -->
-		<div class="launcher-scroll launcher-detail" role="region" aria-label="Details for {detail.title}">
+		<div class="launcher-scroll launcher-detail" class:is-reader={reader} role="region" aria-label="Details for {detail.title}">
 			<!-- An event never has a backdrop, so it gets the short hero while loading
 			     too, rather than a movie-sized one that collapses when it lands. -->
 			<div class="launcher-detail-hero" class:is-photo={detail.data?.photo} class:is-hero={look === 'hero' && detail.data?.backdrop} class:is-empty={!detail.data?.backdrop && !detail.data?.photo && (!detail.loading || compact)}>
@@ -336,56 +397,7 @@
 						{/if}
 						{#if detail.badge}<div class="launcher-error launcher-detail-error">{detail.badge}</div>{/if}
 					</div>
-					<div class="launcher-detail-buttons">
-						<!-- Download leads; a key the app refuses puts its line where the button was. -->
-						{#if detail.download?.error}
-							<div class="launcher-detail-refused" role="alert">
-								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
-								{detail.download.error}
-							</div>
-						{:else if detail.download}
-							<button type="button" class="launcher-detail-btn is-primary" disabled={detail.download.busy} onmousedown={(e) => e.preventDefault()} onclick={detail.download.run}>
-								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
-								{detail.download.busy ? `${detail.download.label}…` : detail.download.label}
-							</button>
-						{/if}
-						{#if detail.request}
-							<button
-								type="button"
-								class="launcher-detail-btn is-primary"
-								class:is-done={detail.request.done}
-								use:landed={detail.request.done}
-								disabled={detail.request.busy || detail.request.done}
-								onmousedown={(e) => e.preventDefault()}
-								onclick={() => detail.request.run?.()}
-							>
-								{#if detail.request.done}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{/if}
-								{detail.request.busy ? `${detail.request.label}…` : detail.request.label}
-							</button>
-						{/if}
-						{#if detail.link}
-							<button type="button" class="launcher-detail-btn" class:is-primary={!detail.request && !detail.download} onmousedown={(e) => e.preventDefault()} onclick={detail.link.run}>
-								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg>
-								{detail.link.label}
-							</button>
-						{/if}
-						{#if detail.open}
-							<button type="button" class="launcher-detail-btn" class:is-primary={!detail.request && !detail.link && !detail.download} onmousedown={(e) => e.preventDefault()} onclick={detail.open.run}>
-								{#if detail.open.label.startsWith('Play')}<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>{/if}
-								{detail.open.label}
-							</button>
-						{/if}
-						{#each detail.toggles || [] as t (t.key)}
-							<button type="button" class="launcher-detail-btn is-toggle" class:is-star={t.key === 'star'} class:is-on={t.on} aria-pressed={t.on} disabled={t.busy} onmousedown={(e) => e.preventDefault()} onclick={t.run}>
-								{#if t.key === 'star'}
-									<svg viewBox="0 0 24 24" fill={t.on ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
-								{:else}
-									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{#if t.on}<path d="M4 12.5 9 17.5 20 6.5"/>{:else}<circle cx="12" cy="12" r="8"/>{/if}</svg>
-								{/if}
-								{t.on ? t.onLabel : t.label}
-							</button>
-						{/each}
-					</div>
+					{@render actionButtons(detail, !detail.request && !detail.link ? detail.open : null)}
 				</div>
 			</div>
 			{#if detail.loading}
@@ -393,7 +405,8 @@
 			{:else if detail.error}
 				<div class="launcher-error">{detail.error}</div>
 			{:else if detail.data}
-				{#each DETAIL_BLOCKS.body as name}{@render blocks[name](detail.data)}{/each}
+				<!-- The reader keeps the facts line under the title, so it skips the rows. -->
+				{#each DETAIL_BLOCKS.body.filter((name) => !(reader && name === 'fields')) as name}{@render blocks[name](detail.data)}{/each}
 			{/if}
 		</div>
 	{:else}
@@ -600,16 +613,11 @@
 
 	<!-- Footer bar: what Enter does, and where the rest of the actions live. -->
 	<div class="launcher-footer">
+		<!-- The detail view's yellow button shows what Enter does, so the footer doesn't repeat it. -->
 		{#if detail}
 			<span class="launcher-footer-hint">
 				<Keys keys="←" /> <Keys keys="esc" /> back
 			</span>
-			{@const enter = detail.open}
-			{#if enter}
-				<button type="button" class="launcher-footer-btn" onmousedown={(e) => e.preventDefault()} onclick={() => enter.run()}>
-					{enter.label} <Keys keys="↵" />
-				</button>
-			{/if}
 		{:else}
 		<span class="launcher-footer-hint">
 			<Keys keys="↑ ↓" /> to move

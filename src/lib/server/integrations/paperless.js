@@ -92,14 +92,13 @@ export default ({ auth, fields, image, download }) => ({
 		return {
 			title: doc.title || `Document #${id}`,
 			thumbnail: proxyUrl('thumbnail', id),
-			facts: [
-				'Paperless',
-				correspondent,
-				type,
-				formatDay(doc.created),
-				pages ? `${pages} page${pages === 1 ? '' : 's'}` : '',
-				doc.archived_file_name ? 'PDF' : fileType(doc.mime_type, file)
-			].filter(Boolean),
+			fields: [
+				{ label: 'From', value: correspondent },
+				{ label: 'Type', value: type },
+				{ label: 'Created', value: formatDay(doc.created) },
+				{ label: 'Pages', value: pages ? String(pages) : '' },
+				{ label: 'File', value: doc.archived_file_name ? 'PDF' : fileType(doc.mime_type, file) }
+			].filter((f) => f.value),
 			genres: tags.filter(Boolean),
 			download: { href: proxyUrl('file', id), name: file || undefined }
 		};

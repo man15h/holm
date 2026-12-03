@@ -60,6 +60,7 @@ test('details: the article in full, marked read on opening', async () => {
 	assert.equal(d.title, 'Announcing Rust 1.99.0');
 	assert.match(d.thumbnail, /\/proxy\/icon\/4/);
 	assert.deepEqual(d.facts, ['Rust Blog', 'by The Rust Release Team', 'Oct 1, 2026', '4 min read']);
+	assert.deepEqual(d.fields.map((f) => f.label), ['Feed', 'Author', 'Published', 'Reading']);
 	assert.equal(d.html, '<p>The Rust team is happy…</p>');
 	assert.deepEqual(d.toggles.map((t) => [t.key, t.on]), [['star', false], ['read', true]]);
 	assert.deepEqual(puts(calls), [{ method: 'PUT', path: '/v1/entries', body: { entry_ids: [51], status: 'read' } }]);

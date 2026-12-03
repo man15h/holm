@@ -2021,20 +2021,15 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-rating svg { width: 11px; height: 11px; color: var(--accent, #f5b942); }
 .launcher-detail-info .launcher-tags { flex-wrap: wrap; }
 .launcher-detail-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
-/* The app refused Download: its line stands where the button was. */
+/* The app refused Download: the button greys out where it is, and one quiet
+   line under the row says why. A settings problem, not a crash, so not red. */
 .launcher-detail-refused {
-	display: flex;
-	gap: 6px;
-	max-width: 46ch;
-	padding: 6px 10px;
-	border-radius: var(--radius-sm, 6px);
-	background: rgba(248, 113, 113, 0.14);
-	color: #f87171;
-	font-size: 0.72rem;
+	max-width: 52ch;
+	margin: 6px 0 0;
+	color: var(--hero-search-text-dim);
+	font-size: 0.7rem;
 	line-height: 1.5;
 }
-.launcher-detail-refused svg { flex: none; width: 13px; height: 13px; margin-top: 2px; }
-.theme-light .launcher-detail-refused { color: #b91c1c; background: rgba(185, 28, 28, 0.08); }
 .launcher-detail-people { display: flex; flex-wrap: wrap; gap: 6px; }
 .launcher-detail-head { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 /* Compact (an event): buttons to the right of the title and facts. */
@@ -2084,10 +2079,20 @@ body.search-active .launcher-host { z-index: 40; }
 	box-shadow: inset 0 0 0 1px var(--hero-search-chip-border);
 }
 .launcher-detail-btn:disabled { cursor: default; }
-/* A switch (an article's Star and Read): quiet, and lit while on. */
+.launcher-detail-btn:not(.is-primary):disabled { opacity: 0.5; }
+/* Busy Download dims and spins, like a switch saving. */
+.launcher-detail-btn.is-busy { opacity: 0.6; }
+.launcher-detail-btn .launcher-spinner { width: 11px; height: 11px; }
+.launcher-detail-btn.is-primary kbd { background: rgba(9, 9, 11, 0.12); border-color: rgba(9, 9, 11, 0.2); color: #09090b; height: 16px; min-width: 16px; }
+/* A switch (an article's Star and Read): plain while off; on, a neutral tint
+   with the icon and the edge in the accent, so it never reads as a second
+   yellow button. */
 .launcher-detail-btn.is-toggle:disabled { opacity: 0.6; }
-.launcher-detail-btn.is-toggle.is-on { color: var(--hero-search-text); }
-.launcher-detail-btn.is-star.is-on svg { color: var(--accent, #f5b942); }
+.launcher-detail-btn.is-toggle.is-on {
+	background: var(--launcher-sel);
+	box-shadow: inset 0 0 0 1px var(--accent, #f5b942);
+}
+.launcher-detail-btn.is-toggle.is-on svg { color: var(--accent, #f5b942); }
 /* A press dips the button; Request → Requested lands with a small pop. */
 .launcher-detail-btn:not(:disabled):active,
 .launcher-request:not(:disabled):active { scale: 0.96; }
@@ -2439,3 +2444,7 @@ body.search-active .launcher-host { z-index: 40; }
 	border-color: var(--glass-border);
 }
 .header-trigger:focus-visible { outline: 2px solid var(--text-muted); outline-offset: 2px; }
+
+/* The reader: an article in one readable column. */
+.launcher-detail.is-reader .launcher-detail-md { max-width: 68ch; margin: 18px auto 0; padding: 0 20px; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 0.95rem; line-height: 1.7; }
+.launcher-detail.is-reader .launcher-detail-md img { max-width: 100%; height: auto; border-radius: 8px; }

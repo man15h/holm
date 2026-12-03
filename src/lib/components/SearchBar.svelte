@@ -797,6 +797,7 @@
 			return {
 				id: `p-${p.providerId}`,
 				integrationId: p.integrationId,
+				appName: p.integrationName,
 				shelf: p.shelf,
 				label: p.label,
 				layout,
@@ -861,7 +862,10 @@
 				provSections[0] = { ...provSections[0], note: q ? `Nothing in ${name} for “${q}”.` : `Nothing in ${name}.` };
 			}
 		}
-		const arranged = arrangeProviderSections(provSections);
+		// Two sections with one heading (Papra's and Paperless's Documents)
+		// name their app, so they don't read as a mistake.
+		const labels = provSections.map((s) => s.label);
+		const arranged = arrangeProviderSections(provSections.map((s) => (labels.indexOf(s.label) !== labels.lastIndexOf(s.label) ? { ...s, label: `${s.appName} · ${s.label}` } : s)));
 		// A result titled just what was typed goes above everything but the
 		// answer, unless an app already matches that well.
 		const hit = !activeScope && !out.some((s) => s.id === 'apps' && s.items.some((i) => bestScore(q, i.title) >= 85)) && topHit(q, arranged);
@@ -898,6 +902,29 @@
 
 	const flatItems = $derived(sections.flatMap((s) => s.items));
 	let selectedKey = $state(null);
+
+	// The detail view's buttons have shortcuts, caught here before the
+	// browser's own (⌘D bookmarks, ⌘S saves the page, ⌘⇧R reloads).
+	const detailKeys = $derived.by(() => {
+		if (!detail) return [];
+		const keys = [];
+		if (detail.download && !detail.download.error) keys.push({ hint: '⌘ D', run: detail.download.run });
+		for (const t of detail.toggles) {
+			const hint = { star: '⌘ S', read: '⌘ ⇧ R' }[t.key];
+			if (hint) keys.push({ hint, run: t.run });
+		}
+		return keys;
+	});
+	function detailShortcut(e) {
+		if (!(e.metaKey || e.ctrlKey)) return false;
+		const k = [e.shiftKey && '⇧', e.key.toUpperCase()].filter(Boolean).join(' ');
+		const hit = detailKeys.find((x) => x.hint === `⌘ ${k}`);
+		if (!hit) return false;
+		e.preventDefault();
+		if (!e.repeat) hit.run();
+		return true;
+	}
+
 	let panelOpen = $state(false);
 	let panelIndex = $state(0);
 	let resultsEl = $state();
@@ -1064,6 +1091,7 @@
 
 	function handleInputKeydown(e) {
 		if (resultsEl?.panelKey(e)) return;
+		if (detailShortcut(e)) return;
 
 		// Escape steps back one level: action panel, query, filter, scope, then close.
 		if (e.key === 'Escape') {
