@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { prepare } from '../../src/lib/server/integrations/contract.js';
 
 // The adapter reads `integrations.plane` (the cache ttl) from config.yml,
 // which CONFIG_PATH points at: here a fixture with none.
@@ -14,7 +15,7 @@ const dir = mkdtempSync(join(tmpdir(), 'plane-'));
 writeFileSync(join(dir, 'config.yml'), 'apps: []\n', 'utf8');
 process.env.CONFIG_PATH = join(dir, 'config.yml');
 
-const plane = (await import('../../src/lib/server/integrations/plane.js')).default;
+const plane = prepare((await import('../../src/lib/server/integrations/plane.js')).default);
 
 const PROJECT = '11111111-1111-4111-8111-111111111111';
 const ITEM = '22222222-2222-4222-8222-222222222222';

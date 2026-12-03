@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { prepare } from '../../src/lib/server/integrations/contract.js';
 
 // The adapter reads `integrations.vikunja` (the cache ttl) from config.yml,
 // which CONFIG_PATH points at: here a fixture with no cache_ttl, so the
@@ -17,7 +18,7 @@ const dir = mkdtempSync(join(tmpdir(), 'vikunja-'));
 writeFileSync(join(dir, 'config.yml'), 'apps: []\n', 'utf8');
 process.env.CONFIG_PATH = join(dir, 'config.yml');
 
-const vikunja = (await import('../../src/lib/server/integrations/vikunja.js')).default;
+const vikunja = prepare((await import('../../src/lib/server/integrations/vikunja.js')).default);
 
 const ZERO = '0001-01-01T00:00:00Z';
 const today = new Date();
@@ -83,8 +84,8 @@ test('test() checks the token against /user', async () => {
 
 test('quickadd answers only under the scope and cleans the typed text', async () => {
 	const { quickadd, tasks } = vikunja.searchProviders;
-	assert.equal(quickadd.scoped, true);
-	assert.ok(!tasks.scoped);
+	assert.equal(quickadd.only, 'scoped');
+	assert.equal(tasks.only, undefined);
 
 	assert.deepEqual(await quickadd.query({ query: '   ' }), { results: [] });
 	const res = await quickadd.query({ query: '  Milch\nkaufen\tund  putzen  ' });
