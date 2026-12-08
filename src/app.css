@@ -1992,7 +1992,7 @@ body.search-active .launcher-host { z-index: 40; }
 	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 /* An event has no poster, only its icon. */
-.launcher-detail-poster.is-icon { width: 72px; aspect-ratio: 1; align-self: flex-start; }
+.launcher-detail-poster.is-icon { width: 44px; aspect-ratio: 1; align-self: flex-start; }
 .launcher-detail-info {
 	min-width: 0;
 	display: flex;
@@ -2039,6 +2039,8 @@ body.search-active .launcher-host { z-index: 40; }
 /* Compact (an event): buttons to the right of the title and facts. */
 .launcher-detail-body.is-compact { align-items: center; }
 .launcher-detail-body.is-compact .launcher-detail-info { flex: 1; flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; }
+.launcher-detail-body.is-compact .launcher-detail-title { font-size: 1.05rem; }
+.launcher-detail-body.is-compact .launcher-detail-head { gap: 6px; }
 .launcher-detail-body.is-compact .launcher-detail-buttons { margin-top: 0; flex-shrink: 0; }
 .launcher-detail-body.is-compact .launcher-detail-buttons:empty { display: none; }
 @media (max-width: 640px) {
@@ -2150,8 +2152,9 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-chips em { font-style: normal; color: var(--hero-search-text-dim); margin-right: 2px; }
 .launcher-detail-fields {
 	display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px;
-	margin: 18px 20px 0; padding: 14px 16px; font-size: 0.78rem;
-	border: 1px solid var(--hero-search-chip-border); border-radius: var(--radius-md, 10px);
+	/* Plain rows under a hairline: a box around two rows read as unfinished. */
+	margin: 16px 20px 0; padding: 12px 0 0; font-size: 0.78rem;
+	border-top: 1px solid var(--hero-search-chip-border);
 }
 .launcher-detail-fields dt { color: var(--hero-search-text-dim); }
 .launcher-detail-fields dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; color: var(--hero-search-text-strong); min-width: 0; }
@@ -2193,7 +2196,7 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-md li.is-saving > div > p, .launcher-detail-md li.is-error > div > p { color: var(--hero-search-text-strong); text-decoration: none; }
 .launcher-detail-md li.is-saving > input, .launcher-detail-md li.is-saving > label > input { display: none; }
 /* A feed's icon beside an article's title, in place of the type's glyph. */
-.launcher-detail-poster.is-icon:has(img) { width: 48px; box-shadow: none; }
+.launcher-detail-poster.is-icon:has(img) { width: 44px; box-shadow: none; }
 .launcher-detail-poster.is-icon img { border-radius: 10px; }
 @media (max-width: 640px) {
 	.launcher-detail-poster.is-icon:has(img) { width: 40px; }
