@@ -50,9 +50,10 @@ auth:
 
 Secrets use `${ENV_VAR}` syntax, substituted at load, so they stay out of the file. Session cookies are HMAC-signed with a key derived from Holm's master key (`HOLM_SECRET_KEY` or the key file) and expire after 30 days; groups are read at sign-in. The cookies are `Secure`, so sign-in needs Holm served over HTTPS (or `localhost`).
 
-Any OIDC provider works. Two details trip people up:
+Any OIDC provider works. Three details trip people up:
 
 - **The issuer must match the provider's exactly.** Copy it from the provider's `/.well-known/openid-configuration`. Holm retries once with or without a trailing slash. If discovery still fails, clicking Sign in shows a "Sign-in is unavailable" page and the server log has the reason.
+- **Changing the provider's settings needs no restart.** Holm looks the provider's settings up on the first login and keeps them. When a login then fails at the token exchange (after a change of signing algorithm or keys, for example), Holm fetches them again for the next login, at most once a minute. The log says `Provider settings will be fetched again on the next login`.
 - **Log out ends the provider session only if the provider supports it.** When the discovery document lists an `end_session_endpoint`, Log out sends the user there, so the next login asks for a password. Without one (Authelia, for example), Log out only clears Holm's session, and the next login goes straight back in while the provider session lasts.
 
 ### Authentik
