@@ -2195,16 +2195,17 @@ body.search-active .launcher-host { z-index: 40; }
 	.launcher-detail-poster.is-icon:has(img) { width: 40px; }
 }
 /* A recipe: ingredients beside the steps on a wide panel, above them on a phone. */
-.launcher-detail-recipe { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 28px; margin: 18px 20px 4px; font-size: 0.85rem; line-height: 1.55; color: var(--hero-search-text-strong); }
+/* Read while cooking: the reader's sans, not the UI's mono, with room between lines. */
+.launcher-detail-recipe { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 32px; margin: 18px 20px 4px; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 0.92rem; line-height: 1.6; color: var(--hero-search-text-strong); }
 .launcher-detail-recipe h4 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--hero-search-text-dim); }
 .launcher-detail-recipe h4 span { text-transform: none; letter-spacing: 0; font-weight: 400; }
 .launcher-detail-recipe ul, .launcher-detail-recipe ol { margin: 0; padding: 0; }
 .launcher-detail-recipe li { list-style: none; }
-.launcher-detail-recipe ul li { padding: 5px 0; border-bottom: 1px solid var(--hero-search-chip-border); }
+.launcher-detail-recipe ul li { padding: 7px 0; border-bottom: 1px solid var(--hero-search-chip-border); }
 .launcher-detail-recipe li.is-section { border: none; padding: 10px 0 2px; font-size: 0.72rem; font-weight: 600; color: var(--hero-search-text-dim); }
 .launcher-detail-recipe ol { counter-reset: step; }
-.launcher-detail-recipe ol li:not(.is-section) { counter-increment: step; position: relative; padding: 0 0 12px 32px; }
-.launcher-detail-recipe ol li:not(.is-section)::before { content: counter(step); position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; font-size: 0.68rem; font-weight: 600; background: var(--hero-search-chip-bg); border: 1px solid var(--hero-search-chip-border); }
+.launcher-detail-recipe ol li:not(.is-section) { counter-increment: step; position: relative; max-width: 68ch; padding: 0 0 16px 34px; }
+.launcher-detail-recipe ol li:not(.is-section)::before { content: counter(step); position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 0.68rem; font-weight: 600; background: var(--hero-search-chip-bg); border: 1px solid var(--hero-search-chip-border); }
 .launcher-detail-recipe ol li.is-section { padding: 0 0 8px; }
 .launcher-detail-recipe ol li b { font-weight: 600; }
 @media (max-width: 640px) {
