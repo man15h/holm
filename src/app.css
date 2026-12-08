@@ -2083,7 +2083,8 @@ body.search-active .launcher-host { z-index: 40; }
 /* Busy Download dims and spins, like a switch saving. */
 .launcher-detail-btn.is-busy { opacity: 0.6; }
 .launcher-detail-btn .launcher-spinner { width: 11px; height: 11px; }
-.launcher-detail-btn.is-primary kbd { background: rgba(9, 9, 11, 0.12); border-color: rgba(9, 9, 11, 0.2); color: #09090b; height: 16px; min-width: 16px; }
+/* Dark on the yellow; !important to beat the results' own kbd colours. */
+.launcher-detail-btn.is-primary kbd { background: rgba(9, 9, 11, 0.12) !important; border-color: rgba(9, 9, 11, 0.25) !important; color: #09090b !important; height: 16px; min-width: 16px; }
 /* A switch (an article's Star and Read): plain while off; on, a neutral tint
    with the icon and the edge in the accent, so it never reads as a second
    yellow button. */
