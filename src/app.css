@@ -2158,6 +2158,15 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-body.is-photo .launcher-detail-actions .launcher-detail-link { align-self: stretch; flex-direction: row-reverse; justify-content: flex-end; text-decoration: none; }
 .launcher-detail-body.is-photo .launcher-detail-link:hover { background: var(--color-surface-card-hover); }
 .launcher-detail-body.is-photo .launcher-detail-link svg { width: 13px; height: 13px; }
+/* A bookmark's photo has its title, note and text under it, in a column that
+   scrolls on its own, so the card beside it keeps only the short rows. The
+   photo stays short enough for the title to show under it. */
+.launcher-detail-story { display: flex; flex-direction: column; gap: 16px; min-height: 0; max-height: calc(var(--results-max-h, 60vh) - 60px); overflow-y: auto; padding: 0 20px 20px; }
+.launcher-detail-body.is-caption .launcher-detail-story .launcher-detail-art { --stage: min(42vh, 360px); flex: none; padding: 56px 0 4px; }
+.launcher-detail-body.is-caption .launcher-detail-info { align-self: start; }
+.launcher-detail-body.is-photo .launcher-detail-story .launcher-detail-head { order: 0; }
+.launcher-detail-story .launcher-detail-fields { margin: 0; padding: 0; border: none; }
+.launcher-detail-story .launcher-detail-text { margin: 0; }
 @media (max-width: 640px) {
 	.launcher-panel:has(.launcher-detail-body.is-photo) { height: auto; }
 	.launcher-detail:has(> .launcher-detail-body.is-photo) { display: block; overflow-y: auto; }
@@ -2166,6 +2175,8 @@ body.search-active .launcher-host { z-index: 40; }
 	.launcher-detail-body.is-photo .launcher-detail-art.is-doc { min-height: 0; }
 	.launcher-detail-filetype { width: 96px; height: 120px; }
 	.launcher-detail-body.is-photo .launcher-detail-info { align-self: stretch; max-height: none; margin: 0 16px 20px; }
+	.launcher-detail-story { max-height: none; overflow: visible; padding: 0 16px; }
+	.launcher-detail-body.is-caption .launcher-detail-story .launcher-detail-art { padding-top: 56px; }
 	/* One column on a phone, scrolling as a whole: the title, then the rows
 	   and buttons, then the text. */
 	.launcher-detail.is-split { display: block; overflow-y: auto; }

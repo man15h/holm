@@ -3,6 +3,10 @@
 // Surfaces:
 //   - searchProviders.links — searches links by name, URL, description and
 //     tags (full text when the server runs Meilisearch)
+//   - details — a link's preview beside its site, collection and date, with
+//     its tags and description
+
+import { formatDay } from './files.js';
 
 const LINK_ID = /^\d+$/;
 
@@ -11,8 +15,9 @@ export default ({ auth, fields, image }) => ({
 	contract: 1,
 	id: 'linkwarden',
 	name: 'Linkwarden',
-	// Dashboard Icons has Linkwarden only as PNG/WebP, and `di:` loads SVG.
-	icon: null,
+	// Dashboard Icons has Linkwarden only as PNG/WebP, and `di:` loads SVG;
+	// its logo is a filled square, which the flat marks turn into a blank one.
+	icon: '/api/icon/lucide/link',
 	shortcut: 'lw',
 	description: 'Collaborative bookmark manager with page archives',
 	auth: auth.bearer('apiKey'),
@@ -52,7 +57,10 @@ export default ({ auth, fields, image }) => ({
 							title: link.name || link.url || 'Untitled',
 							subtitle: subtitle.slice(0, 120),
 							thumbnail: hasPreview ? proxyUrl('preview', String(link.id)) : undefined,
-							href: link.url || `${api.base}/links/${link.id}`
+							href: `${api.base}/links/${link.id}`,
+							openLabel: 'Open in Linkwarden',
+							detail: LINK_ID.test(String(link.id)) ? { id: String(link.id) } : undefined,
+							meta: { openAsLink: true }
 						};
 					}),
 					more: `${api.base}/search?${new URLSearchParams({ q: trimmed })}`
@@ -61,8 +69,47 @@ export default ({ auth, fields, image }) => ({
 		}
 	},
 
+	/**
+	 * A link as Linkwarden keeps it: the preview, the site, its collection and
+	 * when it was saved, the tags and the description.
+	 */
+	async details({ api, proxyUrl, params }) {
+		if (!LINK_ID.test(params?.id || '')) return null;
+		const { response: link } = await api.get(`/api/v1/links/${params.id}`);
+		if (!link?.id) return null;
+		const site = hostOf(link.url);
+		// The page's screenshot at full size, else the small preview.
+		const photo = archived(link.image) ? proxyUrl('image', params.id) : archived(link.preview) ? proxyUrl('preview', params.id) : null;
+		return {
+			title: link.name || site || 'Untitled',
+			...(photo ? { photo } : {}),
+			fields: [
+				{ icon: 'page', label: 'Site', value: site },
+				{ icon: 'type', label: 'Collection', value: link.collection?.name || '' },
+				{ icon: 'added', label: 'Saved', value: formatDay(link.importDate || link.createdAt), note: 'Saved to Linkwarden' }
+			].filter((f) => f.value),
+			chips: (link.tags || []).filter((t) => t?.name).map((t) => ({ text: t.name })),
+			overview: link.description || undefined
+		};
+	},
+
 	proxy: {
 		// format=1 is JPEG; preview=true asks for the small card image.
-		preview: image({ match: LINK_ID, path: (id) => `/api/v1/archives/${id}?format=1&preview=true` })
+		preview: image({ match: LINK_ID, path: (id) => `/api/v1/archives/${id}?format=1&preview=true` }),
+		image: image({ match: LINK_ID, path: (id) => `/api/v1/archives/${id}?format=1` })
 	}
 });
+
+function hostOf(url) {
+	try {
+		const u = new URL(url);
+		return /^https?:$/.test(u.protocol) ? u.hostname.replace(/^www\./, '') : '';
+	} catch {
+		return '';
+	}
+}
+
+// Linkwarden names an archive's path, or 'unavailable' when it has none.
+function archived(path) {
+	return !!path && path !== 'unavailable';
+}
