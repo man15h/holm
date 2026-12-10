@@ -10,7 +10,7 @@
 	import { isMac } from './Keys.svelte';
 	import { bestScore } from '$lib/launcher/match.js';
 	import { buildActions, matchBang } from '$lib/launcher/actions.js';
-	import { arrangeProviderSections, arrangePlainSearch, capSection, selectionStops, stepAlong, topHit } from '$lib/launcher/sections.js';
+	import { arrangeProviderSections, arrangePlainSearch, capSection, selectionStops, showsAsTile, stepAlong, topHit, topHitItem } from '$lib/launcher/sections.js';
 	import { providersFor } from '$lib/launcher/scope.js';
 	import { resultType, BUTTONS, SEARCH_OPTIONS } from '$lib/integrations/resultTypes.js';
 	import { cycleHints } from '$lib/launcher/typedHints.js';
@@ -892,8 +892,9 @@
 					// A row starts with its app's icon and ends with what it is. A
 					// glyph that shows a state (an issue closed, a PR merged) stays,
 					// and so does the kind's glyph for an app without an icon. A
-					// picture is a tile above the rows, with the app's mark on it.
-					const tile = layout === 'list' && !!type.tile;
+					// picture with a preview is a tile above the rows, with the
+					// app's mark on it.
+					const tile = showsAsTile(layout, r.meta?.kind || kind, r.thumbnail);
 					const appRow = layout === 'list' && !type.states && !tile;
 					return {
 						key,
@@ -978,7 +979,7 @@
 		const hit = !activeScope && !out.some((s) => s.id === 'apps' && s.items.some((i) => bestScore(q, i.title) >= 85)) && topHit(q, arranged);
 		if (hit) {
 			const at = out[0]?.id === 'answer' ? 1 : 0;
-			out.splice(at, 0, { id: 'top', label: 'Top hit', layout: 'list', items: [{ ...hit.item, key: `top:${hit.item.key}`, tile: false, appIcon: hit.item.appIcon ?? (hit.item.rowIcon || undefined), accessory: hit.item.accessory || hit.section.label }] });
+			out.splice(at, 0, { id: 'top', label: 'Top hit', layout: 'list', items: [topHitItem(hit)] });
 		}
 		const foundElsewhere = out.some((s) => s.items.length);
 		// The top hit leaves its own section, so ↓ doesn't visit it twice, and

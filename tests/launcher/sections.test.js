@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { arrangePlainSearch, arrangeProviderSections, capSection, holdsEvery, holdsPhrase, selectionStops, stepAlong, topHit } from '../../src/lib/launcher/sections.js';
+import { arrangePlainSearch, arrangeProviderSections, capSection, holdsEvery, holdsPhrase, selectionStops, showsAsTile, stepAlong, topHit, topHitItem } from '../../src/lib/launcher/sections.js';
 
 const section = (id, kind, items, extra = {}) => ({ id, label: id, layout: 'poster', kind, loading: false, error: '', items, ...extra });
 const title = (key, tmdb, extra = {}) => ({ key, tmdb, showDetail: () => {}, ...extra });
@@ -203,4 +203,20 @@ test('a picture and a folder sort with the files, above bookmarks', () => {
 		section('p-docs', 'document', [{ key: 'd' }])
 	]);
 	assert.deepEqual(out.map((s) => s.id), ['p-docs', 'p-cloud', 'p-share', 'p-links']);
+});
+
+test('a picture is a tile only when its app sent a preview; without one it stays a row', () => {
+	assert.equal(showsAsTile('list', 'image', '/api/integrations/nextcloud/proxy/thumbnail/x'), true);
+	assert.equal(showsAsTile('list', 'image', null), false);
+	assert.equal(showsAsTile('list', 'file', '/thumb'), false);
+	assert.equal(showsAsTile('grid', 'image', '/thumb'), false);
+});
+
+test('a picture as the top hit keeps its preview in the icon slot; other rows keep their app icon', () => {
+	const files = section('p-files', 'file', [], { layout: 'list', label: 'Files' });
+	const icon = { colored: 'nextcloud.svg' };
+	const pic = topHitItem({ section: files, item: { key: 'i1', tile: true, thumbnail: '/thumb', subtitle: 'in /Trips/Hills', rowIcon: icon, accessory: 'Image' } });
+	assert.deepEqual([pic.key, pic.tile, pic.appIcon, pic.thumbnail, pic.subtitle, pic.accessory], ['top:i1', false, undefined, '/thumb', 'in /Trips/Hills', 'Image']);
+	const doc = topHitItem({ section: files, item: { key: 'f1', rowIcon: icon, accessory: 'File' } });
+	assert.deepEqual([doc.appIcon, doc.accessory], [icon, 'File']);
 });
