@@ -525,7 +525,10 @@
 							{@render stage()}
 							<div class="launcher-detail-head">
 								<h3 class="launcher-detail-title">{detail.title}</h3>
-								{#if detail.data}<div class="launcher-detail-chips">{@render blocks.genres(detail.data)}</div>{/if}
+								{#if detail.data}
+									{@render blocks.facts(detail.data)}
+									<div class="launcher-detail-chips">{@render blocks.genres(detail.data)}</div>
+								{/if}
 								{#if detail.badge}<div class="launcher-error launcher-detail-error">{detail.badge}</div>{/if}
 							</div>
 							{#if detail.loading}

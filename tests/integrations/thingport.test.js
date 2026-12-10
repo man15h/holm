@@ -82,3 +82,54 @@ test('the image proxy only fetches thumbnail paths', async () => {
 	await proxy.fetch({ config, params: { path: ['plate', 'p1', 'thumb.jpg'] }, fetch });
 	assert.deepEqual(calls.map((c) => c.url), ['https://tp.example.com/api/plate/p1/thumb.jpg']);
 });
+
+test('a model row opens its detail view, named for Thingport', async () => {
+	const { fetch } = fakeFetch();
+	const { results } = await run('models', `detail ${Date.now()}`, fetch);
+	assert.deepEqual(results[0].detail, { id: 'm1' });
+	assert.equal(results[0].openLabel, 'Open in Thingport');
+	assert.equal(results[0].meta.openAsLink, true);
+});
+
+test('a model opens with its gallery picture, tags, rows and description, less its private pictures', async () => {
+	const calls = [];
+	const fetch = async (url) => {
+		calls.push(new URL(url).pathname);
+		return new Response(JSON.stringify({
+			id: 'm1', name: 'benchy', title: 'Benchy', tags: ['boat', ''], creator: 'CreativeTools', category_name: 'Test prints',
+			license: { short: 'CC BY', name: 'Creative Commons Attribution' }, plates: [{}, {}], supporting_file_count: 1, total_size: 2_400_000,
+			print_count: 3, created_at: '2026-11-02T10:00:00Z', source_provider: 'Printables', source_url: 'https://www.printables.com/model/1',
+			thumb_url: '/plate/p1/thumb.jpg?v=2', preview_images: [{ url: '/preview-image/i1/file.jpg?v=5' }],
+			notes: 'A tug.\n\n![hull](/api/description-image/d1)\n\n![ok](https://example.com/a.png)'
+		}), { headers: { 'content-type': 'application/json' } });
+	};
+	const d = await thingport.details({ config, fetch, params: { id: 'm1' } });
+	assert.deepEqual(calls, ['/api/print/m1']);
+	assert.equal(d.title, 'Benchy');
+	assert.equal(d.photo, '/api/integrations/thingport/proxy/image/preview-image/i1/file.jpg?v=5');
+	assert.deepEqual(d.facts, [{ text: 'From Printables', href: 'https://www.printables.com/model/1' }]);
+	assert.deepEqual(d.chips, [{ text: 'boat' }]);
+	assert.deepEqual(d.fields, [
+		{ label: 'By', value: 'CreativeTools' },
+		{ label: 'Category', value: 'Test prints' },
+		{ label: 'Licence', value: 'CC BY', title: 'Creative Commons Attribution' },
+		{ label: 'Files', value: '2 plates · 1 other file', note: '2.4 MB' },
+		{ label: 'Printed', value: '3 times' },
+		{ label: 'Added', value: 'Nov 2, 2026' }
+	]);
+	assert.equal(d.markdown, 'A tug.\n\n\n\n![ok](https://example.com/a.png)');
+});
+
+test('a model without a gallery shows its cover; a bad id asks nothing', async () => {
+	const calls = [];
+	const fetch = async (url) => {
+		calls.push(url);
+		return new Response(JSON.stringify({ id: 'm2', name: 'Clip', thumb_url: '/plate/p9/thumb.jpg', source_url: 'javascript:x' }), { headers: { 'content-type': 'application/json' } });
+	};
+	const d = await thingport.details({ config, fetch, params: { id: 'm2' } });
+	assert.equal(d.photo, '/api/integrations/thingport/proxy/image/plate/p9/thumb.jpg');
+	assert.deepEqual(d.facts, []);
+	assert.equal(d.markdown, undefined);
+	assert.equal(await thingport.details({ config, fetch, params: { id: '../x' } }), null);
+	assert.equal(calls.length, 1);
+});
