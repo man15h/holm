@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { arrangePlainSearch, arrangeProviderSections, holdsEvery, holdsPhrase, topHit } from '../../src/lib/launcher/sections.js';
+import { arrangePlainSearch, arrangeProviderSections, capSection, holdsEvery, holdsPhrase, topHit } from '../../src/lib/launcher/sections.js';
 
 const section = (id, kind, items, extra = {}) => ({ id, label: id, layout: 'poster', kind, loading: false, error: '', items, ...extra });
 const title = (key, tmdb, extra = {}) => ({ key, tmdb, showDetail: () => {}, ...extra });
@@ -29,7 +29,42 @@ test('video providers share one shelf: playable first, then requestable, then re
 
 test('sections without a shelf are only ordered by kind', () => {
 	const out = arrangeProviderSections([section('photo', 'photo', []), section('nav', 'music', [], { layout: 'tracks' }), section('x', 'other', [])]);
-	assert.deepEqual(out.map((s) => s.id), ['nav', 'photo', 'x']);
+	assert.deepEqual(out.map((s) => s.id), ['x', 'nav', 'photo']);
+});
+
+test('every one of your own apps comes before Movies & TV, YouTube and articles', () => {
+	const out = arrangeProviderSections([
+		section('p-rss', 'article', []),
+		section('p-yt', 'video', [], { layout: 'video' }),
+		section('p-jf', 'media', []),
+		section('p-mealie', 'recipe', []),
+		section('p-gitea', 'repo', []),
+		section('p-docs', 'document', [])
+	]);
+	assert.deepEqual(out.map((s) => s.id), ['p-docs', 'p-mealie', 'p-gitea', 'p-jf', 'p-yt', 'p-rss']);
+});
+
+test('a section is cut to its size only after the plain search has filtered it', () => {
+	const more = { key: 'more', more: true };
+	const art = (n, t) => ({ key: `a${n}`, title: t });
+	// Newest first: the one title match is the seventh article sent.
+	const items = [1, 2, 3, 4, 5, 6].map((n) => art(n, 'Something else')).concat(art(7, 'Rivian R2'));
+	const out = arrangePlainSearch('rivian', [section('p-rss', 'article', items, { layout: 'list', max: 6, moreItems: [more] })]);
+	assert.deepEqual(out.sections[0].items.map((i) => i.key), ['a7']);
+	assert.deepEqual(out.lines.map((l) => [l.reason, l.count]), [['text', 6]]);
+	const long = section('p-docs', 'document', items, { max: 6, moreItems: [more] });
+	assert.deepEqual(capSection(long).items.map((i) => i.key), ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'more']);
+	assert.equal(capSection({ ...long, items: items.slice(0, 6) }).items.length, 6);
+});
+
+test('plain search: an app still searching with nothing yet keeps it loading', () => {
+	const jf = section('p-jf', 'media', [], { shelf: 'video', loading: true });
+	const seerr = section('p-seerr', 'media', [], { shelf: 'video' });
+	const docs = section('p-docs', 'document', [], { layout: 'list' });
+	const out = arrangePlainSearch('harbor', [docs, jf, seerr]);
+	assert.equal(out.sections.some((s) => s.loading), false);
+	assert.equal(out.loading, true);
+	assert.equal(arrangePlainSearch('harbor', [docs, { ...jf, loading: false }, seerr]).loading, false);
 });
 
 test('documents and files come before media and photos', () => {
