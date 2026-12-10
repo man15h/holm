@@ -67,7 +67,6 @@ export default ({ auth, fields, download }) => ({
 						href: `${api.base}/organizations/${org}/documents/${encodeURIComponent(doc.id)}`,
 						openLabel: 'Open in Papra',
 						// As a photo's: Open is a link under the facts, by Download.
-						meta: { openAsLink: true },
 						...(DOC_ID.test(doc.id || '') ? { detail: { id: doc.id } } : {})
 					})),
 					more: `${api.base}/organizations/${org}/documents?${new URLSearchParams({ query: trimmed })}`

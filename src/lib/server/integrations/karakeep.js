@@ -68,8 +68,7 @@ export default ({ auth, fields, image }) => ({
 							thumbnail: imageOf(bm) ? proxyUrl('asset', imageOf(bm)) : undefined,
 							href: `${base}/dashboard/preview/${bm.id}`,
 							openLabel: 'Open in Karakeep',
-							detail: KK_ID.test(String(bm.id)) ? { id: String(bm.id) } : undefined,
-							meta: { openAsLink: true }
+							detail: KK_ID.test(String(bm.id)) ? { id: String(bm.id) } : undefined
 						};
 					}),
 					more: `${base}/dashboard/search?${new URLSearchParams({ q: trimmed })}`

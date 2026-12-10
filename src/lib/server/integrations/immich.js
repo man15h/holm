@@ -63,7 +63,7 @@ export default ({ auth, fields, image, download }) => ({
 						href: `${api.base}/photos/${asset.id}`,
 						openLabel: 'Open in Immich',
 						...(ASSET_ID.test(asset.id || '') ? { detail: { id: asset.id } } : {}),
-						meta: { takenAt: asset.fileCreatedAt || asset.localDateTime || null, openAsLink: true }
+						meta: { takenAt: asset.fileCreatedAt || asset.localDateTime || null }
 					})),
 					more: `${api.base}/search?${new URLSearchParams({ query: JSON.stringify({ query: trimmed }) })}`
 				};

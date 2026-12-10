@@ -58,7 +58,6 @@ test('a result opens in place by its id', async () => {
 	const { results } = await mealie.searchProviders.recipes.query({ config, query: 'paneer', limit: 10, fetch });
 	assert.deepEqual(results[0].detail, { id: ID });
 	assert.equal(results[0].openLabel, 'Open in Mealie');
-	assert.equal(results[0].meta.openAsLink, true);
 	assert.equal(results[0].href, 'https://mealie.example.com/g/home/r/paneer-butter-masala');
 });
 

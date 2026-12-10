@@ -54,7 +54,6 @@ export default ({ auth, fields, image }) => ({
 						thumbnail: recipe.image && ITEM_ID.test(recipe.id || '') ? proxyUrl('image', recipe.id) : undefined,
 						href: `${api.base}/g/${group}/r/${encodeURIComponent(recipe.slug)}`,
 						openLabel: 'Open in Mealie',
-						meta: { openAsLink: true },
 						detail: ITEM_ID.test(recipe.id || '') ? { id: recipe.id } : undefined
 					})),
 					more: `${api.base}/g/${group}?${new URLSearchParams({ search: trimmed })}`

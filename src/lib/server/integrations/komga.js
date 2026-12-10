@@ -55,8 +55,7 @@ export default ({ auth, fields, image }) => ({
 						thumbnail: proxyUrl('thumbnail', series.id),
 						href: `${api.base}/series/${series.id}`,
 						openLabel: 'Open in Komga',
-						detail: { id: series.id },
-						meta: { openAsLink: true }
+						detail: { id: series.id }
 					})),
 					more: `${api.base}/search?${new URLSearchParams({ q: trimmed })}`
 				};
