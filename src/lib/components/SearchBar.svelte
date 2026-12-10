@@ -6,10 +6,11 @@
 	import { prefs } from '$lib/stores/prefs.js';
 	import { resolveIcon } from '$lib/apps.js';
 	import SearchResults from './SearchResults.svelte';
+	import AppIcon from './AppIcon.svelte';
 	import { isMac } from './Keys.svelte';
 	import { bestScore } from '$lib/launcher/match.js';
 	import { buildActions, matchBang } from '$lib/launcher/actions.js';
-	import { arrangeProviderSections, arrangePlainSearch, topHit } from '$lib/launcher/sections.js';
+	import { arrangeProviderSections, arrangePlainSearch, capSection, topHit } from '$lib/launcher/sections.js';
 	import { providersFor } from '$lib/launcher/scope.js';
 	import { resultType, BUTTONS, SEARCH_OPTIONS } from '$lib/integrations/resultTypes.js';
 	import { cycleHints } from '$lib/launcher/typedHints.js';
@@ -158,12 +159,9 @@
 	const activeIntegration = $derived(
 		activeScope ? $integrationsStore.integrations.find((it) => it.id === activeScope) : null
 	);
-	// The chip names the app the way its section does ("YouTube", not
-	// "Invidious") when it has one section, else by the app's name.
-	const scopeName = $derived.by(() => {
-		const labels = new Set(scopedProviders.map((p) => p.label).filter(Boolean));
-		return labels.size === 1 ? [...labels][0] : activeIntegration?.name;
-	});
+	// The chip names the app, with its icon, as its rows do. Invidious is the
+	// one exception: what it shows is YouTube.
+	const scopeName = $derived(activeIntegration?.id === 'invidious' ? 'YouTube' : activeIntegration?.name);
 
 	// A "More for …" line whose results were opened in place (Photos). A new
 	// query closes them again.
@@ -710,6 +708,7 @@
 			...line,
 			subtitle: it?.shortcut ? `!${it.shortcut}` : '',
 			appIcon: it?.icon ? resolveIcon(it.icon) : null,
+			appName: name,
 			iconStyle: $prefs.iconStyle || 'colored',
 			actions: l.reason === 'show' ? [show, scope] : [scope]
 		};
@@ -881,16 +880,23 @@
 				error: data.error || '',
 				// A rejected key opens the app's card in Configure.
 				configure: data.error && data.rejected ? () => { inlineOpen = false; onSettingsOpen(p.integrationId); } : null,
-				items: [...results.slice(0, max).map((r) => {
+				// Every result it sent: the plain search filters them before they're
+				// capped at `max` (capSection), with `moreItems` after the cut.
+				max,
+				items: results.map((r) => {
 					const key = `r:${p.providerId}:${r.id}`;
 					const type = resultType(r.meta?.kind || kind);
+					// A row starts with its app's icon and ends with what it is. A
+					// glyph that shows a state (an issue closed, a PR merged) stays,
+					// and so does the kind's glyph for an app without an icon.
+					const appRow = layout === 'list' && !type.states;
 					return {
 						key,
 						integrationId: p.integrationId,
 						url: r.href,
 						title: r.title,
 						subtitle: r.subtitle,
-						thumbnail: r.thumbnail,
+						thumbnail: appRow ? undefined : r.thumbnail,
 						duration: r.meta?.duration,
 						info: r.meta?.info,
 						kind: r.meta?.kind,
@@ -914,22 +920,22 @@
 						source: layout === 'poster' ? sourceOf(p, r) : null,
 						tags: r.tags,
 						progress: r.meta?.progress,
-						// A row starts with its app's icon and ends with what it is. A
-						// glyph that shows a state (an issue closed, a PR merged) stays.
-						appIcon: layout === 'list' && !type.states ? icon : undefined,
+						appIcon: appRow && icon ? icon : undefined,
+						appName: p.integrationName,
 						rowIcon: icon,
 						iconStyle: $prefs.iconStyle || 'colored',
 						accessory: layout === 'list' ? type.name || p.integrationName : '',
 						actions: resultActions(key, p, r)
 					};
-				}), ...(results.length > max && moreUrl ? [{
+				}),
+				moreItems: moreUrl ? [{
 					key: `more:${p.providerId}`,
 					title: `More in ${p.integrationName}`,
 					more: true,
 					url: moreUrl,
 					svg: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
 					actions: linkActions(`more:${p.providerId}`, moreUrl, true)
-				}] : [])]
+				}] : []
 			};
 		});
 		// A scope that shows nothing says why, under its first section's label.
@@ -949,19 +955,23 @@
 		// Across every app, the user's own results lead and the rest stay small:
 		// what's cut becomes a line under "More for …", and an app that failed a
 		// line at the very bottom. Scoped to one app, it shows in full.
-		const plain = activeScope ? { sections: arrangeProviderSections(named), lines: [], failed: [] } : arrangePlainSearch(q, named, shownLines);
+		const plain = activeScope ? { sections: arrangeProviderSections(named), lines: [], failed: [], loading: named.some((s) => s.loading) } : arrangePlainSearch(q, named, shownLines);
 		const arranged = plain.sections;
 		// The top hit goes above everything but the answer, unless an app
 		// already matches that well.
 		const hit = !activeScope && !out.some((s) => s.id === 'apps' && s.items.some((i) => bestScore(q, i.title) >= 85)) && topHit(q, arranged);
 		if (hit) {
 			const at = out[0]?.id === 'answer' ? 1 : 0;
-			out.splice(at, 0, { id: 'top', label: 'Top hit', layout: 'list', items: [{ ...hit.item, key: `top:${hit.item.key}`, appIcon: hit.item.appIcon ?? hit.item.rowIcon, accessory: hit.item.accessory || hit.section.label }] });
+			out.splice(at, 0, { id: 'top', label: 'Top hit', layout: 'list', items: [{ ...hit.item, key: `top:${hit.item.key}`, appIcon: hit.item.appIcon ?? (hit.item.rowIcon || undefined), accessory: hit.item.accessory || hit.section.label }] });
 		}
 		const foundElsewhere = out.some((s) => s.items.length);
-		// The top hit leaves its own section, so ↓ doesn't visit it twice.
-		out.push(...(hit ? arranged.map((s) => (s === hit.section ? { ...s, items: s.items.filter((i) => i !== hit.item) } : s)) : arranged));
-		if (!activeScope && q.length >= MIN_REMOTE_QUERY_LENGTH && !foundElsewhere && !arranged.some((s) => s.loading || s.items.some((i) => !i.more))) {
+		// The top hit leaves its own section, so ↓ doesn't visit it twice, and
+		// then each section is cut to its size.
+		out.push(...arranged.map((s) => capSection(hit && s === hit.section ? { ...s, items: s.items.filter((i) => i !== hit.item) } : s)));
+		// An app still searching with nothing yet has no section of its own: an
+		// empty one keeps the progress bar up and "Nothing … matches" away.
+		if (plain.loading && !arranged.some((s) => s.loading)) out.push({ id: 'loading', label: '', items: [], loading: true });
+		if (!activeScope && provSections.length && q.length >= MIN_REMOTE_QUERY_LENGTH && !foundElsewhere && !plain.loading && !arranged.some((s) => s.items.length)) {
 			out.push({ id: 'nothing', label: '', note: `Nothing in your apps matches “${q}”.`, items: [] });
 		}
 
@@ -1354,7 +1364,7 @@
 
 		{#if activeIntegration}
 			<span class="scope-chip flex items-center gap-1 shrink-0 ml-2 text-[0.7rem] font-mono px-2 py-1 rounded-lg border">
-				{scopeName}{#if activeFilter}<span class="text-content-dim" aria-hidden="true">›</span>{activeFilter.label}{/if}
+				{#if activeIntegration.icon}<AppIcon icon={resolveIcon(activeIntegration.icon)} name={scopeName} size="w-3.5 h-3.5" iconStyle={$prefs.iconStyle || 'colored'} />{/if}{scopeName}{#if activeFilter}<span class="text-content-dim" aria-hidden="true">›</span>{activeFilter.label}{/if}
 				<button
 					type="button"
 					class="scope-chip-clear bg-transparent border-none cursor-pointer leading-none p-0 ml-0.5"

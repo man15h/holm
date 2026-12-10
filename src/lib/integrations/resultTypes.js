@@ -8,7 +8,9 @@
 //   layout  how a section of this kind lays out: list, grid (photo tiles),
 //           poster, video, tracks (compact cover-and-title cards)
 //   order   where the section sits; lower comes first. Documents and files
-//           lead, since a search on a home dashboard is most often for a paper
+//           lead, since a search on a home dashboard is most often for a paper.
+//           The user's own kinds stay under 100, so every one of them sits
+//           above Movies & TV, YouTube, photos and articles
 //   detail  the art under the detail view's title: poster, compact (none
 //           without a thumbnail, a page with one), icon (none: the
 //           thumbnail is the title's icon, a feed's) or hero (the dish
@@ -56,7 +58,7 @@ export const DETAIL_BLOCKS = { head: ['facts', 'genres', 'stats'], body: ['field
 /** The options a search section may set, and nothing else. contract.js checks them. */
 export const SEARCH_OPTIONS = ['label', 'kind', 'shelf', 'only', 'delay', 'filters', 'failMessage', 'query'];
 
-/** What a row leaves out: a list, sorted last, with the poster detail and the file glyph. */
+/** What a row leaves out: a list, sorted after the other own kinds, with the poster detail and the file glyph. */
 export const DEFAULTS = {
 	icon: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
 	layout: 'list',
@@ -103,18 +105,18 @@ export const RESULT_TYPES = {
 	},
 	media: {
 		icon: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="m10 8 6 4-6 4Z"/>',
-		layout: 'poster', order: 8, view: 'cover'
+		layout: 'poster', order: 100, view: 'cover'
 	},
 	// Albums, artists, songs and playlists: media's look, in compact cards.
 	music: {
 		icon: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="m10 8 6 4-6 4Z"/>',
-		layout: 'tracks', order: 8, view: 'cover'
+		layout: 'tracks', order: 100, view: 'cover'
 	},
 	// No glyph of its own today: a video without a thumbnail shows the file icon.
-	video: { name: 'Video', layout: 'video', order: 9, plain: 'row' },
+	video: { name: 'Video', layout: 'video', order: 101, plain: 'row' },
 	photo: { name: 'Photo',
 		icon: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
-		layout: 'grid', order: 10, view: 'viewer', plain: 'line'
+		layout: 'grid', order: 102, view: 'viewer', plain: 'line'
 	},
 	recipe: { name: 'Recipe',
 		icon: '<path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/>',
@@ -122,7 +124,7 @@ export const RESULT_TYPES = {
 	},
 	article: { name: 'Article',
 		icon: '<path d="M15 18h-5"/><path d="M18 14h-8"/><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="10" y="6" rx="1"/>',
-		detail: 'icon', plain: 'few'
+		order: 103, detail: 'icon', plain: 'few'
 	},
 	// GitHub and Gitea rows: the glyph says what it is and its state, `meta.color` the state too.
 	repo: { name: 'Repository',

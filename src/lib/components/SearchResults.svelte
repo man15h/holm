@@ -297,11 +297,22 @@
 		};
 	}
 
+	// Where the scroll going on now began: a wheel turn or a trackpad swipe,
+	// with its momentum, comes as events less than 200ms apart.
+	let wheelFrom = null;
+	let wheelAt = -Infinity;
+	function trackWheel(e) {
+		if (e.timeStamp - wheelAt > 200) wheelFrom = e.target instanceof Element ? e.target.closest('.is-sideways') : null;
+		wheelAt = e.timeStamp;
+	}
+
 	// The mouse wheel over a sideways row scrolls it sideways; at the row's
-	// end, the list scrolls on. A trackpad's own sideways swipe is left alone.
+	// end, the list scrolls on. Only a scroll that began on the row: one that
+	// began on the list passes over it. A trackpad's own sideways swipe is
+	// left alone.
 	function sideways(node) {
 		const onwheel = (e) => {
-			if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+			if (wheelFrom !== node || e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
 			const max = node.scrollWidth - node.clientWidth;
 			if (max <= 0) return;
 			if (e.deltaY > 0 ? node.scrollLeft >= max - 1 : node.scrollLeft <= 0) return;
@@ -524,6 +535,8 @@
 	</div>
 {/snippet}
 
+<svelte:window onwheelcapture={trackWheel} />
+
 <div class="launcher-panel hero-search-results" style:min-height={panelOpen && actionsHeight ? `${actionsHeight + 54}px` : null}>
 	{#if detail}
 		{@const blocks = { facts: factsBlock, genres: genresBlock, stats: statsBlock, fields: fieldsBlock, recipe: recipeBlock, text: textBlock, comments: commentsBlock, about: aboutBlock }}
@@ -590,6 +603,7 @@
 	{:else}
 	<div class="launcher-scroll" id={listId} role="listbox" aria-label="Results" use:enter={back && 'is-back'}>
 		{#each sections as section (section.id)}
+			{@const isSideways = ['poster', 'video', 'grid'].includes(section.layout) && !section.wrap}
 			{#if section.failed}
 				<!-- Apps that couldn't search: one dim line each, below everything. -->
 				<div class="launcher-section" role="group" aria-label="Apps that couldn’t search">
@@ -621,7 +635,7 @@
 					{:else if section.note}
 						<div class="launcher-empty">{section.note}</div>
 					{/if}
-					<div class={section.layout === 'grid' ? 'launcher-grid' : section.layout === 'poster' ? 'launcher-posters' : section.layout === 'tracks' ? 'launcher-tracks' : section.layout === 'video' ? 'launcher-videos' : section.layout === 'answer' ? 'launcher-answers' : 'launcher-rows'} class:is-wrapped={section.wrap} use:sideways>
+					<div class={section.layout === 'grid' ? 'launcher-grid' : section.layout === 'poster' ? 'launcher-posters' : section.layout === 'tracks' ? 'launcher-tracks' : section.layout === 'video' ? 'launcher-videos' : section.layout === 'answer' ? 'launcher-answers' : 'launcher-rows'} class:is-wrapped={section.wrap} class:is-sideways={isSideways} use:sideways>
 						{#if section.skeleton}
 							{#each [0, 1, 2] as n}
 								<div class="launcher-item is-video is-skeleton" aria-hidden="true">
@@ -767,7 +781,7 @@
 								{:else}
 									<span class="launcher-icon">
 										{#if item.appIcon !== undefined}
-											<AppIcon icon={item.appIcon} name={item.title} size="w-[18px] h-[18px]" wrapSize="w-7 h-7" iconStyle={item.iconStyle || 'colored'} wrap />
+											<AppIcon icon={item.appIcon} name={item.appName || item.title} size="w-[18px] h-[18px]" wrapSize="w-7 h-7" iconStyle={item.iconStyle || 'colored'} wrap />
 										{:else if item.thumbnail}
 											<span class="launcher-icon-box">
 												<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultIcon(item.kind, item.status)}</svg>
