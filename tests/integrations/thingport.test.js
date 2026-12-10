@@ -88,7 +88,6 @@ test('a model row opens its detail view, named for Thingport', async () => {
 	const { results } = await run('models', `detail ${Date.now()}`, fetch);
 	assert.deepEqual(results[0].detail, { id: 'm1' });
 	assert.equal(results[0].openLabel, 'Open in Thingport');
-	assert.equal(results[0].meta.openAsLink, true);
 });
 
 test('a model opens with its gallery picture, tags, rows and description, less its private pictures', async () => {

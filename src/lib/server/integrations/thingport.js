@@ -72,7 +72,7 @@ export default ({ auth, fields }) => ({
 						thumbnail: thumbnailUrl(model),
 						href: `${base}/models/${encodeURIComponent(model.id)}`,
 						openLabel: 'Open in Thingport',
-						...(MODEL_ID.test(String(model.id)) ? { detail: { id: String(model.id) }, meta: { openAsLink: true } } : {})
+						...(MODEL_ID.test(String(model.id)) ? { detail: { id: String(model.id) } } : {})
 					})),
 					more: moreUrl(base, query)
 				};

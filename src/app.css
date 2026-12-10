@@ -1947,27 +1947,92 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-crumb-icon { flex: 0 0 auto; display: inline-flex; width: 20px; height: 20px; padding: 4px; border-radius: 6px; background: var(--color-surface-card-strong); }
 .launcher-detail-crumb-icon img { width: 100%; height: 100%; object-fit: contain; filter: var(--icon-filter-white); opacity: 0.7; }
 .launcher-detail-crumb > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* The title beside its art: a poster, a document's page, a dish or a whole photo. */
-.launcher-detail-body { display: flex; gap: 24px; margin: 0 20px; }
-.launcher-detail-art { flex: 0 0 auto; align-self: flex-start; width: 128px; aspect-ratio: 2 / 3; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
+/* Every detail view: the breadcrumb line, then two columns. On the left the
+   title, its facts and chips, the art under them and then the text; on the
+   right a pane of rows with the actions at its foot. The view doesn't scroll
+   as a whole: the breadcrumb and the pane stay put, and only the left side
+   scrolls. Both columns start level, at the top. */
+.launcher-detail { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 12px; mask-image: none; }
+.launcher-detail-split {
+	flex: 1 1 auto;
+	min-height: 0;
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+	column-gap: 24px;
+	margin: 0 20px;
+}
+.launcher-detail-main {
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding-bottom: 20px;
+	mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
+}
+.launcher-detail-lead { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.launcher-detail-prose { min-width: 0; padding-top: 18px; }
+.launcher-detail-prose > :first-child { margin-top: 0; }
+.launcher-detail-prose > :empty { display: none; }
+.launcher-detail-prose :is(.launcher-detail-md, .launcher-detail-text, .launcher-detail-fields) { margin: 0 0 12px; }
+.launcher-detail-side {
+	align-self: start;
+	max-height: 100%;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	padding: 16px;
+	border-radius: var(--radius-md, 10px);
+	background: rgba(255, 255, 255, 0.035);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+	min-width: 0;
+}
+.theme-light .launcher-detail-side { background: rgba(0, 0, 0, 0.035); box-shadow: none; }
+.launcher-detail-side .launcher-detail-fields { margin: 0; row-gap: 12px; }
+.launcher-detail-side > .launcher-detail-fields + .launcher-detail-buttons { padding-top: 4px; }
+/* The actions at the pane's foot, in one look: rows of icon and label that
+   start in line with the rows' labels. Open comes first, in the accent, with
+   the ↵ that runs it; only a request is a filled button. */
+.launcher-detail-side .launcher-detail-buttons { flex-direction: column; align-items: stretch; gap: 2px; margin-top: 0; }
+.launcher-detail-side .launcher-detail-buttons:empty { display: none; }
+.launcher-detail-side .launcher-detail-btn { justify-content: flex-start; gap: 10px; margin: 0 -10px; padding: 7px 10px; border-radius: var(--radius-md, 10px); background: none; box-shadow: none; color: var(--color-content-muted); font-size: 0.75rem; font-weight: 500; text-align: left; }
+.launcher-detail-side .launcher-detail-btn:not(.is-primary):not(:disabled):hover { filter: none; background: var(--color-surface-card-hover); }
+.launcher-detail-side .launcher-detail-btn:not(.is-primary):not(.is-open):not(:disabled):hover { color: var(--color-content); }
+.launcher-detail-side .launcher-detail-btn.is-open { color: var(--accent, #f5b942); font-weight: 600; }
+.theme-light .launcher-detail-side .launcher-detail-btn.is-open { color: #b45309; }
+.launcher-detail-side .launcher-detail-btn.is-open > span { flex: 1; }
+.launcher-detail-side .launcher-detail-btn kbd svg { width: 0.95em; height: 0.95em; }
+.launcher-detail-side .launcher-detail-btn.is-toggle.is-on { box-shadow: none; }
+.launcher-detail-side .launcher-detail-btn.is-primary { margin: 0 0 6px; padding: 8px 14px; background: var(--accent, #f5b942); color: #09090b; font-weight: 600; }
+/* The art, under the title: a poster or a page at its own size, a dish, a
+   photo or a document's stage across the column. */
+.launcher-detail-art { flex: 0 0 auto; align-self: flex-start; width: 128px; margin-top: 18px; aspect-ratio: 2 / 3; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
 .launcher-detail-art.is-page { width: 200px; aspect-ratio: 3 / 4; background: #fff; }
 /* An audiobook's cover is square. */
 .launcher-detail-art.is-square { width: 168px; aspect-ratio: 1; }
 .launcher-detail-art.is-page img { object-fit: contain; object-position: top; }
-.launcher-detail-art.is-dish { width: 200px; aspect-ratio: 4 / 3; }
-/* A recipe's dish runs across the top, the title under it. */
-.launcher-detail-body.is-hero { flex-direction: column; gap: 18px; }
-.launcher-detail-body.is-hero .launcher-detail-art.is-dish { align-self: stretch; width: auto; height: clamp(140px, 26vh, 240px); aspect-ratio: auto; }
-/* A photo or video sits whole on a dark stage, as Google and Apple Photos
-   show one: a wide one fills its width, an upright one its height, with the
-   stage either side. It holds a 4:3 frame while it loads. */
-.launcher-detail-art.is-photo { --stage: min(62vh, 560px); width: 100%; max-height: var(--stage); aspect-ratio: auto; background: rgba(0, 0, 0, 0.45); box-shadow: none; }
+.launcher-detail-art.is-dish { width: 100%; height: clamp(140px, 26vh, 240px); aspect-ratio: auto; }
+/* A photo or video sits whole, as Google and Apple Photos show one: a wide
+   one fills the column's width, an upright one the stage's height. It holds
+   a 4:3 frame while it loads. */
+.launcher-detail-art.is-photo { --stage: min(48vh, 420px); display: flex; justify-content: center; align-items: flex-start; width: 100%; max-height: var(--stage); aspect-ratio: auto; background: none; box-shadow: none; overflow: visible; }
+.launcher-detail-art.is-photo::after { content: none; }
 .launcher-detail-art.is-photo:has(img.is-loading) { aspect-ratio: 4 / 3; }
 .launcher-detail-art.is-photo img,
-.launcher-detail-art.is-photo video { position: static; display: block; width: auto; height: auto; max-width: 100%; max-height: var(--stage); }
+.launcher-detail-art.is-photo video { position: static; display: block; width: auto; height: auto; max-width: 100%; max-height: var(--stage); border-radius: 14px; }
+/* A document's stage shows a large file-type icon, not the file, since a
+   document may be private: a Finder-style page with its type ("PDF") on it. */
+.launcher-detail-art.is-doc { padding: 24px 0; }
+.launcher-detail-filetype { width: 128px; height: 160px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45)); --type: #6b6b75; }
+.launcher-detail-filetype .page { stroke: rgba(0, 0, 0, 0.12); stroke-width: 1; }
+.launcher-detail-filetype .fold { fill: #d4d4da; stroke: rgba(0, 0, 0, 0.12); stroke-width: 1; stroke-linejoin: round; }
+.launcher-detail-filetype text { fill: var(--type); font: 700 15px/1 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; letter-spacing: 0.04em; }
+.launcher-detail-filetype[data-type='pdf'] { --type: #d93a2b; }
+.launcher-detail-filetype:is([data-type='png'], [data-type='jpg'], [data-type='jpeg'], [data-type='gif'], [data-type='webp'], [data-type='heic']) { --type: #7b4fd6; }
+.launcher-detail-filetype:is([data-type='doc'], [data-type='docx']) { --type: #2b6fd9; }
+.launcher-detail-filetype:is([data-type='xls'], [data-type='xlsx'], [data-type='csv']) { --type: #1f8f4e; }
 /* The video player sizes itself to the video's shape, as large as the stage
    holds, so its rounded corners are the picture's own. */
-.launcher-detail-body.is-photo .launcher-detail-art:has(.vp) { container-type: inline-size; }
+.launcher-detail-art:has(.vp) { container-type: inline-size; }
 .vp { position: relative; flex: none; width: min(100cqw, var(--stage) * var(--ar)); aspect-ratio: var(--ar); border-radius: 14px; overflow: hidden; background: #000; }
 .launcher-detail-art.is-photo .vp video { width: 100%; height: 100%; max-height: none; object-fit: contain; cursor: pointer; }
 .vp button { display: grid; place-items: center; border: none; background: none; color: #fff; cursor: pointer; }
@@ -1990,32 +2055,12 @@ body.search-active .launcher-host { z-index: 40; }
 @container (max-width: 240px) { .vp-time { display: none; } }
 .vp:fullscreen { border-radius: 0; width: 100%; height: 100%; aspect-ratio: auto; }
 .launcher-detail-art .launcher-thumb-fallback { width: 32px; height: 32px; }
-.launcher-detail-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.launcher-detail-head { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-/* The title and its buttons: side by side with no art, the buttons under the
-   title beside a poster or a page, and under it on a phone. */
-.launcher-detail-top { display: flex; align-items: flex-start; gap: 10px 20px; }
-.launcher-detail-top > .launcher-detail-head { flex: 1; }
-.launcher-detail-actions { flex: 0 1 auto; display: flex; flex-direction: column; align-items: flex-end; }
-.launcher-detail-actions .launcher-detail-buttons { margin-top: 0; justify-content: flex-end; }
-.launcher-detail-actions .launcher-detail-buttons:empty { display: none; }
-/* A link in place of the main button follows the buttons' side. */
-.launcher-detail-actions .launcher-detail-link { align-self: auto; }
-.launcher-detail-actions .launcher-detail-refused { text-align: right; }
-.launcher-detail-body.has-art .launcher-detail-top { flex-direction: column; }
-.launcher-detail-body.has-art .launcher-detail-actions { align-items: flex-start; }
-.launcher-detail-body.has-art .launcher-detail-actions .launcher-detail-buttons { justify-content: flex-start; }
-.launcher-detail-body.has-art .launcher-detail-actions .launcher-detail-refused { text-align: left; }
-/* A cover whose view opens its app from a link (a book) keeps the link at
-   the top right, so the facts and rows have the width. */
-.launcher-detail-body.has-art.is-linked:not(.is-photo) .launcher-detail-top { flex-direction: row; }
-.launcher-detail-body.has-art.is-linked:not(.is-photo) .launcher-detail-actions { align-items: flex-end; padding-top: 4px; }
 /* Detail views share the Configure modal's type steps: 0.85rem text, 0.8rem
    rows, 0.75rem meta and buttons, 0.7rem small print (comments, alerts),
    0.65rem uppercase headings. Only the title and the reader run larger. */
 .launcher-detail-title {
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
 	gap: 10px;
 	margin: 0;
 	font-size: var(--text-title);
@@ -2023,7 +2068,8 @@ body.search-active .launcher-host { z-index: 40; }
 	line-height: 1.3;
 	color: var(--hero-search-text);
 }
-.launcher-detail-feed { flex: none; width: 22px; height: 22px; border-radius: 6px; object-fit: cover; }
+/* A feed's icon sits on the title's first line, however many it wraps to. */
+.launcher-detail-feed { flex: none; width: 22px; height: 22px; margin-top: 0.05em; border-radius: 6px; object-fit: cover; }
 /* Under the title: the facts as one quiet line of text, then the tags and
    people as chips, so only the tags look like things. */
 .launcher-detail-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -2046,155 +2092,23 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-facts > span::before { content: '·'; display: inline-block; width: 17px; margin-left: -17px; text-align: center; opacity: 0.6; }
 .launcher-detail-rating { display: inline-flex; align-items: center; gap: 3px; color: var(--hero-search-text-strong); }
 .launcher-detail-rating svg { width: 11px; height: 11px; color: var(--accent, #f5b942); }
-/* The art's column holds the rows and text too, so they start at its edge. */
-.launcher-detail-info .launcher-detail-fields,
-.launcher-detail-info .launcher-detail-md,
-.launcher-detail-info .launcher-detail-text { margin: 0; }
-.launcher-detail-info > .launcher-error { margin: 0; }
 @media (max-width: 640px) {
 	.launcher-detail-bar { margin: 2px 8px 12px; }
-	.launcher-detail-top { flex-direction: column; }
-	.launcher-detail-actions { align-items: flex-start; }
-	.launcher-detail-actions .launcher-detail-buttons { justify-content: flex-start; }
-	.launcher-detail-actions .launcher-detail-refused { text-align: left; }
-	.launcher-detail-body.has-art.is-linked:not(.is-photo) .launcher-detail-top { flex-direction: column; }
-	.launcher-detail-body.has-art.is-linked:not(.is-photo) .launcher-detail-actions { align-items: flex-start; padding-top: 0; }
-	.launcher-detail-body { flex-direction: column; gap: 16px; margin: 0 14px; }
-	.launcher-detail-art.is-poster { width: 108px; }
-	/* A page or a photo centres above the title, as a document app shows its page. */
-	.launcher-detail-art.is-page, .launcher-detail-art.is-dish { align-self: center; width: min(100%, 260px); }
-	.launcher-detail-body.is-hero .launcher-detail-art.is-dish { align-self: stretch; width: auto; }
-	/* A page is a preview, not the content: small enough to leave the title in view. */
-	.launcher-detail-art.is-page { width: 150px; }
-	.launcher-detail-art.is-photo { --stage: 50vh; }
-}
-/* Split: the text on the left, a column of rows and buttons on the right.
-   The view doesn't scroll as a whole: the breadcrumb and the column stay
-   put, and only the text side scrolls. The column is a light pane of glass,
-   a tint with no border, starting level with the title. */
-.launcher-detail.is-split { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 12px; mask-image: none; }
-.launcher-detail-split {
-	flex: 1 1 auto;
-	min-height: 0;
-	display: grid;
-	grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
-	column-gap: 24px;
-	margin: 0 20px;
-}
-.launcher-detail-main {
-	min-height: 0;
-	overflow-y: auto;
-	overscroll-behavior: contain;
-	padding-bottom: 20px;
-	mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
-}
-.launcher-detail-lead { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.launcher-detail-prose { min-width: 0; padding-top: 18px; }
-.launcher-detail-prose > :first-child { margin-top: 0; }
-.launcher-detail-prose .launcher-detail-md, .launcher-detail-prose .launcher-detail-text { margin: 0 0 12px; }
-.launcher-detail-side {
-	align-self: start;
-	max-height: 100%;
-	overflow: hidden;
-	display: flex;
-	flex-direction: column;
-	gap: 18px;
-	padding: 16px;
-	border-radius: var(--radius-md, 10px);
-	background: rgba(255, 255, 255, 0.035);
-	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-	min-width: 0;
-}
-.theme-light .launcher-detail-side { background: rgba(0, 0, 0, 0.035); box-shadow: none; }
-.launcher-detail-side .launcher-detail-fields { margin: 0; padding: 0; border: none; row-gap: 12px; }
-/* The design system's buttons (docs/design-system.md): the first one
-   primary, in the accent like every view's main button; the rest ghost.
-   No outlines. */
-.launcher-detail-side .launcher-detail-buttons { flex-direction: column; align-items: stretch; gap: 4px; margin-top: 0; }
-.launcher-detail-side .launcher-detail-btn { justify-content: flex-start; padding: 8px 12px; border-radius: var(--radius-md, 10px); background: none; box-shadow: none; color: var(--color-content-muted); font-size: 0.75rem; font-weight: 500; }
-.launcher-detail-side .launcher-detail-btn:not(.is-primary):not(:disabled):hover { filter: none; background: var(--color-surface-card-hover); color: var(--color-content); }
-.launcher-detail-side .launcher-detail-btn.is-primary { justify-content: flex-start; gap: 10px; padding: 8px 14px; text-align: left; background: var(--accent, #f5b942); color: #09090b; font-weight: 600; }
-.launcher-detail-side .launcher-detail-buttons:empty { display: none; }
-.launcher-detail-link { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; font-size: 0.75rem; font-weight: 600; color: var(--accent, #f5b942); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; transition: text-decoration-color 150ms var(--ease-standard); }
-.launcher-detail-link:hover { text-decoration-color: currentColor; }
-.theme-light .launcher-detail-link { color: #b45309; }
-.launcher-detail-link svg { width: 12px; height: 12px; }
-/* A photo or video, as the iPhone's Photos app shows one: rounded and
-   centred on the launcher's own surface from the search line to the footer,
-   the back button above it, and the info beside it on a glass card. */
-/* The photo view is as tall as the photo and its details, up to the
-   launcher's height: the stage is what is left of that once the back button
-   and footer are in, so a photo is never cut off and a tall window does not
-   stretch the panel into empty space. */
-.launcher-panel:has(.launcher-detail-body.is-photo) { height: auto; }
-.launcher-detail:has(> .launcher-detail-body.is-photo) { position: relative; display: flex; flex-direction: column; overflow: hidden; padding: 0; mask-image: none; }
-.launcher-detail:has(> .launcher-detail-body.is-photo) > .launcher-detail-bar {
-	position: absolute; top: 12px; left: 12px; z-index: 1; margin: 0; padding: 3px 12px 3px 7px;
-	border-radius: 999px;
-}
-.launcher-detail-body.is-photo { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); grid-template-rows: auto; gap: 0; margin: 0; }
-.launcher-detail-body.is-photo .launcher-detail-art { --stage: calc(var(--results-max-h, 60vh) - 125px); align-self: stretch; justify-content: center; align-items: center; min-height: 0; max-height: none; padding: 56px 20px 20px; border-radius: 0; background: none; box-shadow: none; }
-.launcher-detail-body.is-photo .launcher-detail-art::after { content: none; }
-.launcher-detail-body.is-photo .launcher-detail-art img { border-radius: 14px; }
-/* A document's stage shows a large file-type icon, not the file, since a
-   document may be private: a Finder-style page with its type ("PDF") on it. */
-.launcher-detail-body.is-photo .launcher-detail-art.is-doc { min-height: 320px; }
-/* The details sit on the glass card a result's side column uses. */
-.launcher-detail-body.is-photo .launcher-detail-info { align-self: center; margin: 56px 20px 20px 0; padding: 20px; border-radius: var(--radius-md, 10px); background: rgba(255, 255, 255, 0.035); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
-.theme-light .launcher-detail-body.is-photo .launcher-detail-info { background: rgba(0, 0, 0, 0.035); box-shadow: none; }
-.launcher-detail-filetype { width: 128px; height: 160px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45)); --type: #6b6b75; }
-.launcher-detail-filetype .page { stroke: rgba(0, 0, 0, 0.12); stroke-width: 1; }
-.launcher-detail-filetype .fold { fill: #d4d4da; stroke: rgba(0, 0, 0, 0.12); stroke-width: 1; stroke-linejoin: round; }
-.launcher-detail-filetype text { fill: var(--type); font: 700 15px/1 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; letter-spacing: 0.04em; }
-.launcher-detail-filetype[data-type='pdf'] { --type: #d93a2b; }
-.launcher-detail-filetype:is([data-type='png'], [data-type='jpg'], [data-type='jpeg'], [data-type='gif'], [data-type='webp'], [data-type='heic']) { --type: #7b4fd6; }
-.launcher-detail-filetype:is([data-type='doc'], [data-type='docx']) { --type: #2b6fd9; }
-.launcher-detail-filetype:is([data-type='xls'], [data-type='xlsx'], [data-type='csv']) { --type: #1f8f4e; }
-.launcher-detail-body.is-photo .launcher-detail-info { gap: 20px; max-height: calc(var(--results-max-h, 60vh) - 120px); overflow-y: auto; }
-.launcher-detail-body.is-photo .launcher-detail-top { display: contents; }
-.launcher-detail-body.is-photo .launcher-detail-head { order: 1; flex: none; }
-.launcher-detail-body.is-photo .launcher-detail-info > :empty { display: none; }
-.launcher-detail-body.is-photo .launcher-detail-info > :not(.launcher-detail-top) { order: 2; }
-/* The two buttons follow the rows, as one pair of rows: icon, then label,
-   as in a task's or a memo's side column. */
-.launcher-detail-body.is-photo .launcher-detail-actions { order: 3; align-items: stretch; gap: 2px; }
-.launcher-detail-body.is-photo .launcher-detail-info .launcher-detail-fields { padding: 0; border: none; }
-.launcher-detail-body.is-photo .launcher-detail-actions .launcher-detail-buttons { flex-direction: column; align-items: stretch; gap: 2px; }
-.launcher-detail-body.is-photo :is(.launcher-detail-btn, .launcher-detail-link) { justify-content: flex-start; gap: 10px; padding: 8px 12px; margin: 0 -12px; border-radius: var(--radius-md, 10px); background: none; box-shadow: none; font-size: 0.75rem; font-weight: 500; }
-.launcher-detail-body.is-photo .launcher-detail-btn { color: var(--color-content-muted); }
-.launcher-detail-body.is-photo .launcher-detail-btn:not(:disabled):hover { filter: none; background: var(--color-surface-card-hover); color: var(--color-content); }
-.launcher-detail-body.is-photo .launcher-detail-actions .launcher-detail-link { align-self: stretch; flex-direction: row-reverse; justify-content: flex-end; text-decoration: none; }
-.launcher-detail-body.is-photo .launcher-detail-link:hover { background: var(--color-surface-card-hover); }
-.launcher-detail-body.is-photo .launcher-detail-link svg { width: 13px; height: 13px; }
-/* A bookmark's photo has its title, note and text under it, in a column that
-   scrolls on its own, so the card beside it keeps only the short rows. The
-   photo stays short enough for the title to show under it. */
-.launcher-detail-story { display: flex; flex-direction: column; gap: 16px; min-height: 0; max-height: calc(var(--results-max-h, 60vh) - 60px); overflow-y: auto; padding: 0 20px 20px; }
-.launcher-detail-body.is-caption .launcher-detail-story .launcher-detail-art { --stage: min(42vh, 360px); flex: none; padding: 56px 0 4px; }
-.launcher-detail-body.is-caption .launcher-detail-info { align-self: start; }
-.launcher-detail-body.is-photo .launcher-detail-story .launcher-detail-head { order: 0; }
-.launcher-detail-story .launcher-detail-fields { margin: 0; padding: 0; border: none; }
-.launcher-detail-story .launcher-detail-text { margin: 0; }
-@media (max-width: 640px) {
-	.launcher-panel:has(.launcher-detail-body.is-photo) { height: auto; }
-	.launcher-detail:has(> .launcher-detail-body.is-photo) { display: block; overflow-y: auto; }
-	.launcher-detail-body.is-photo { display: flex; }
-	.launcher-detail-body.is-photo .launcher-detail-art { --stage: 50vh; padding: 56px 16px 8px; }
-	.launcher-detail-body.is-photo .launcher-detail-art.is-doc { min-height: 0; }
-	.launcher-detail-filetype { width: 96px; height: 120px; }
-	.launcher-detail-body.is-photo .launcher-detail-info { align-self: stretch; max-height: none; margin: 0 16px 20px; }
-	.launcher-detail-story { max-height: none; overflow: visible; padding: 0 16px; }
-	.launcher-detail-body.is-caption .launcher-detail-story .launcher-detail-art { padding-top: 56px; }
-	/* One column on a phone, scrolling as a whole: the title, then the rows
-	   and buttons, then the text. */
-	.launcher-detail.is-split { display: block; overflow-y: auto; }
+	/* One column on a phone, scrolling as a whole: the title and art, then
+	   the rows and actions, then the text. */
+	.launcher-detail { display: block; overflow-y: auto; }
 	.launcher-detail-split { display: flex; flex-direction: column; gap: 18px; margin: 0 14px; }
 	.launcher-detail-main { display: contents; }
 	.launcher-detail-lead { order: 1; }
-	.launcher-detail-side { order: 2; max-height: none; }
-	.launcher-detail-prose { order: 3; padding-top: 0; }
+	.launcher-detail-art { order: 2; margin-top: 0; }
+	.launcher-detail-art.is-poster { width: 108px; }
+	.launcher-detail-art.is-page { width: 150px; }
+	.launcher-detail-art.is-photo { --stage: 50vh; }
+	.launcher-detail-filetype { width: 96px; height: 120px; }
+	.launcher-detail-side { order: 3; max-height: none; overflow: visible; }
+	.launcher-detail-prose { order: 4; padding-top: 0; }
 }
-.launcher-detail-info .launcher-tags { flex-wrap: wrap; }
+.launcher-detail-lead .launcher-tags { flex-wrap: wrap; }
 .launcher-detail-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
 /* The app refused Download: the button greys out where it is, and one quiet
    line under the row says why. A settings problem, not a crash, so not red. */
@@ -2206,7 +2120,6 @@ body.search-active .launcher-host { z-index: 40; }
 	line-height: 1.5;
 }
 .launcher-detail-people { display: flex; flex-wrap: wrap; gap: 6px; }
-.launcher-detail-head { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .launcher-detail-btn {
 	display: inline-flex;
 	align-items: center;
@@ -2308,13 +2221,8 @@ body.search-active .launcher-host { z-index: 40; }
 	margin: 16px 20px 0; font-size: 0.8rem;
 }
 .launcher-detail-fields dt { color: var(--hero-search-text-dim); }
-/* Rows led by an icon, not a label (a photo's camera, file and place, as
-   Google Photos lists them): the value, then a quieter line under it. */
-.launcher-detail-fields.is-icons { grid-template-columns: 18px minmax(0, 1fr); gap: 16px 14px; }
-.launcher-detail-fields.is-icons dt { display: flex; padding-top: 1px; }
-.launcher-detail-fields.is-icons dt svg { width: 18px; height: 18px; }
-.launcher-detail-fields.is-icons dd { flex-direction: column; gap: 3px; }
-.launcher-field-note { font-size: 0.7rem; color: var(--hero-search-text-dim); overflow-wrap: anywhere; }
+/* A row's note: a quieter line under its value (a file's size). */
+.launcher-field-note { flex-basis: 100%; font-size: 0.7rem; color: var(--hero-search-text-dim); overflow-wrap: anywhere; }
 /* A note in parts ("ƒ/1.6 · 1/2538 s · ISO 50") breaks only between them,
    and the dot of a part that starts a line is clipped, as in the facts line. */
 .launcher-field-parts { display: flex; flex-wrap: wrap; margin-left: -17px; clip-path: inset(0 0 0 17px); }
@@ -2344,7 +2252,7 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-comments time { font-weight: 400; color: var(--hero-search-text-dim); }
 .launcher-detail-comments .launcher-detail-md { margin: 0 0 0 28px; font-size: 0.7rem; line-height: 1.55; color: var(--hero-search-text-dim); }
 .launcher-detail-comments .launcher-detail-md > :last-child { margin-bottom: 0; }
-.launcher-detail-prose .launcher-detail-comments, .launcher-detail-info .launcher-detail-comments { margin: 16px 0 0; }
+.launcher-detail-prose .launcher-detail-comments { margin: 16px 0 0; }
 .launcher-detail-md { max-width: 72ch; margin: 18px 20px 0; font-size: 0.85rem; line-height: 1.6; color: var(--hero-search-text-strong); overflow-wrap: anywhere; }
 .launcher-detail-md > :first-child { margin-top: 0; }
 .launcher-detail-md h1, .launcher-detail-md h2, .launcher-detail-md h3 { font-size: 0.85rem; font-weight: 600; margin: 16px 0 6px; }

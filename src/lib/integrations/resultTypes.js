@@ -9,16 +9,12 @@
 //           poster, video, tracks (compact cover-and-title cards)
 //   order   where the section sits; lower comes first. Documents and files
 //           lead, since a search on a home dashboard is most often for a paper
-//   detail  the detail view's look: poster (art beside the text), compact
-//           (the icon, also while it loads), icon (compact, with the
-//           thumbnail as its icon: a feed's) or hero (the backdrop is the
-//           photo across the top, with no art: a recipe)
+//   detail  the art under the detail view's title: poster, compact (none
+//           without a thumbnail, a page with one), icon (none: the
+//           thumbnail is the title's icon, a feed's) or hero (the backdrop
+//           across the column: a recipe)
 //   states  optional: a glyph per `meta.status` that replaces `icon` for a
 //           result in that state
-//   split   the detail view is two columns: the text on the left, its rows
-//           and buttons on the right
-//   caption with a photo, the title, the note row and the text sit under it
-//           on the left, and the card beside it keeps the other rows
 //
 // Every result with a link gets the three link buttons; it brings the rest
 // itself (details, play, its `action`, search inside a `filter`), and all of
@@ -29,9 +25,8 @@ export const BUTTONS = ['details', 'play', 'search-inside', 'open', 'open-other-
 
 /**
  * The blocks a detail view is made of, in the order it shows them: `head`
- * under the title, `body` below it, beside the art. A
- * recipe takes the full width under both, and a split view moves `fields` to
- * its right-hand column. Each shows these keys of an integration's `details`
+ * under the title, `body` below the art, except `fields`, which fill the
+ * pane on the right. Each shows these keys of an integration's `details`
  * reply (_types.js).
  *
  *   facts   `facts`, `pinned` and `rating` as one quiet line of text
@@ -44,19 +39,6 @@ export const BUTTONS = ['details', 'play', 'search-inside', 'open', 'open-other-
  */
 export const DETAIL_BLOCKS = { head: ['facts', 'genres'], body: ['fields', 'recipe', 'text', 'comments', 'about'] };
 
-/** The icons a `fields` row may lead with in place of its label (`icon`): SVG children, as `icon` above. */
-export const FIELD_ICONS = {
-	camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
-	file: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
-	place: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
-	date: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
-	added: '<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
-	page: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13H8"/><path d="M16 17H8"/><path d="M16 13h-2"/>',
-	person: '<circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/>',
-	note: '<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>',
-	type: '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>'
-};
-
 /** The options a search section may set, and nothing else. contract.js checks them. */
 export const SEARCH_OPTIONS = ['label', 'kind', 'shelf', 'only', 'delay', 'filters', 'failMessage', 'query'];
 
@@ -68,7 +50,7 @@ export const DEFAULTS = {
 	detail: 'poster'
 };
 
-/** @type {Record<string, { icon?: string, states?: Record<string, string>, layout?: string, order?: number, detail?: 'poster'|'compact'|'icon'|'hero', split?: boolean }>} */
+/** @type {Record<string, { icon?: string, states?: Record<string, string>, layout?: string, order?: number, detail?: 'poster'|'compact'|'icon'|'hero' }>} */
 export const RESULT_TYPES = {
 	document: {
 		icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>',
@@ -82,19 +64,19 @@ export const RESULT_TYPES = {
 	file: { order: 1 },
 	event: {
 		icon: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 2v4"/><path d="M16 2v4"/>',
-		order: 2, detail: 'compact', split: true
+		order: 2, detail: 'compact'
 	},
 	card: {
 		icon: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 7h8"/><path d="M8 11h4"/>',
-		order: 3, detail: 'compact', split: true
+		order: 3, detail: 'compact'
 	},
 	bookmark: {
 		icon: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
-		order: 4, detail: 'compact', caption: true
+		order: 4, detail: 'compact'
 	},
 	model: {
 		icon: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
-		order: 5, detail: 'compact', caption: true
+		order: 5, detail: 'compact'
 	},
 	collection: {
 		icon: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
@@ -129,18 +111,15 @@ export const RESULT_TYPES = {
 	},
 	// GitHub and Gitea rows: the glyph says what it is and its state, `meta.color` the state too.
 	repo: {
-		split: true,
 		icon: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>'
 	},
 	issue: {
-		split: true,
 		icon: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
 		states: {
 			Closed: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'
 		}
 	},
 	pr: {
-		split: true,
 		icon: '<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M6 9v12"/>',
 		states: {
 			Merged: '<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/>',

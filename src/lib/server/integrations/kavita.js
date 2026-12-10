@@ -72,8 +72,7 @@ export default ({ auth, fields, HttpError }) => ({
 						thumbnail: proxyUrl('cover', String(s.seriesId)),
 						href: `${api.base}/library/${s.libraryId}/series/${s.seriesId}`,
 						openLabel: 'Open in Kavita',
-						detail: { id: String(s.seriesId) },
-						meta: { openAsLink: true }
+						detail: { id: String(s.seriesId) }
 					}))
 				};
 			}

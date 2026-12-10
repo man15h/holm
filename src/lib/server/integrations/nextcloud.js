@@ -68,7 +68,7 @@ export default ({ auth, fields, HttpError }) => {
 								subtitle: entry.subline || '',
 								thumbnail: entry.thumbnailUrl ? proxyUrl('thumbnail', btoa(entry.thumbnailUrl)) : null,
 								href: entry.resourceUrl || api.base,
-								...(detail ? { detail, openLabel: 'Open in Nextcloud', meta: { kind: image ? 'file' : 'document', openAsLink: true } } : {})
+								...(detail ? { detail, openLabel: 'Open in Nextcloud', meta: { kind: image ? 'file' : 'document' } } : {})
 							};
 						})
 					};

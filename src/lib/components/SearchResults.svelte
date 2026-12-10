@@ -3,7 +3,7 @@
 	import AppIcon from './AppIcon.svelte';
 	import Keys from './Keys.svelte';
 	import VideoPlayer from './VideoPlayer.svelte';
-	import { resultType, resultIcon, DETAIL_BLOCKS, FIELD_ICONS } from '$lib/integrations/resultTypes.js';
+	import { resultType, resultIcon, DETAIL_BLOCKS } from '$lib/integrations/resultTypes.js';
 
 	// Raycast-style result list. SearchBar owns the data, the selection and
 	// the keyboard; this only renders. Focus never leaves the input: the
@@ -148,30 +148,21 @@
 
 	const compact = $derived(look === 'compact' || look === 'icon');
 	const iconOnly = $derived(look === 'icon' || (compact && !detail?.thumbnail));
-	// A work item, a card or an issue splits in two: the text on the left, its
-	// rows and buttons in a column on the right. Other views, a memo's among
-	// them, keep their buttons on the breadcrumb line.
-	// A photo, and a document, take the photo's look instead. A document's
-	// stage shows its file type, never the file: it may be private.
+	// A photo, and a document, take the photo's look: whole, across the
+	// column. A document's stage shows its file type, never the file: it may
+	// be private.
 	const doc = $derived(detail?.r?.meta?.kind === 'document');
 	const page = $derived(doc || !!detail?.data?.photo);
-	const split = $derived(!reader && !page && !!resultType(detail?.r?.meta?.kind).split);
-	// A bookmark's photo has its title, note and text under it, so the card
-	// beside it holds only the short rows.
-	const caption = $derived(page && !doc && !!resultType(detail?.r?.meta?.kind).caption);
 	const isNote = (f) => f.icon === 'note';
-	// The side column opens the item elsewhere with a plain link, not a button,
-	// and so does a result that asks for it (a memo).
-	const openAsLink = $derived((split || !!detail?.r?.meta?.openAsLink) && !!detail?.open && !detail.request && !detail.link && /^https?:\/\//.test(detail.r?.href || ''));
-	// The art beside the title: a photo whole, a document's file type ("PDF"
-	// from its File row), a recipe's dish, or a poster. An icon-only view has
-	// none: the breadcrumb names the app.
+	// The art under the title: a photo whole, a document's file type ("PDF"
+	// from its File row), a recipe's dish, or a poster. An icon-only view, or
+	// one without a picture, has none: the breadcrumb names the app.
 	const art = $derived(
 		!detail ? null
 			: doc ? { file: detail.data?.fields?.find((f) => f.icon === 'page')?.value || '', cls: 'is-photo', alt: '' }
 			: page ? { src: detail.data.photo, cls: 'is-photo', alt: detail.title }
 			: look === 'hero' ? (detail.data?.backdrop ? { src: detail.data.backdrop, cls: 'is-dish', alt: '' } : null)
-			: iconOnly ? null
+			: iconOnly || !detail.thumbnail ? null
 			: { src: detail.thumbnail, cls: compact ? 'is-page' : detail.r?.meta?.square ? 'is-poster is-square' : 'is-poster', alt: '' }
 	);
 
@@ -180,14 +171,29 @@
 	const panelItem = $derived(detail ? flat.find((i) => i.key === detail.key) || null : selected);
 	const panelActions = $derived(panelItem ? (detail ? panelItem.actions.filter((a) => a.label !== 'Show details') : panelItem.actions) : []);
 
-	// ↑ and ↓ scroll the detail view: in a split one, or a bookmark's, its
-	// text side, unless that doesn't scroll (a phone, where the whole view does).
+	// ↑ and ↓ scroll the detail view's text side, unless that doesn't scroll
+	// (a phone, where the whole view does). The footer offers them only when
+	// there is something to scroll.
 	let detailEl = $state();
+	let mainEl = $state();
+	let scrolls = $state(false);
 	export function scrollDetail(dir) {
-		const main = detailEl?.querySelector('.launcher-detail-main, .launcher-detail-story');
-		const el = main && main.scrollHeight > main.clientHeight ? main : detailEl;
+		const el = mainEl && mainEl.scrollHeight > mainEl.clientHeight ? mainEl : detailEl;
 		el?.scrollBy({ top: dir * 80, behavior: 'smooth' });
 	}
+	$effect(() => {
+		void detail?.key, detail?.data, detail?.loading;
+		const els = [detailEl, mainEl].filter(Boolean);
+		if (!els.length) return void (scrolls = false);
+		const measure = () => (scrolls = els.some((el) => el.scrollHeight > el.clientHeight + 1));
+		const ro = new ResizeObserver(measure);
+		for (const el of els) {
+			ro.observe(el);
+			for (const child of el.children) ro.observe(child);
+		}
+		measure();
+		return () => ro.disconnect();
+	});
 
 	// A memo's Markdown or a work item's HTML, sanitized in the browser (on the
 	// server, DOMPurify runs on jsdom, which leaks per call). Links open in a
@@ -315,9 +321,9 @@
 
 {#snippet fieldsBlock(d)}
 	{#if d.fields?.length}
-		<dl class="launcher-detail-fields" class:is-icons={d.fields.every((f) => FIELD_ICONS[f.icon])}>
+		<dl class="launcher-detail-fields">
 			{#each d.fields as f}
-				<dt>{#if FIELD_ICONS[f.icon]}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label={f.label}><title>{f.label}</title>{@html FIELD_ICONS[f.icon]}</svg>{:else}{f.label}{/if}</dt>
+				<dt>{f.label}</dt>
 				<dd>
 					{#if f.chips}
 						{#each f.chips as c}<span class="launcher-field-chip">{#if c.color}<i style:background={c.color}></i>{/if}{#if c.initials}<b>{c.initials}</b>{/if}{c.text}</span>{/each}
@@ -384,15 +390,10 @@
 	</div>
 {/snippet}
 
-{#snippet actionButtons(v, lead)}
-	<!-- The yellow button is what Enter does; each action shows once. -->
+{#snippet actionButtons(v)}
+	<!-- One block, one look, in one place: Open first, with the ↵ that runs
+	     it, then the rest. Only a request is a filled button. -->
 	<div class="launcher-detail-buttons">
-		{#if lead}
-			<button type="button" class="launcher-detail-btn is-primary" onmousedown={(e) => e.preventDefault()} onclick={lead.run}>
-				{#if lead.label.startsWith('Play')}<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>{/if}
-				{lead.label}
-			</button>
-		{/if}
 		{#if v.request}
 			<button
 				type="button"
@@ -407,16 +408,17 @@
 				{v.request.busy ? `${v.request.label}…` : v.request.label}
 			</button>
 		{/if}
-		{#if v.link}
-			<button type="button" class="launcher-detail-btn" class:is-primary={!v.request && !lead} onmousedown={(e) => e.preventDefault()} onclick={v.link.run}>
-				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg>
-				{v.link.label}
+		{#if v.open}
+			<button type="button" class="launcher-detail-btn is-open" onmousedown={(e) => e.preventDefault()} onclick={v.open.run}>
+				{#if v.open.label.startsWith('Play')}<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>{:else}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>{/if}
+				<span>{v.open.label}</span>
+				<Keys keys="↵" />
 			</button>
 		{/if}
-		{#if v.open && v.open.label !== lead?.label}
-			<button type="button" class="launcher-detail-btn" onmousedown={(e) => e.preventDefault()} onclick={v.open.run}>
-				{#if v.open.label.startsWith('Play')}<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>{/if}
-				{v.open.label}
+		{#if v.link}
+			<button type="button" class="launcher-detail-btn" onmousedown={(e) => e.preventDefault()} onclick={v.link.run}>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg>
+				{v.link.label}
 			</button>
 		{/if}
 		<!-- A key the app refuses greys Download out where it is, with one quiet line under the row. -->
@@ -467,10 +469,9 @@
 <div class="launcher-panel hero-search-results" style:min-height={panelOpen && actionsHeight ? `${actionsHeight + 54}px` : null}>
 	{#if detail}
 		{@const blocks = { facts: factsBlock, genres: genresBlock, fields: fieldsBlock, recipe: recipeBlock, text: textBlock, comments: commentsBlock, about: aboutBlock }}
-		{@const lead = !detail.request && !detail.link ? detail.open : null}
 		<!-- Detail view, in place of the list: the breadcrumb line, then the
-		     title beside its art, or the text beside a column of rows (split). -->
-		<div class="launcher-scroll launcher-detail" class:is-reader={reader} class:is-split={split} role="region" aria-label="Details for {detail.title}" bind:this={detailEl}>
+		     text beside a column of rows and actions. -->
+		<div class="launcher-scroll launcher-detail" class:is-reader={reader} role="region" aria-label="Details for {detail.title}" bind:this={detailEl}>
 			<div class="launcher-detail-bar">
 				<button type="button" class="launcher-detail-back" aria-label="Back to results" onmousedown={(e) => e.preventDefault()} onclick={ondetailclose}>
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
@@ -481,110 +482,44 @@
 					{#if detail.crumb?.section && detail.crumb.section !== detail.crumb.app}<span aria-hidden="true">/</span><span>{detail.crumb.section}</span>{/if}
 				</span>
 			</div>
-			{#if split}
-				<div class="launcher-detail-split">
-					<!-- Only this side scrolls; the column on the right stays put. -->
-					<div class="launcher-detail-main">
-						<div class="launcher-detail-lead">
-							<h3 class="launcher-detail-title">{detail.title}</h3>
-							{#if detail.data}
-								{@render blocks.facts(detail.data)}
-								<div class="launcher-detail-chips">{@render blocks.genres(detail.data)}</div>
-							{:else if detail.r?.subtitle}
-								<div class="launcher-detail-facts"><span>{detail.r.subtitle}</span></div>
-							{/if}
-							{#if detail.badge}<div class="launcher-error launcher-detail-error">{detail.badge}</div>{/if}
-						</div>
-						<div class="launcher-detail-prose">
-							{#if detail.loading}
-								<div class="launcher-detail-text launcher-detail-placeholder" role="status" aria-label="Loading details"><span class="launcher-skeleton-line"></span><span class="launcher-skeleton-line"></span><span class="launcher-skeleton-line is-short"></span></div>
-							{:else if detail.error}
-								<div class="launcher-error">{detail.error}</div>
-							{:else if detail.data}
-								{#each DETAIL_BLOCKS.body.filter((name) => name !== 'fields') as name}{@render blocks[name](detail.data)}{/each}
-							{/if}
-						</div>
-					</div>
-					<aside class="launcher-detail-side">
-						{#if detail.data}{@render blocks.fields(detail.data)}{/if}
-						<!-- Enter still follows the link. -->
-						{@render actionButtons(openAsLink ? { ...detail, open: null } : detail, openAsLink ? null : lead)}
-						{#if openAsLink}
-							<a class="launcher-detail-link" href={detail.r.href} target="_blank" rel="noopener noreferrer" onmousedown={(e) => e.preventDefault()}>
-								{lead.label}
-								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
-							</a>
+			<!-- One layout for every type: the title, its facts and chips top
+			     left, the art under them, then the text; the pane on the right
+			     holds the rows, then the actions. Only the left side scrolls. -->
+			<div class="launcher-detail-split">
+				<div class="launcher-detail-main" bind:this={mainEl}>
+					<div class="launcher-detail-lead">
+						<h3 class="launcher-detail-title">
+							<!-- A feed's icon before an article's title. -->
+							{#if look === 'icon' && detail.thumbnail}<img class="launcher-detail-feed" src={detail.thumbnail} alt="" referrerpolicy="no-referrer" onerror={thumbFailed} />{/if}
+							<span>{detail.title}</span>
+						</h3>
+						{#if detail.data}
+							{@render blocks.facts(detail.data)}
+							<div class="launcher-detail-chips">{@render blocks.genres(detail.data)}</div>
+						{:else if detail.r?.subtitle}
+							<div class="launcher-detail-facts"><span>{detail.r.subtitle}</span></div>
 						{/if}
-					</aside>
-				</div>
-			{:else}
-				<div class="launcher-detail-body" class:has-art={art} class:is-photo={page} class:is-caption={caption} class:is-linked={openAsLink} class:is-hero={art?.cls === 'is-dish'}>
-					{#if caption}
-						<!-- Only this side scrolls; the card on the right stays put. -->
-						<div class="launcher-detail-story">
-							{@render stage()}
-							<div class="launcher-detail-head">
-								<h3 class="launcher-detail-title">{detail.title}</h3>
-								{#if detail.data}
-									{@render blocks.facts(detail.data)}
-									<div class="launcher-detail-chips">{@render blocks.genres(detail.data)}</div>
-								{/if}
-								{#if detail.badge}<div class="launcher-error launcher-detail-error">{detail.badge}</div>{/if}
-							</div>
-							{#if detail.loading}
-								<div class="launcher-detail-text launcher-detail-placeholder" role="status" aria-label="Loading details"><span class="launcher-skeleton-line"></span><span class="launcher-skeleton-line"></span><span class="launcher-skeleton-line is-short"></span></div>
-							{:else if detail.error}
-								<div class="launcher-error">{detail.error}</div>
-							{:else if detail.data}
-								{@render blocks.fields({ fields: detail.data.fields?.filter(isNote) })}
-								{#each DETAIL_BLOCKS.body.filter((name) => name !== 'fields' && name !== 'recipe') as name}{@render blocks[name](detail.data)}{/each}
-							{/if}
-						</div>
-					{:else}
-						{@render stage()}
-					{/if}
-					<!-- The buttons sit with the title: beside it, or under it beside the art. -->
-					<div class="launcher-detail-info">
-						<div class="launcher-detail-top">
-							{#if !caption}<div class="launcher-detail-head">
-								<h3 class="launcher-detail-title">
-									<!-- A feed's icon before an article's title. -->
-									{#if look === 'icon' && detail.thumbnail}<img class="launcher-detail-feed" src={detail.thumbnail} alt="" referrerpolicy="no-referrer" onerror={thumbFailed} />{/if}
-									{detail.title}
-								</h3>
-								{#if detail.data}
-									{@render blocks.facts(detail.data)}
-									<div class="launcher-detail-chips">{@render blocks.genres(detail.data)}</div>
-								{:else if detail.r?.subtitle}
-									<div class="launcher-detail-facts"><span>{detail.r.subtitle}</span></div>
-								{/if}
-								{#if detail.badge}<div class="launcher-error launcher-detail-error">{detail.badge}</div>{/if}
-							</div>{/if}
-							<div class="launcher-detail-actions">
-								{@render actionButtons(openAsLink ? { ...detail, open: null } : detail, openAsLink ? null : lead)}
-								{#if openAsLink}
-									<a class="launcher-detail-link" href={detail.r.href} target="_blank" rel="noopener noreferrer" onmousedown={(e) => e.preventDefault()}>
-										{lead.label}
-										<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
-									</a>
-								{/if}
-							</div>
-						</div>
-						{#if caption}
-							{#if detail.data}{@render blocks.fields({ fields: detail.data.fields?.filter((f) => !isNote(f)) })}{/if}
-						{:else if detail.loading}
+						{#if detail.badge}<div class="launcher-error launcher-detail-error">{detail.badge}</div>{/if}
+					</div>
+					{@render stage()}
+					<div class="launcher-detail-prose">
+						{#if detail.loading}
 							<div class="launcher-detail-text launcher-detail-placeholder" role="status" aria-label="Loading details"><span class="launcher-skeleton-line"></span><span class="launcher-skeleton-line"></span><span class="launcher-skeleton-line is-short"></span></div>
 						{:else if detail.error}
 							<div class="launcher-error">{detail.error}</div>
 						{:else if detail.data}
-							<!-- The reader keeps the facts line under the title, so it skips the rows. -->
-							{#each DETAIL_BLOCKS.body.filter((name) => name !== 'recipe' && !(reader && name === 'fields')) as name}{@render blocks[name](detail.data)}{/each}
+							<!-- Your own note on a bookmark reads with the text, not the rows. -->
+							{@render blocks.fields({ fields: detail.data.fields?.filter(isNote) })}
+							{#each DETAIL_BLOCKS.body.filter((name) => name !== 'fields') as name}{@render blocks[name](detail.data)}{/each}
 						{/if}
 					</div>
 				</div>
-				<!-- A recipe's ingredients and steps take the full width under the dish. -->
-				{#if detail.data}{@render blocks.recipe(detail.data)}{/if}
-			{/if}
+				<aside class="launcher-detail-side">
+					<!-- The reader keeps the facts line under the title, so it skips the rows. -->
+					{#if detail.data && !reader}{@render blocks.fields({ fields: detail.data.fields?.filter((f) => !isNote(f)) })}{/if}
+					{@render actionButtons(detail)}
+				</aside>
+			</div>
 		</div>
 	{:else}
 	<div class="launcher-scroll" id={listId} role="listbox" aria-label="Results" use:enter={back && 'is-back'}>
@@ -790,11 +725,10 @@
 
 	<!-- Footer bar: what Enter does, and where the rest of the actions live. -->
 	<div class="launcher-footer">
-		<!-- The detail view's yellow button shows what Enter does, so the footer doesn't repeat it. -->
+		<!-- The detail view's Open action carries the ↵, so the footer doesn't repeat it. -->
 		{#if detail}
 			<span class="launcher-footer-hint">
-				<!-- A photo fits the view, so there is nothing to scroll. -->
-				<Keys keys="esc" /> Back{#if !page}{' '}<Keys keys="↑ ↓" /> Scroll{/if}
+				<Keys keys="esc" /> Back{#if scrolls}{' '}<Keys keys="↑ ↓" /> Scroll{/if}
 			</span>
 			{#if panelActions.length}
 				<button type="button" class="launcher-footer-btn" aria-expanded={panelOpen} onmousedown={(e) => e.preventDefault()} onclick={onpanel}>

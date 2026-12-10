@@ -96,7 +96,7 @@ export default ({ auth, fields }) => ({
 							openLabel: 'Open in Memos',
 							detail: { uid },
 							tags: memo.tags || [],
-							meta: { progress: progressOf(memo.content), openAsLink: true }
+							meta: { progress: progressOf(memo.content) }
 						};
 					})
 				};

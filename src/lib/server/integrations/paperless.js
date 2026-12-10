@@ -66,7 +66,6 @@ export default ({ auth, fields, image, download }) => ({
 						href: `${api.base}/documents/${doc.id}/details`,
 						openLabel: 'Open in Paperless',
 						// As a photo's: Open is a link under the facts, by Download.
-						meta: { openAsLink: true },
 						detail: { id: String(doc.id) }
 					})),
 					more: `${api.base}/documents?${new URLSearchParams({ query: trimmed })}`
