@@ -3,11 +3,15 @@
 // Surfaces:
 //   - searchProviders.series — full-text search over comics, manga and book
 //     series, with their covers
+//   - details — a series' cover beside its books, year, status and how many
+//     the user has read, its writers, publisher, genres and summary
 //
 // Needs Komga 1.20 or later: that is when the REST API took X-API-Key.
 
 // Komga ids are TSIDs: letters and digits only.
 const SERIES_ID = /^[A-Za-z0-9]{1,32}$/;
+
+const STATUS = { ONGOING: 'Ongoing', ENDED: 'Ended', ABANDONED: 'Abandoned', HIATUS: 'On hiatus' };
 
 /** @type {import('./_types.js').IntegrationFile} */
 export default ({ auth, fields, image }) => ({
@@ -49,12 +53,41 @@ export default ({ auth, fields, image }) => ({
 						title: series.metadata?.title || series.name || 'Untitled',
 						subtitle: subtitleFor(series),
 						thumbnail: proxyUrl('thumbnail', series.id),
-						href: `${api.base}/series/${series.id}`
+						href: `${api.base}/series/${series.id}`,
+						openLabel: 'Open in Komga',
+						detail: { id: series.id },
+						meta: { openAsLink: true }
 					})),
 					more: `${api.base}/search?${new URLSearchParams({ q: trimmed })}`
 				};
 			}
 		}
+	},
+
+	/** A series as Komga shows it; the summary is plain text. */
+	async details({ api, params }) {
+		if (!SERIES_ID.test(params?.id || '')) return null;
+		const series = await api.get(`/api/v1/series/${params.id}`);
+		if (!series?.id) return null;
+		const meta = series.metadata || {};
+		const count = series.booksCount || 0;
+		const read = series.booksReadCount || 0;
+		const writers = (series.booksMetadata?.authors || []).filter((a) => a?.role === 'writer').map((a) => a.name);
+		return {
+			title: meta.title || series.name || 'Untitled',
+			facts: [
+				count ? `${count} book${count === 1 ? '' : 's'}` : '',
+				series.booksMetadata?.releaseDate?.slice(0, 4) || '',
+				STATUS[meta.status] || '',
+				!count || !read ? '' : read === count ? 'Read' : `${read} of ${count} read`
+			].filter(Boolean),
+			genres: (meta.genres || []).slice(0, 4),
+			fields: [
+				{ label: 'Writer', value: [...new Set(writers.filter(Boolean))].join(', ') },
+				{ label: 'Publisher', value: meta.publisher || '' }
+			].filter((f) => f.value),
+			overview: meta.summary || series.booksMetadata?.summary || ''
+		};
 	},
 
 	proxy: {

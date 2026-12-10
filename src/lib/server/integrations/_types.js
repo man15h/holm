@@ -70,6 +70,7 @@
  * @property {string} [meta.info]             A third line under a video's title, e.g. '9.2M views · 12 years ago'
  * @property {string} [meta.color]              A hex color the result's icon is tinted with (a calendar event's account)
  * @property {string} [meta.status]             Short badge, e.g. 'Available'; a type with `states` (resultTypes.js) also takes its glyph from it (`issue` Closed, `pr` Merged or Closed)
+ * @property {boolean} [meta.square]           The detail view's cover is square, not a 2:3 poster (an audiobook's)
  * @property {boolean} [meta.openAsLink]        The detail view opens `href` from a plain link, not the main button, as a split view always does (a memo)
  * @property {boolean} [meta.requested]         Asked for and not there yet: the poster shows a disabled Requested instead of `action`
  * @property {string} [meta.playOn]             The display name of the app `href` plays in (e.g. 'Jellyfin'), for the poster's source icon and the Play button

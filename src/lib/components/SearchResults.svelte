@@ -172,7 +172,7 @@
 			: page ? { src: detail.data.photo, cls: 'is-photo', alt: detail.title }
 			: look === 'hero' ? (detail.data?.backdrop ? { src: detail.data.backdrop, cls: 'is-dish', alt: '' } : null)
 			: iconOnly ? null
-			: { src: detail.thumbnail, cls: compact ? 'is-page' : 'is-poster', alt: '' }
+			: { src: detail.thumbnail, cls: compact ? 'is-page' : detail.r?.meta?.square ? 'is-poster is-square' : 'is-poster', alt: '' }
 	);
 
 	// ⌘K in the detail view lists the shown result's actions, less the one
@@ -517,7 +517,7 @@
 					</aside>
 				</div>
 			{:else}
-				<div class="launcher-detail-body" class:has-art={art} class:is-photo={page} class:is-caption={caption} class:is-hero={art?.cls === 'is-dish'}>
+				<div class="launcher-detail-body" class:has-art={art} class:is-photo={page} class:is-caption={caption} class:is-linked={openAsLink} class:is-hero={art?.cls === 'is-dish'}>
 					{#if caption}
 						<!-- Only this side scrolls; the card on the right stays put. -->
 						<div class="launcher-detail-story">

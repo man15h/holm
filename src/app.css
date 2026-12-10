@@ -1951,6 +1951,8 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-body { display: flex; gap: 24px; margin: 0 20px; }
 .launcher-detail-art { flex: 0 0 auto; align-self: flex-start; width: 128px; aspect-ratio: 2 / 3; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
 .launcher-detail-art.is-page { width: 200px; aspect-ratio: 3 / 4; background: #fff; }
+/* An audiobook's cover is square. */
+.launcher-detail-art.is-square { width: 168px; aspect-ratio: 1; }
 .launcher-detail-art.is-page img { object-fit: contain; object-position: top; }
 .launcher-detail-art.is-dish { width: 200px; aspect-ratio: 4 / 3; }
 /* A recipe's dish runs across the top, the title under it. */
@@ -2004,6 +2006,10 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-body.has-art .launcher-detail-actions { align-items: flex-start; }
 .launcher-detail-body.has-art .launcher-detail-actions .launcher-detail-buttons { justify-content: flex-start; }
 .launcher-detail-body.has-art .launcher-detail-actions .launcher-detail-refused { text-align: left; }
+/* A cover whose view opens its app from a link (a book) keeps the link at
+   the top right, so the facts and rows have the width. */
+.launcher-detail-body.has-art.is-linked:not(.is-photo) .launcher-detail-top { flex-direction: row; }
+.launcher-detail-body.has-art.is-linked:not(.is-photo) .launcher-detail-actions { align-items: flex-end; padding-top: 4px; }
 /* Detail views share the Configure modal's type steps: 0.85rem text, 0.8rem
    rows, 0.75rem meta and buttons, 0.7rem small print (comments, alerts),
    0.65rem uppercase headings. Only the title and the reader run larger. */
@@ -2051,6 +2057,8 @@ body.search-active .launcher-host { z-index: 40; }
 	.launcher-detail-actions { align-items: flex-start; }
 	.launcher-detail-actions .launcher-detail-buttons { justify-content: flex-start; }
 	.launcher-detail-actions .launcher-detail-refused { text-align: left; }
+	.launcher-detail-body.has-art.is-linked:not(.is-photo) .launcher-detail-top { flex-direction: column; }
+	.launcher-detail-body.has-art.is-linked:not(.is-photo) .launcher-detail-actions { align-items: flex-start; padding-top: 0; }
 	.launcher-detail-body { flex-direction: column; gap: 16px; margin: 0 14px; }
 	.launcher-detail-art.is-poster { width: 108px; }
 	/* A page or a photo centres above the title, as a document app shows its page. */
