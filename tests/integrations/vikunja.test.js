@@ -198,7 +198,7 @@ test('a refusing server names the missing write scope, a dead one the connection
 	assert.equal(dead.calls.length, 0);
 });
 
-test('a task opens with its facts: identifier, dates, due warning, people', async () => {
+test('a task opens with its identifier as a fact, the rest as rows: state, due warning, people, labels', async () => {
 	const v = fakeVikunja({
 		task: {
 			id: 8,
@@ -221,22 +221,20 @@ test('a task opens with its facts: identifier, dates, due warning, people', asyn
 	const d = await vikunja.details({ config: config('t-detail'), params: { id: '8' }, fetch: v.fetch });
 	assert.equal(v.calls[0].path, '/api/v1/tasks/8');
 	assert.equal(d.title, 'Renovate the shed');
-	assert.deepEqual(d.facts, [
-		'#8',
-		'Work',
-		`Done ${shortDate(iso(2026, 11, 3))}`,
-		{ text: `Due ${shortDate(day(-3))}, 3 days late`, warn: true },
-		{ text: 'Urgent', color: '#ef4444' },
-		'60% done'
+	assert.deepEqual(d.facts, ['#8']);
+	assert.deepEqual(d.fields, [
+		{ label: 'Project', value: 'Work' },
+		{ label: 'State', value: `Done ${shortDate(iso(2026, 11, 3))}` },
+		{ label: 'Priority', value: 'Urgent', color: '#ef4444' },
+		{ label: 'Due', value: '3 days ago', title: new Date(day(-3)).toLocaleDateString('en', { dateStyle: 'full' }), warn: true },
+		{ label: 'Assignees', chips: [{ text: 'Mia Pawellek', initials: 'MP' }] },
+		{ label: 'Labels', chips: [
+			{ text: 'garden', color: '#0f0f0f' },
+			{ text: 'shed', color: '#e8445a' },
+			{ text: 'autumn', color: null },
+			{ text: 'plain', color: null }
+		] }
 	]);
-	assert.deepEqual(d.chips, [
-		{ text: 'garden', color: '#0f0f0f' },
-		{ text: 'shed', color: '#e8445a' },
-		{ text: 'autumn', color: null },
-		{ text: 'plain', color: null },
-		{ text: 'Mia Pawellek', initials: 'MP' }
-	]);
-	assert.equal(d.fields, undefined);
 	assert.equal(d.markdown, 'Paint it **green**.');
 
 	// A task without any of the optional bits opens without empty rows.
@@ -245,8 +243,8 @@ test('a task opens with its facts: identifier, dates, due warning, people', asyn
 		projects: [{ id: 1, title: 'Inbox' }]
 	});
 	const d2 = await vikunja.details({ config: config('t-bare'), params: { id: '2' }, fetch: bare.fetch });
-	assert.deepEqual(d2.facts, ['Inbox']);
-	assert.deepEqual(d2.chips, []);
+	assert.deepEqual(d2.facts, []);
+	assert.deepEqual(d2.fields, [{ label: 'Project', value: 'Inbox' }, { label: 'State', value: 'Open' }]);
 });
 
 test('a detail request with anything but a task id reads as nothing', async () => {

@@ -1,5 +1,5 @@
 // Unit tests for src/lib/server/integrations/plane.js: a work item opens
-// with its facts on one line under the title and chips under that.
+// with its key and update time under the title, and the rest as rows.
 // Run: npm test
 
 import { test } from 'node:test';
@@ -28,10 +28,8 @@ function dateIn(offset) {
 	d.setDate(d.getDate() + offset);
 	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
-function shortDate(date) {
-	const d = new Date(`${date}T00:00:00`);
-	const year = d.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' };
-	return d.toLocaleDateString('en', { day: 'numeric', month: 'short', ...year });
+function fullDate(date) {
+	return new Date(`${date}T00:00:00`).toLocaleDateString('en', { dateStyle: 'full' });
 }
 
 // A fake Plane answering the work item and, when it has one, its parent.
@@ -63,38 +61,36 @@ const item = (extra = {}) => ({
 	...extra
 });
 
-test('a work item opens with its facts on one line and chips under it', async () => {
-	const p = fakePlane(item({ parent: { id: PARENT, project_id: PROJECT } }), { id: PARENT, name: 'Site relaunch', sequence_id: 40, project: { identifier: 'WEB' } });
+test('a work item opens with its key and update time as facts, the rest as rows', async () => {
+	const it = item({ parent: { id: PARENT, project_id: PROJECT } });
+	const p = fakePlane(it, { id: PARENT, name: 'Site relaunch', sequence_id: 40, project: { identifier: 'WEB' } });
 	const d = await plane.details({ config, params: { project: PROJECT, item: ITEM }, fetch: p.fetch });
 	assert.equal(d.title, 'Redesign the pricing page');
-	assert.deepEqual(d.facts, [
-		'WEB-42',
-		'Website',
-		{ text: 'In Progress', color: '#f59e0b' },
-		{ text: 'High', color: '#f97316' },
-		{ text: `Due ${shortDate(dateIn(5))}`, warn: false },
-		'Updated 3 h ago'
+	assert.deepEqual(d.facts, ['WEB-42', { label: 'Updated', at: it.updated_at }]);
+	assert.deepEqual(d.fields, [
+		{ label: 'Project', value: 'Website (WEB)' },
+		{ label: 'State', value: 'In Progress', color: '#f59e0b' },
+		{ label: 'Priority', value: 'High', color: '#f97316' },
+		{ label: 'Assignees', chips: [{ text: 'Maya Rao', initials: 'MR' }, { text: 'leo', initials: 'L' }] },
+		{ label: 'Labels', chips: [{ text: 'Design', color: '#a855f7' }, { text: 'Odd', color: null }] },
+		{ label: 'Due', value: 'In 5 days', title: fullDate(dateIn(5)), warn: false },
+		{ label: 'Parent', value: 'WEB-40 · Site relaunch' }
 	]);
-	assert.deepEqual(d.chips, [
-		{ text: 'Design', color: '#a855f7' },
-		{ text: 'Odd', color: null },
-		{ text: 'Maya Rao', initials: 'MR' },
-		{ text: 'leo', initials: 'L' },
-		{ label: 'Parent', text: 'WEB-40 Site relaunch' }
-	]);
-	assert.equal(d.fields, undefined);
+	assert.equal(d.chips, undefined);
 	assert.equal(d.html, '<p>Split it into three cards.</p>');
+	// The fake has no comments to give: the view opens without them.
+	assert.deepEqual(d.comments, []);
 });
 
-test('an overdue date reads in red with how late it is; an item with nothing optional has no chips', async () => {
+test('an overdue date reads in red with how late it is; an item with nothing optional has no rows', async () => {
 	const late = fakePlane(item({ target_date: dateIn(-3) }));
 	const d = await plane.details({ config, params: { project: PROJECT, item: ITEM }, fetch: late.fetch });
-	assert.deepEqual(d.facts[4], { text: `Due ${shortDate(dateIn(-3))}, 3 days late`, warn: true });
+	assert.deepEqual(d.fields.find((f) => f.label === 'Due'), { label: 'Due', value: '3 days ago', title: fullDate(dateIn(-3)), warn: true });
 
 	const bare = fakePlane({ id: ITEM, name: 'x', project: {}, description_html: '<p></p>' });
 	const d2 = await plane.details({ config, params: { project: PROJECT, item: ITEM }, fetch: bare.fetch });
 	assert.deepEqual(d2.facts, []);
-	assert.deepEqual(d2.chips, []);
+	assert.deepEqual(d2.fields, []);
 	assert.equal(d2.html, '');
 });
 

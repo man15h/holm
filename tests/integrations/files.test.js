@@ -161,12 +161,13 @@ test('immich: a photo opens whole, with place, people and Download original', as
 	const d = await immich.details({ config: { url: 'https://photos.example', apiKey: 'k' }, params: { id }, fetch });
 	assert.equal(d.photo, `/api/integrations/immich/proxy/thumbnail/${id}?size=preview`);
 	assert.equal(d.video, undefined);
-	assert.deepEqual(d.facts, [{ label: 'Taken', at: '2025-07-14T07:42:10.000Z' }]);
-	assert.deepEqual(d.fields.map((f) => [f.label, f.value.replace(/\s/g, ' ')]), [
-		['Place', 'Lauterbrunnen, Switzerland'],
-		['File', 'JPEG · 4.1 MB']
+	// Headed by the day it was taken, in the clock where it was taken, as Photos apps do.
+	assert.equal(d.title, 'Mon, Jul 14, 2025');
+	assert.deepEqual(d.facts, ['7:42 AM']);
+	assert.deepEqual(d.fields.map((f) => [f.label, f.value, f.note.map((n) => n.replace(/\s/g, ' '))]), [
+		['Place', 'Lauterbrunnen', ['Switzerland']],
+		['File', 'IMG_4012.jpg', ['12 MP', '4032 × 3024', '4.1 MB']]
 	]);
-	assert.equal(d.fields.find((f) => f.label === 'File').note, '12 MP · 4032 × 3024');
 	assert.deepEqual(d.fields.map((f) => f.icon), ['place', 'file']);
 	assert.deepEqual(d.people, ['Maya Rao', 'Leo Rao']);
 	assert.equal(d.download.href, `/api/integrations/immich/proxy/original/${id}`);
@@ -190,8 +191,8 @@ test('immich: a video plays, with its length, and an upright one reads tall', as
 	});
 	const d = await immich.details({ config: { url: 'https://photos.example', apiKey: 'k' }, params: { id }, fetch });
 	assert.equal(d.video, `/api/integrations/immich/proxy/video/${id}`);
-	assert.deepEqual(d.facts, [{ label: 'Taken', at: '2025-07-14T05:42:10.000Z' }, '1:05']);
-	assert.match(d.fields.find((f) => f.label === 'File').note, /1080 × 1920/);
+	assert.deepEqual(d.facts, ['7:42 AM', '1:05']);
+	assert.ok(d.fields.find((f) => f.label === 'File').note.includes('1080 × 1920'));
 });
 
 test('immich: the video proxy passes Range on to the playback file', async () => {
