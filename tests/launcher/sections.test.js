@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { arrangePlainSearch, arrangeProviderSections, capSection, holdsEvery, holdsPhrase, topHit } from '../../src/lib/launcher/sections.js';
+import { arrangePlainSearch, arrangeProviderSections, capSection, holdsEvery, holdsPhrase, selectionStops, stepAlong, topHit } from '../../src/lib/launcher/sections.js';
 
 const section = (id, kind, items, extra = {}) => ({ id, label: id, layout: 'poster', kind, loading: false, error: '', items, ...extra });
 const title = (key, tmdb, extra = {}) => ({ key, tmdb, showDetail: () => {}, ...extra });
@@ -158,4 +158,49 @@ test('Thingport rows sit after bookmarks and before media: models, collections, 
 		section('p-bookmarks', 'bookmark', [{ key: 'b' }])
 	]);
 	assert.deepEqual(out.map((s) => s.id), ['p-bookmarks', 'p-models', 'p-collections', 'p-tags', 'p-media', 'p-photos']);
+});
+
+test('pictures lead a files section as one row: up to six tiles, the last "+N more"', () => {
+	const pic = (n) => ({ key: `i${n}`, tile: true });
+	const file = (n) => ({ key: `f${n}` });
+	const more = { key: 'more', more: true };
+	const tilesMore = { key: 'tiles', title: 'More in Files', more: true, tile: true };
+	const files = (items, extra) => section('p-files', 'file', items, { layout: 'list', max: 6, moreItems: [more], tilesMore, ...extra });
+	// Sent mixed, the pictures come first.
+	assert.deepEqual(capSection(files([file(1), pic(1), file(2), pic(2)])).items.map((i) => i.key), ['i1', 'i2', 'f1', 'f2']);
+	// Six fit; a seventh makes the sixth tile "+2 more", which searches the app alone.
+	assert.equal(capSection(files([1, 2, 3, 4, 5, 6].map(pic))).items.length, 6);
+	const cut = capSection(files([1, 2, 3, 4, 5, 6, 7].map(pic).concat(file(1))));
+	assert.deepEqual(cut.items.map((i) => i.key), ['i1', 'i2', 'i3', 'i4', 'i5', 'tiles', 'f1']);
+	assert.deepEqual([cut.items[5].title, cut.items[5].count], ['More in Files', 2]);
+	// The rows are cut apart from the tiles.
+	assert.deepEqual(capSection(files([pic(1), ...[1, 2, 3, 4, 5, 6, 7].map(file)])).items.map((i) => i.key), ['i1', 'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'more']);
+	// Scoped to the app, every picture shows.
+	assert.equal(capSection(files([1, 2, 3, 4, 5, 6, 7].map(pic), { wrap: true, max: 24 })).items.length, 7);
+});
+
+test('↑↓ take a row of tiles as one stop, entered at its first; ←→ move along it', () => {
+	const sections = [
+		section('docs', 'document', [{ key: 'd1' }], { layout: 'list' }),
+		section('files', 'file', [{ key: 'i1', tile: true }, { key: 'i2', tile: true }, { key: 'i3', tile: true }, { key: 'f1' }], { layout: 'list' }),
+		section('photos', 'photo', [{ key: 'p1' }, { key: 'p2' }], { layout: 'grid' })
+	];
+	assert.deepEqual(selectionStops(sections), [['d1'], ['i1', 'i2', 'i3'], ['f1'], ['p1'], ['p2']]);
+	assert.equal(stepAlong(sections, 'i1', 1), 'i2');
+	assert.equal(stepAlong(sections, 'i2', -1), 'i1');
+	// Past either end, and off a row of tiles, the arrow is the caret's again.
+	assert.equal(stepAlong(sections, 'i3', 1), null);
+	assert.equal(stepAlong(sections, 'i1', -1), null);
+	assert.equal(stepAlong(sections, 'f1', 1), null);
+	assert.equal(stepAlong(sections, 'p1', 1), null);
+});
+
+test('a picture and a folder sort with the files, above bookmarks', () => {
+	const out = arrangeProviderSections([
+		section('p-links', 'bookmark', [{ key: 'b' }]),
+		section('p-cloud', 'image', [{ key: 'i' }]),
+		section('p-share', 'folder', [{ key: 'f' }]),
+		section('p-docs', 'document', [{ key: 'd' }])
+	]);
+	assert.deepEqual(out.map((s) => s.id), ['p-docs', 'p-cloud', 'p-share', 'p-links']);
 });

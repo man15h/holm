@@ -11,7 +11,7 @@
 	//
 	// sections: [{ id, label, layout: 'list'|'grid'|'poster'|'tracks', loading, error, items, icon?, iconStyle?,
 	//             wrap?, note?, failed?: [{ id, appName, icon, iconStyle, error, configure? }] }]
-	// item:     { key, title, subtitle?, accessory?, appIcon?, svg?, thumbnail?, kind?, color?, badge?, play?,
+	// item:     { key, title, subtitle?, accessory?, appIcon?, svg?, thumbnail?, kind?, color?, badge?, play?, tile?,
 	//             iconStyle?, play?: { run }, request?: { label, busy, run }, actions: [{ label, hint?, run }],
 	//             answer?: { from: { value, label }, to: { value, label }, also?: [{ value, label }] } }
 	let {
@@ -603,7 +603,6 @@
 	{:else}
 	<div class="launcher-scroll" id={listId} role="listbox" aria-label="Results" use:enter={back && 'is-back'}>
 		{#each sections as section (section.id)}
-			{@const isSideways = ['poster', 'video', 'grid'].includes(section.layout) && !section.wrap}
 			{#if section.failed}
 				<!-- Apps that couldn't search: one dim line each, below everything. -->
 				<div class="launcher-section" role="group" aria-label="Apps that couldn’t search">
@@ -635,69 +634,117 @@
 					{:else if section.note}
 						<div class="launcher-empty">{section.note}</div>
 					{/if}
-					<div class={section.layout === 'grid' ? 'launcher-grid' : section.layout === 'poster' ? 'launcher-posters' : section.layout === 'tracks' ? 'launcher-tracks' : section.layout === 'video' ? 'launcher-videos' : section.layout === 'answer' ? 'launcher-answers' : 'launcher-rows'} class:is-wrapped={section.wrap} class:is-sideways={isSideways} use:sideways>
-						{#if section.skeleton}
-							{#each [0, 1, 2] as n}
-								<div class="launcher-item is-video is-skeleton" aria-hidden="true">
-									<div class="launcher-thumb-wrap launcher-skeleton-block"></div>
-									<span class="launcher-skeleton-line"></span>
-									<span class="launcher-skeleton-line is-short"></span>
-								</div>
-							{/each}
-						{/if}
-						{#each section.items as item, i (item.key)}
-							{@const isSel = item.key === selectedKey}
-							<!-- Keyboard lives on the search input (combobox + aria-activedescendant). -->
-							<!-- svelte-ignore a11y_click_events_have_key_events -->
-							<div
-								id="{listId}-{item.key}"
-								role="option"
-								aria-selected={isSel}
-								aria-label={section.layout === 'list' ? undefined : item.answer ? `${item.answer.from.value} = ${[item.answer.to, ...(item.answer.also || [])].map((r) => r.value).join(' = ')}` : [item.title, item.subtitle, item.badge].filter(Boolean).join(', ')}
-								tabindex="-1"
-								class="launcher-item {section.layout === 'grid' ? 'is-tile' : section.layout === 'poster' ? 'is-poster' : section.layout === 'tracks' ? 'is-track' : section.layout === 'video' ? 'is-video' : section.layout === 'answer' ? 'is-answer' : 'is-row'}"
-								class:is-selected={isSel}
-								use:scrollIntoView={isSel}
-								use:enter={!back && 'is-rising'}
-								style:--i={Math.min(i, 5)}
-								onpointermove={() => { if (!isSel) onselect(item.key); }}
-								onmousedown={(e) => e.preventDefault()}
-								onclick={(e) => onrun(item, e)}
-								onauxclick={(e) => { if (e.button === 1) { e.preventDefault(); onrun(item, e); } }}
-							>
-								{#if item.answer}
-									<!-- Instant answer: the question on the left, the answer on the right. -->
-									<div class="launcher-answer-side">
-										<span class="launcher-answer-value">{item.answer.from.value}</span>
-										<span class="launcher-answer-label">{item.answer.from.label}</span>
+					<!-- A list section's pictures lead as one row of tiles (capSection). -->
+					{#each section.layout === 'list' && section.items.some((i) => i.tile) ? [{ layout: 'grid', items: section.items.filter((i) => i.tile) }, { layout: 'list', items: section.items.filter((i) => !i.tile) }].filter((g) => g.items.length) : [{ layout: section.layout, items: section.items }] as group}
+					{@const layout = group.layout}
+						<div class={layout === 'grid' ? 'launcher-grid' : layout === 'poster' ? 'launcher-posters' : layout === 'tracks' ? 'launcher-tracks' : layout === 'video' ? 'launcher-videos' : layout === 'answer' ? 'launcher-answers' : 'launcher-rows'} class:is-wrapped={section.wrap} class:is-sideways={['poster', 'video', 'grid'].includes(layout) && !section.wrap} use:sideways>
+							{#if section.skeleton}
+								{#each [0, 1, 2] as n}
+									<div class="launcher-item is-video is-skeleton" aria-hidden="true">
+										<div class="launcher-thumb-wrap launcher-skeleton-block"></div>
+										<span class="launcher-skeleton-line"></span>
+										<span class="launcher-skeleton-line is-short"></span>
 									</div>
-									<svg class="launcher-answer-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-									<div class="launcher-answer-results">
-										{#each [item.answer.to, ...(item.answer.also || [])] as result, j}
-											<!-- Each value copies itself; the card copies the first. -->
-											<button
-												type="button"
-												tabindex="-1"
-												class="launcher-answer-side launcher-answer-copy"
-												class:is-copied={answerCopied === j}
-												title="Copy {result.value}"
-												onclick={(e) => { e.stopPropagation(); oncopyanswer(item, j); }}
-											>
-												<span class="launcher-answer-value is-result">{result.value}</span>
-												<span class="launcher-answer-label">{answerCopied === j ? '✓ Copied' : result.label}</span>
-											</button>
-										{/each}
-									</div>
-								{:else if section.layout === 'tracks'}
-									<!-- Music: small square cover, title over details. -->
-									<div class="launcher-icon-box launcher-track-art">
-										{#if item.more}
-											<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">{@html item.svg}</svg>
-										{:else}
-											<svg class="launcher-thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultIcon(item.kind, item.status)}</svg>
+								{/each}
+							{/if}
+							{#each group.items as item, i (item.key)}
+								{@const isSel = item.key === selectedKey}
+								<!-- Keyboard lives on the search input (combobox + aria-activedescendant). -->
+								<!-- svelte-ignore a11y_click_events_have_key_events -->
+								<div
+									id="{listId}-{item.key}"
+									role="option"
+									aria-selected={isSel}
+									aria-label={layout === 'list' ? undefined : item.answer ? `${item.answer.from.value} = ${[item.answer.to, ...(item.answer.also || [])].map((r) => r.value).join(' = ')}` : [item.title, item.subtitle, item.badge].filter(Boolean).join(', ')}
+									tabindex="-1"
+									class="launcher-item {layout === 'grid' ? 'is-tile' : layout === 'poster' ? 'is-poster' : layout === 'tracks' ? 'is-track' : layout === 'video' ? 'is-video' : layout === 'answer' ? 'is-answer' : 'is-row'}"
+									class:is-selected={isSel}
+									use:scrollIntoView={isSel}
+									use:enter={!back && 'is-rising'}
+									style:--i={Math.min(i, 5)}
+									onpointermove={() => { if (!isSel) onselect(item.key); }}
+									onmousedown={(e) => e.preventDefault()}
+									onclick={(e) => onrun(item, e)}
+									onauxclick={(e) => { if (e.button === 1) { e.preventDefault(); onrun(item, e); } }}
+								>
+									{#if item.answer}
+										<!-- Instant answer: the question on the left, the answer on the right. -->
+										<div class="launcher-answer-side">
+											<span class="launcher-answer-value">{item.answer.from.value}</span>
+											<span class="launcher-answer-label">{item.answer.from.label}</span>
+										</div>
+										<svg class="launcher-answer-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+										<div class="launcher-answer-results">
+											{#each [item.answer.to, ...(item.answer.also || [])] as result, j}
+												<!-- Each value copies itself; the card copies the first. -->
+												<button
+													type="button"
+													tabindex="-1"
+													class="launcher-answer-side launcher-answer-copy"
+													class:is-copied={answerCopied === j}
+													title="Copy {result.value}"
+													onclick={(e) => { e.stopPropagation(); oncopyanswer(item, j); }}
+												>
+													<span class="launcher-answer-value is-result">{result.value}</span>
+													<span class="launcher-answer-label">{answerCopied === j ? '✓ Copied' : result.label}</span>
+												</button>
+											{/each}
+										</div>
+									{:else if layout === 'tracks'}
+										<!-- Music: small square cover, title over details. -->
+										<div class="launcher-icon-box launcher-track-art">
+											{#if item.more}
+												<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">{@html item.svg}</svg>
+											{:else}
+												<svg class="launcher-thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultIcon(item.kind, item.status)}</svg>
+												{#if item.thumbnail}
+													<img class="is-loading" use:thumbLoading src={item.thumbnail} alt="" loading="lazy" referrerpolicy="no-referrer" onerror={thumbFailed} />
+												{/if}
+												{#if item.play}
+													<button
+														type="button"
+														class="launcher-art-action"
+														tabindex="-1"
+														aria-label="Play {item.title}"
+														onmousedown={(e) => e.preventDefault()}
+														onclick={(e) => { e.stopPropagation(); item.play.run(); }}
+													>
+														<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
+													</button>
+												{/if}
+											{/if}
+										</div>
+										<span class="launcher-text">
+											<span class="launcher-title">{item.title}</span>
+											<!-- An album or playlist that couldn't load says so in place of its details. -->
+											{#if item.badge}<span class="launcher-subtitle is-error">{item.badge}</span>
+											{:else if item.subtitle}<span class="launcher-subtitle">{item.subtitle}</span>{/if}
+										</span>
+									{:else if item.more && layout !== 'list'}
+										<!-- A row of tiles ends on "+3 more", named under it like the rest. -->
+										<div class="launcher-thumb-wrap launcher-more">{item.count ? `+${item.count} more` : item.title}</div>
+										{#if item.count}
+											<div class="launcher-poster-title">{item.title}</div>
+											{#if item.subtitle}<div class="launcher-poster-sub">{item.subtitle}</div>{/if}
+										{/if}
+									{:else if layout === 'video'}
+										<!-- Video: 16:9 thumbnail with its length, title, channel, then views and age. -->
+										<div class="launcher-thumb-wrap">
+											<svg class="launcher-thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>
 											{#if item.thumbnail}
 												<img class="is-loading" use:thumbLoading src={item.thumbnail} alt="" loading="lazy" referrerpolicy="no-referrer" onerror={thumbFailed} />
 											{/if}
+											{#if item.duration}<span class="launcher-duration">{item.duration}</span>{/if}
+										</div>
+										<div class="launcher-poster-title">{item.title}</div>
+										{#if item.subtitle}<div class="launcher-poster-sub">{item.subtitle}</div>{/if}
+										{#if item.info}<div class="launcher-poster-sub">{item.info}</div>{/if}
+									{:else if layout === 'grid' || layout === 'poster'}
+										<div class="launcher-thumb-wrap">
+											{#if item.thumbnail}
+												<img class="is-loading" use:thumbLoading src={item.thumbnail} alt="" loading="lazy" referrerpolicy="no-referrer" onerror={thumbFailed} />
+											{/if}
+											<svg class="launcher-thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultIcon(item.kind, item.status)}</svg>
 											{#if item.play}
 												<button
 													type="button"
@@ -709,107 +756,68 @@
 												>
 													<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
 												</button>
+											{:else if item.request}
+												<button
+													type="button"
+													class="launcher-request"
+													class:is-busy={item.request.busy}
+													class:is-done={item.request.done}
+													use:landed={item.request.done}
+													tabindex="-1"
+													disabled={item.request.busy || item.request.done}
+													onmousedown={(e) => e.preventDefault()}
+													onclick={(e) => { e.stopPropagation(); item.request.run?.(); }}
+												>
+													{#if item.request.busy}
+														<span class="launcher-spinner" aria-hidden="true"></span>
+													{:else if item.request.done}
+														<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+													{:else}
+														<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+													{/if}
+													{item.request.busy ? 'Requesting' : item.request.label}
+												</button>
 											{/if}
+											{#if item.badge}<span class="launcher-badge">{item.badge}</span>{/if}
+											{#if item.source}<span class="launcher-source is-{item.source.style}" title={item.source.name}><img src={item.source.icon} alt={item.source.name} onerror={(e) => sourceIconFailed(e, item.source.fallback)} /></span>{/if}
+										</div>
+										{#if layout === 'poster' || item.tile}
+											<div class="launcher-poster-title">{item.title}</div>
+											{#if item.subtitle}<div class="launcher-poster-sub">{item.subtitle}</div>{/if}
 										{/if}
-									</div>
-									<span class="launcher-text">
-										<span class="launcher-title">{item.title}</span>
-										<!-- An album or playlist that couldn't load says so in place of its details. -->
-										{#if item.badge}<span class="launcher-subtitle is-error">{item.badge}</span>
-										{:else if item.subtitle}<span class="launcher-subtitle">{item.subtitle}</span>{/if}
-									</span>
-								{:else if item.more && section.layout !== 'list'}
-									<div class="launcher-thumb-wrap launcher-more">{item.title}</div>
-								{:else if section.layout === 'video'}
-									<!-- Video: 16:9 thumbnail with its length, title, channel, then views and age. -->
-									<div class="launcher-thumb-wrap">
-										<svg class="launcher-thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>
-										{#if item.thumbnail}
-											<img class="is-loading" use:thumbLoading src={item.thumbnail} alt="" loading="lazy" referrerpolicy="no-referrer" onerror={thumbFailed} />
-										{/if}
-										{#if item.duration}<span class="launcher-duration">{item.duration}</span>{/if}
-									</div>
-									<div class="launcher-poster-title">{item.title}</div>
-									{#if item.subtitle}<div class="launcher-poster-sub">{item.subtitle}</div>{/if}
-									{#if item.info}<div class="launcher-poster-sub">{item.info}</div>{/if}
-								{:else if section.layout === 'grid' || section.layout === 'poster'}
-									<div class="launcher-thumb-wrap">
-										{#if item.thumbnail}
-											<img class="is-loading" use:thumbLoading src={item.thumbnail} alt="" loading="lazy" referrerpolicy="no-referrer" onerror={thumbFailed} />
-										{/if}
-										<svg class="launcher-thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultIcon(item.kind, item.status)}</svg>
-										{#if item.play}
-											<button
-												type="button"
-												class="launcher-art-action"
-												tabindex="-1"
-												aria-label="Play {item.title}"
-												onmousedown={(e) => e.preventDefault()}
-												onclick={(e) => { e.stopPropagation(); item.play.run(); }}
-											>
-												<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
-											</button>
-										{:else if item.request}
-											<button
-												type="button"
-												class="launcher-request"
-												class:is-busy={item.request.busy}
-												class:is-done={item.request.done}
-												use:landed={item.request.done}
-												tabindex="-1"
-												disabled={item.request.busy || item.request.done}
-												onmousedown={(e) => e.preventDefault()}
-												onclick={(e) => { e.stopPropagation(); item.request.run?.(); }}
-											>
-												{#if item.request.busy}
-													<span class="launcher-spinner" aria-hidden="true"></span>
-												{:else if item.request.done}
-													<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-												{:else}
-													<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-												{/if}
-												{item.request.busy ? 'Requesting' : item.request.label}
-											</button>
-										{/if}
-										{#if item.badge}<span class="launcher-badge">{item.badge}</span>{/if}
-										{#if item.source}<span class="launcher-source is-{item.source.style}" title={item.source.name}><img src={item.source.icon} alt={item.source.name} onerror={(e) => sourceIconFailed(e, item.source.fallback)} /></span>{/if}
-									</div>
-									{#if section.layout === 'poster'}
-										<div class="launcher-poster-title">{item.title}</div>
-										{#if item.subtitle}<div class="launcher-poster-sub">{item.subtitle}</div>{/if}
-									{/if}
-								{:else}
-									<span class="launcher-icon">
-										{#if item.appIcon !== undefined}
-											<AppIcon icon={item.appIcon} name={item.appName || item.title} size="w-[18px] h-[18px]" wrapSize="w-7 h-7" iconStyle={item.iconStyle || 'colored'} wrap />
-										{:else if item.thumbnail}
-											<span class="launcher-icon-box">
-												<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultIcon(item.kind, item.status)}</svg>
-												<img class="is-loading" use:thumbLoading src={item.thumbnail} alt="" loading="lazy" referrerpolicy="no-referrer" onerror={thumbFailed} />
-											</span>
-										{:else}
-											<span class="launcher-icon-box" style:color={item.color}>
-												<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">{@html item.svg || resultIcon(item.kind, item.status)}</svg>
-											</span>
-										{/if}
-									</span>
-									<span class="launcher-text">
-										<span class="launcher-title">{item.title}</span>
-										{#if item.subtitle}<span class="launcher-subtitle">{item.subtitle}</span>{/if}
-									</span>
-									{#if item.progress}<span class="launcher-progress" class:is-done={item.progress.done === item.progress.total}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></svg>{item.progress.done}/{item.progress.total} done</span>{/if}
-									{#if item.tags?.length}
-										<span class="launcher-tags">
-											{#each item.tags.slice(0, 3) as tag}<span class="launcher-tag">{tag}</span>{/each}
+									{:else}
+										<span class="launcher-icon">
+											{#if item.appIcon !== undefined}
+												<AppIcon icon={item.appIcon} name={item.appName || item.title} size="w-[18px] h-[18px]" wrapSize="w-7 h-7" iconStyle={item.iconStyle || 'colored'} wrap />
+											{:else if item.thumbnail}
+												<span class="launcher-icon-box">
+													<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultIcon(item.kind, item.status)}</svg>
+													<img class="is-loading" use:thumbLoading src={item.thumbnail} alt="" loading="lazy" referrerpolicy="no-referrer" onerror={thumbFailed} />
+												</span>
+											{:else}
+												<span class="launcher-icon-box" style:color={item.color}>
+													<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">{@html item.svg || resultIcon(item.kind, item.status)}</svg>
+												</span>
+											{/if}
 										</span>
+										<span class="launcher-text">
+											<span class="launcher-title">{item.title}</span>
+											{#if item.subtitle}<span class="launcher-subtitle">{item.subtitle}</span>{/if}
+										</span>
+										{#if item.progress}<span class="launcher-progress" class:is-done={item.progress.done === item.progress.total}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></svg>{item.progress.done}/{item.progress.total} done</span>{/if}
+										{#if item.tags?.length}
+											<span class="launcher-tags">
+												{#each item.tags.slice(0, 3) as tag}<span class="launcher-tag">{tag}</span>{/each}
+											</span>
+										{/if}
+										<!-- Outside .launcher-tags so it still shows on phones. -->
+										{#if item.badge}<span class="launcher-tag">{item.badge}</span>{/if}
+										{#if item.accessory}<span class="launcher-accessory">{item.accessory}</span>{/if}
 									{/if}
-									<!-- Outside .launcher-tags so it still shows on phones. -->
-									{#if item.badge}<span class="launcher-tag">{item.badge}</span>{/if}
-									{#if item.accessory}<span class="launcher-accessory">{item.accessory}</span>{/if}
-								{/if}
-							</div>
-						{/each}
-					</div>
+								</div>
+							{/each}
+						</div>
+					{/each}
 				</div>
 			{/if}
 		{/each}

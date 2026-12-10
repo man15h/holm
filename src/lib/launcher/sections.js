@@ -65,11 +65,49 @@ export function topHit(query, sections) {
 	return other.find((h) => words(h.item.title).join(' ') === q) || null;
 }
 
+// How many tiles a section's row of pictures holds, the "+N more" one included.
+export const TILES = 6;
+
 // The first `max` items, then the section's "More in …" cards when some were
-// cut. A section without `max` shows in full.
+// cut. A section without `max` shows in full. Pictures (`tile` in
+// resultTypes.js, marked on the item) lead as one row of their own, cut
+// apart from the rows: up to TILES, the last the section's `tilesMore`
+// with its `count` ("+3 more"), which searches the app alone. Wrapped,
+// scoped to the app, they all show.
 export function capSection(section) {
-	if (!section.max || section.items.length <= section.max) return section;
-	return { ...section, items: [...section.items.slice(0, section.max), ...(section.moreItems || [])] };
+	const tiles = section.items.filter((i) => i.tile);
+	const rows = tiles.length ? section.items.filter((i) => !i.tile) : section.items;
+	const more = section.tilesMore;
+	const cutTiles = !section.wrap && more && tiles.length > TILES;
+	const cutRows = section.max && rows.length > section.max;
+	if (!cutTiles && !cutRows && !tiles.length) return section;
+	return {
+		...section,
+		items: [
+			...(cutTiles ? [...tiles.slice(0, TILES - 1), { ...more, count: tiles.length - TILES + 1 }] : tiles),
+			...(cutRows ? [...rows.slice(0, section.max), ...(section.moreItems || [])] : rows)
+		]
+	};
+}
+
+// Where ↑↓ stops, in order: each a list of keys. A section's row of picture
+// tiles is one stop, which ←→ moves along (stepAlong); every other item is
+// a stop of its own.
+export function selectionStops(sections) {
+	const stops = [];
+	for (const s of sections) {
+		const tiles = s.items.filter((i) => i.tile).map((i) => i.key);
+		if (tiles.length) stops.push(tiles);
+		for (const i of s.items) if (!i.tile) stops.push([i.key]);
+	}
+	return stops;
+}
+
+// The key ←→ moves to from `key`, `delta` along its row of tiles. Null off
+// a row of tiles or past its end, so the arrow moves the caret as before.
+export function stepAlong(sections, key, delta) {
+	const row = selectionStops(sections).find((s) => s.length > 1 && s.includes(key));
+	return row?.[row.indexOf(key) + delta] ?? null;
 }
 
 export function arrangeProviderSections(sections) {

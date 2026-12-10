@@ -1,7 +1,8 @@
 // Nextcloud integration.
 //
 // Surfaces:
-//   - searchProviders.files — searches files via OCS Unified Search API
+//   - searchProviders.files — searches files via OCS Unified Search API;
+//     pictures come back as `image`, folders as `folder`
 //   - details — a file's type, size, day and folder; an image also whole, a
 //               file also as a download
 //   - proxy.thumbnail — the files' thumbnails, fetched with the user's app password
@@ -57,18 +58,21 @@ export default ({ auth, fields, HttpError }) => {
 					return {
 						results: entries.map((entry, i) => {
 							const { fileId, path } = entry.attributes || {};
-							// A folder opens in Nextcloud. An image opens whole, any
-							// other file as a document: its type, never its contents.
-							const folder = entry.icon === 'icon-folder';
-							const image = !!entry.thumbnailUrl && /\/filetypes\/image[.-]/.test(entry.icon || '');
-							const detail = !folder && FILE_ID.test(fileId || '') && cleanPath(path) ? { id: fileId, path } : null;
+							const kind = kindOf(entry);
+							// A folder opens in Nextcloud. A picture with a preview opens
+							// whole, any other file as a document: its type, never its contents.
+							const image = kind === 'image' && !!entry.thumbnailUrl;
+							const detail = kind !== 'folder' && FILE_ID.test(fileId || '') && cleanPath(path) ? { id: fileId, path } : null;
+							// A picture shows as a tile: its preview at the tile's size.
+							const thumb = entry.thumbnailUrl && (image ? tileSize(entry.thumbnailUrl) : entry.thumbnailUrl);
 							return {
 								id: entry.resourceUrl || String(i),
 								title: entry.title || 'Untitled',
 								subtitle: entry.subline || '',
-								thumbnail: entry.thumbnailUrl ? proxyUrl('thumbnail', btoa(entry.thumbnailUrl)) : null,
+								thumbnail: thumb ? proxyUrl('thumbnail', btoa(thumb)) : null,
 								href: entry.resourceUrl || api.base,
-								...(detail ? { detail, openLabel: 'Open in Nextcloud', meta: { kind: image ? 'file' : 'document' } } : {})
+								meta: { kind: image ? 'image' : kind === 'folder' ? 'folder' : detail ? 'document' : 'file' },
+								...(detail ? { detail, openLabel: 'Open in Nextcloud' } : {})
 							};
 						})
 					};
@@ -173,6 +177,31 @@ function davPath(config, path) {
 function prop(xml, name) {
 	const m = new RegExp(`<(?:[\\w-]+:)?${name}(?:\\s[^>]*)?>([^<]*)</`).exec(xml);
 	return m ? m[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').trim() : '';
+}
+
+const IMAGE = /\.(jpe?g|png|gif|webp|heic|heif|avif|bmp|tiff?)$/i;
+
+// Nextcloud names a folder's icon `icon-folder` and a file's by its type
+// (…/filetypes/image.svg); the extension covers a server that sends neither.
+export function kindOf(entry) {
+	const icon = entry.icon || '';
+	if (icon === 'icon-folder' || icon.includes('filetypes/folder')) return 'folder';
+	if (icon.includes('filetypes/image') || IMAGE.test(entry.title || '')) return 'image';
+	return 'file';
+}
+
+// Search sends a 32 px preview, enough for a row's icon but blurry on a
+// 96 px tile: ask for 192, for sharp screens.
+export function tileSize(url) {
+	try {
+		const u = new URL(url, 'http://relative.invalid');
+		if (!u.searchParams.has('x')) return url;
+		u.searchParams.set('x', '192');
+		u.searchParams.set('y', '192');
+		return u.origin === 'http://relative.invalid' ? u.pathname + u.search : u.href;
+	} catch {
+		return url;
+	}
 }
 
 function sameOrigin(url, base) {
