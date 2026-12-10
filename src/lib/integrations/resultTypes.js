@@ -79,7 +79,7 @@ export const RESULT_TYPES = {
 	file: { order: 1 },
 	event: {
 		icon: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 2v4"/><path d="M16 2v4"/>',
-		order: 2, detail: 'compact'
+		order: 2, detail: 'compact', split: true
 	},
 	card: {
 		icon: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 7h8"/><path d="M8 11h4"/>',
