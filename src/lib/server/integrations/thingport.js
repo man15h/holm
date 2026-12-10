@@ -4,10 +4,13 @@
 //   - searchProviders.models      — 3D models, ranked by Thingport's own search
 //   - searchProviders.collections — collections of models, from the same search; only under !tp
 //   - searchProviders.tags        — tags with their model counts, from the same search; only under !tp
+//   - details                     — a model: its picture, tags, rows and description
 //
 // All three providers read one GET /api/search response: holm queries each
 // provider separately, so they share the in-flight request instead of
 // searching three times. A read-only API token is all a search needs.
+
+import { formatDay, formatSize } from './files.js';
 
 // holm shows six rows per section; one more says whether "More in Thingport"
 // has anything to add. `limit` covers models and collections; Thingport
@@ -20,6 +23,9 @@ const SHARED_SEARCH_TTL_MS = 5000;
 // Image paths Thingport hands out for model thumbnails. The proxy only ever
 // fetches these, so a crafted URL can't reach the rest of the API.
 const IMAGE_PATH = /^(plate\/[A-Za-z0-9_-]+\/thumb\.jpg|preview-image\/[A-Za-z0-9_-]+\/file\.jpg)$/;
+
+// A model's id, as Thingport makes them.
+const MODEL_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 const searches = new Map(); // `${base}\n${token}\n${query}` → { promise, expiresAt }
 
@@ -64,7 +70,9 @@ export default ({ auth, fields }) => ({
 						title: model.title || model.name || 'Untitled model',
 						subtitle: model.category_name || '',
 						thumbnail: thumbnailUrl(model),
-						href: `${base}/models/${encodeURIComponent(model.id)}`
+						href: `${base}/models/${encodeURIComponent(model.id)}`,
+						openLabel: 'Open in Thingport',
+						...(MODEL_ID.test(String(model.id)) ? { detail: { id: String(model.id) }, meta: { openAsLink: true } } : {})
 					})),
 					more: moreUrl(base, query)
 				};
@@ -108,6 +116,37 @@ export default ({ auth, fields }) => ({
 				};
 			}
 		}
+	},
+
+	/**
+	 * A model (`{ id }`): its first gallery picture whole, else its cover;
+	 * tags; who made it, its category, licence, files and prints as rows; and
+	 * its Markdown description. Thingport counts this as a view of the model,
+	 * as it does a visit to its page.
+	 */
+	async details({ api, params }) {
+		if (!MODEL_ID.test(params?.id || '')) return null;
+		const m = await api.get(`/api/print/${params.id}`);
+		if (!m?.id) return null;
+		const plates = m.plates?.length || 0;
+		const files = [plates && `${plates} plate${plates === 1 ? '' : 's'}`, m.supporting_file_count && `${m.supporting_file_count} other file${m.supporting_file_count === 1 ? '' : 's'}`].filter(Boolean).join(' · ');
+		const source = /^https?:\/\//.test(m.source_url || '') ? m.source_url : '';
+		return {
+			title: m.title || m.name || 'Untitled model',
+			photo: thumbnailUrl({ preview_images: m.preview_images }, 'file') || thumbnailUrl(m),
+			facts: [source && { text: m.source_provider ? `From ${m.source_provider}` : 'Source', href: source }].filter(Boolean),
+			chips: (m.tags || []).filter(Boolean).map((text) => ({ text })),
+			fields: [
+				(m.author?.name || m.creator) && { label: 'By', value: m.author?.name || m.creator },
+				m.category_name && { label: 'Category', value: m.category_name },
+				m.license?.name && { label: 'Licence', value: m.license.short || m.license.name, title: m.license.name },
+				files && { label: 'Files', value: files, ...(formatSize(m.total_size) ? { note: formatSize(m.total_size) } : {}) },
+				m.print_count > 0 && { label: 'Printed', value: `${m.print_count} time${m.print_count === 1 ? '' : 's'}` },
+				m.created_at && { label: 'Added', value: formatDay(m.created_at) }
+			].filter(Boolean),
+			// Pictures in the description live behind Thingport's login: left out.
+			markdown: (m.notes || '').replace(/!\[[^\]]*\]\((?!https?:)[^)]*\)/g, '').trim() || undefined
+		};
 	},
 
 	proxy: {
@@ -158,8 +197,9 @@ function modelCount(n) {
 // first gallery image. Both come as `/plate/…?v=…` paths; the `v` stays on so
 // the browser refetches a re-rendered thumbnail. Written out rather than
 // `proxyUrl`, which encodes the id as one segment.
-function thumbnailUrl(model) {
-	const raw = model.thumb_url || model.preview_images?.[0]?.url;
+// `'file'` asks for the first gallery image whole, for the detail view.
+function thumbnailUrl(model, size) {
+	const raw = size === 'file' ? model.preview_images?.[0]?.url : model.thumb_url || model.preview_images?.[0]?.url;
 	if (!raw) return undefined;
 	const [path, search] = raw.replace(/^\/+/, '').split('?');
 	if (!IMAGE_PATH.test(path)) return undefined;
