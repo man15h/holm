@@ -11,8 +11,8 @@ import nextcloudFile from '../../src/lib/server/integrations/nextcloud.js';
 
 const nextcloud = prepare(nextcloudFile);
 
-test('only images and audio are proxied', () => {
-	for (const t of ['image/jpeg', 'image/webp', 'IMAGE/PNG', 'audio/mpeg', 'audio/flac; charset=binary', 'application/octet-stream']) {
+test('only images, audio and video are proxied', () => {
+	for (const t of ['image/jpeg', 'image/webp', 'IMAGE/PNG', 'audio/mpeg', 'audio/flac; charset=binary', 'video/mp4', 'application/octet-stream']) {
 		assert.equal(isProxiedMedia(t), true, t);
 	}
 	for (const t of ['text/html', 'text/html; charset=utf-8', 'application/json', 'application/javascript', '', null]) {

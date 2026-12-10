@@ -71,7 +71,7 @@ export default ({ auth, fields }) => ({
 	searchProviders: {
 		memos: {
 			label: 'Memos',
-			kind: 'document',
+			kind: 'note',
 			async query({ api, config, query, limit }) {
 				if (!config?.url || !config?.apiKey) return { results: [] };
 				const trimmed = (query || '').trim();
@@ -96,7 +96,7 @@ export default ({ auth, fields }) => ({
 							openLabel: 'Open in Memos',
 							detail: { uid },
 							tags: memo.tags || [],
-							meta: { progress: progressOf(memo.content) }
+							meta: { progress: progressOf(memo.content), openAsLink: true }
 						};
 					})
 				};
@@ -114,12 +114,12 @@ export default ({ auth, fields }) => ({
 		const { title } = splitSnippet(memo);
 		const progress = progressOf(memo.content);
 		const edited = memo.updateTime && formatDate(memo.updateTime) !== formatDate(memo.createTime);
+		// The breadcrumb names the app, so the facts start at the dates.
 		return {
 			title,
 			facts: [
-				'Memos',
-				memo.createTime ? `Created ${formatDate(memo.createTime)}` : '',
-				edited ? `Edited ${formatDate(memo.updateTime)}` : '',
+				memo.createTime && { label: 'Created', at: memo.createTime },
+				edited && { label: 'Edited', at: memo.updateTime },
 				progress ? `${progress.done} of ${progress.total} done` : ''
 			].filter(Boolean),
 			pinned: !!memo.pinned,

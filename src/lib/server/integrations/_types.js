@@ -70,6 +70,7 @@
  * @property {string} [meta.info]             A third line under a video's title, e.g. '9.2M views · 12 years ago'
  * @property {string} [meta.color]              A hex color the result's icon is tinted with (a calendar event's account)
  * @property {string} [meta.status]             Short badge, e.g. 'Available'; a type with `states` (resultTypes.js) also takes its glyph from it (`issue` Closed, `pr` Merged or Closed)
+ * @property {boolean} [meta.openAsLink]        The detail view opens `href` from a plain link, not the main button, as a split view always does (a memo)
  * @property {boolean} [meta.requested]         Asked for and not there yet: the poster shows a disabled Requested instead of `action`
  * @property {string} [meta.playOn]             The display name of the app `href` plays in (e.g. 'Jellyfin'), for the poster's source icon and the Play button
  * @property {string} [meta.tmdb]               '<movie|tv>:<tmdb id>' — identifies the title across providers
@@ -88,19 +89,21 @@
  * @property {string} [thumbnail]                The art beside the head blocks
  * @property {string} [backdrop]                 The wide image across the top
  * @property {string} [photo]                    A photo across the top, whole and uncropped, in place of `backdrop` and the art (Immich)
+ * @property {string} [video]                    A video that plays in place of `photo`, which becomes its poster: one of this integration's `stream` proxy handlers (Immich)
  * @property {{ href: string, name?: string, label?: string, refused?: string }} [download]  The view's Download button, first: `href` is one of this integration's `download` proxy handlers (`ctx.proxyUrl`), `name` the file name to save as when the app sends none, `label` defaults to 'Download', `refused` the line shown in its place when the app refuses the key (a 401 or 403)
  * @property {{ label: string, href: string } | null} [link]  The view's open button
  * @property {{ key: string, label: string, onLabel: string, on: boolean, params: object }[]} [toggles]  Buttons after the open buttons that switch something on or off (an article's Star and Read): a press runs `actions[key]` with `params` plus `{ on }`, the new state, and the button reads `onLabel` while on
- * @property {(string | { text: string, color?: string, warn?: boolean })[]} [facts]  facts block: short facts on one line (year, runtime); a fact as an object gets a dot in `color` (a state, a priority) or shows in red with `warn` (overdue)
+ * @property {(string | { text: string, color?: string, warn?: boolean, href?: string } | { label?: string, at: string })[]} [facts]  facts block: short facts on one line (year, runtime); an object gets a dot in `color`, red with `warn` or a link to `href`, or is a time: `at` (ISO) shows as "Edited 2 days ago", `label` first
  * @property {boolean} [pinned]                  facts block
  * @property {number|null} [rating]              facts block
  * @property {{ text: string, color?: string, initials?: string, label?: string }[]} [chips]  genres block: chips under the facts, each with a dot in `color` (a label), `initials` (a person) or a dim `label` before the text ('Parent')
  * @property {string[]} [genres]                 genres block: chips
  * @property {string[]} [people]                 genres block: names, as chips with initials (a photo's people)
- * @property {{ label: string, value?: string, color?: string, warn?: boolean, chips?: { text: string, color?: string, initials?: string }[] }[]} [fields]  fields block: a label and value grid (a work item's state, assignees)
+ * @property {{ label: string, value?: string, note?: string, icon?: string, title?: string, color?: string, warn?: boolean, chips?: { text: string, color?: string, initials?: string }[] }[]} [fields]  fields block: a label and value grid (a work item's state, assignees); `title` shows on hover, `note` as a quieter line under the value; when every row names an `icon` (FIELD_ICONS in resultTypes.js), the icons lead the rows in place of the labels (a photo's)
  * @property {string} [markdown]                 text block: a body the browser sanitizes
  * @property {string} [html]                     text block, likewise
- * @property {{ servings?: string, ingredients: ({ text: string } | { section: string })[], steps: ({ title?: string, text: string } | { section: string })[] }} [recipe]  recipe block: `servings` beside the Ingredients heading ('for 4'); a `section` entry is a heading inside the list
+ * @property {{ ingredients: ({ qty?: string, text: string } | { section: string })[], steps: ({ title?: string, text: string } | { section: string })[] }} [recipe]  recipe block: an ingredient's `qty` ("2 tbsp") leads it in bold; a `section` entry is a heading inside the list
+ * @property {{ author: string, at?: string, html: string }[]} [comments]  comments block: a thread under the text, newest first; `html` is sanitized in the browser
  * @property {{ key: string, params: object }} [checklist]  text block: its task boxes are live, and a tick runs `actions[key]` with `params` plus `{ index, checked, text }`
  * @property {string} [tagline]                  about block
  * @property {string} [overview]                 about block; its links are clickable

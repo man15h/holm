@@ -2,7 +2,7 @@
 //
 // Surfaces:
 //   - searchProviders.documents — searches documents via full-text query API
-//   - details — a document's first page, facts and tags, with Download
+//   - details — a document's file-type icon beside its facts, tags and notes, with Download
 //   - proxy.file — the document itself, as Download saves it
 
 import { fileType, formatDay } from './files.js';
@@ -11,8 +11,8 @@ import { fileType, formatDay } from './files.js';
 const DOC_ID = /^\d+$/;
 
 // Paperless gives a document's correspondent, type and tags as ids. Their
-// names are looked up per token and kept for a few minutes, so opening one
-// document after another asks for each name once.
+// names (and a tag's colour) are looked up per token and kept for a few
+// minutes, so opening one document after another asks for each once.
 const nameCache = new Map();
 const NAME_CACHE_TTL_MS = 5 * 60_000; // 5 minutes
 const NAME_CACHE_MAX = 2000;
@@ -64,6 +64,8 @@ export default ({ auth, fields, image, download }) => ({
 						thumbnail: proxyUrl('thumbnail', String(doc.id)),
 						href: `${api.base}/documents/${doc.id}/details`,
 						openLabel: 'Open in Paperless',
+						// As a photo's: Open is a link under the facts, by Download.
+						meta: { openAsLink: true },
 						detail: { id: String(doc.id) }
 					})),
 					more: `${api.base}/documents?${new URLSearchParams({ query: trimmed })}`
@@ -73,18 +75,19 @@ export default ({ auth, fields, image, download }) => ({
 	},
 
 	/**
-	 * A document: its first page, who sent it, its type, date, pages and file
-	 * type, and its tags. `page_count` is null before Paperless 2.13, so pages
-	 * drop out there. Download saves the archived PDF when Paperless made one,
-	 * else the original, the same file Paperless's own Download gives.
+	 * A document: its first page beside who sent it, its type, date, pages
+	 * and file type, its tags in their colours and its notes. `page_count` is
+	 * null before Paperless 2.13, so pages drop out there; `notes` came in
+	 * 1.16. Download saves the archived PDF when Paperless made one, else the
+	 * original, the same file Paperless's own Download gives.
 	 */
 	async details({ api, config, proxyUrl, params }) {
 		const id = String(params?.id ?? '');
 		if (!DOC_ID.test(id)) return null;
 		const doc = await api.get(`/api/documents/${id}/`);
 		const [correspondent, type, ...tags] = await Promise.all([
-			nameOf(api, config, 'correspondents', doc.correspondent),
-			nameOf(api, config, 'document_types', doc.document_type),
+			nameOf(api, config, 'correspondents', doc.correspondent).then((c) => c.name),
+			nameOf(api, config, 'document_types', doc.document_type).then((t) => t.name),
 			...(doc.tags || []).map((tag) => nameOf(api, config, 'tags', tag))
 		]);
 		const pages = doc.page_count;
@@ -92,14 +95,18 @@ export default ({ auth, fields, image, download }) => ({
 		return {
 			title: doc.title || `Document #${id}`,
 			thumbnail: proxyUrl('thumbnail', id),
+			// A photo's icon rows, each with its detail under it.
 			fields: [
-				{ label: 'From', value: correspondent },
-				{ label: 'Type', value: type },
-				{ label: 'Created', value: formatDay(doc.created) },
-				{ label: 'Pages', value: pages ? String(pages) : '' },
-				{ label: 'File', value: doc.archived_file_name ? 'PDF' : fileType(doc.mime_type, file) }
+				{ icon: 'person', label: 'From', value: correspondent },
+				{ icon: 'type', label: 'Type', value: type },
+				{ icon: 'date', label: 'Created', value: formatDay(doc.created), note: 'Date on the document' },
+				{ icon: 'page', label: 'File', value: doc.archived_file_name ? 'PDF' : fileType(doc.mime_type, file), ...(pages ? { note: `${pages} ${pages === 1 ? 'page' : 'pages'}` } : {}) }
 			].filter((f) => f.value),
-			genres: tags.filter(Boolean),
+			chips: tags.filter((tag) => tag.name).map((tag) => ({ text: tag.name, color: tag.color })),
+			comments: (Array.isArray(doc.notes) ? doc.notes : [])
+				.filter((n) => n?.note)
+				.sort((a, b) => String(b.created || '').localeCompare(String(a.created || '')))
+				.map((n) => ({ author: authorOf(n.user), at: n.created || undefined, html: escapeHtml(n.note).replace(/\n/g, '<br>') })),
 			download: { href: proxyUrl('file', id), name: file || undefined }
 		};
 	},
@@ -110,18 +117,30 @@ export default ({ auth, fields, image, download }) => ({
 	}
 });
 
-// The name of a correspondent, document type or tag, '' when it has none or
-// this token can't read it: a missing name leaves the document's view whole.
+// The name of a correspondent, document type or tag, with a tag's colour;
+// name '' when it has none or this token can't read it: a missing name
+// leaves the document's view whole.
 async function nameOf(api, config, kind, id) {
-	if (!Number.isInteger(id)) return '';
+	if (!Number.isInteger(id)) return { name: '' };
 	const key = `${config.url}:${config.token}:${kind}:${id}`;
 	const cached = nameCache.get(key);
-	if (cached && Date.now() < cached.expiresAt) return cached.name;
+	if (cached && Date.now() < cached.expiresAt) return cached.item;
 	const item = await api.get(`/api/${kind}/${id}/`).catch(() => null);
-	if (!item) return '';
+	if (!item) return { name: '' };
+	const named = { name: item.name || '', color: item.color || undefined };
 	if (nameCache.size >= NAME_CACHE_MAX) nameCache.clear();
-	nameCache.set(key, { name: item.name || '', expiresAt: Date.now() + NAME_CACHE_TTL_MS });
-	return item.name || '';
+	nameCache.set(key, { item: named, expiresAt: Date.now() + NAME_CACHE_TTL_MS });
+	return named;
+}
+
+// A note's author: Paperless 2 gives the user, 1.x only their id.
+function authorOf(user) {
+	if (!user || typeof user !== 'object') return 'Note';
+	return [user.first_name, user.last_name].filter(Boolean).join(' ') || user.username || 'Note';
+}
+
+function escapeHtml(text) {
+	return String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }
 
 // Strip <span> highlight tags from Paperless search hit highlights

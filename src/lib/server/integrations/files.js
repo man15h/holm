@@ -3,11 +3,13 @@
 
 /**
  * 'application/pdf' → 'PDF', 'image/jpeg' → 'JPEG'. A long or compound type
- * (a Word file's, octet-stream) gives way to the name's extension.
+ * (a Word file's, octet-stream) gives way to the name's extension, and so
+ * does text/plain, which would read "PLAIN": 'notes.txt' → 'TXT'.
  */
 export function fileType(mimeType, name = '') {
 	const ext = /\.([a-z0-9]{1,5})$/i.exec(name || '')?.[1].toUpperCase() || '';
 	const sub = String(mimeType || '').split(';')[0].split('/')[1] || '';
+	if (sub === 'plain') return ext || 'TXT';
 	return /^[a-z0-9]{1,5}$/i.test(sub) ? sub.toUpperCase() : ext;
 }
 
@@ -34,4 +36,9 @@ export function formatDay(iso, { time = false } = {}) {
 	if (!d || Number.isNaN(d.getTime())) return '';
 	const opts = { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' };
 	return time ? d.toLocaleString('en-US', { ...opts, hour: 'numeric', minute: '2-digit' }) : d.toLocaleDateString('en-US', opts);
+}
+
+/** 'Car service invoice.pdf' → 'Car service invoice': the File row already gives the type. */
+export function withoutExtension(name) {
+	return String(name || '').replace(/\.[a-z0-9]{1,5}$/i, '') || String(name || '');
 }

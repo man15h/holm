@@ -2,11 +2,11 @@
 //
 // Surfaces:
 //   - searchProviders.documents — searches documents by name and content
-//   - details — a document's facts and tags, with Download (Papra's API has
-//     no thumbnail or preview, so the view shows the document icon)
+//   - details — a document's file-type icon beside its facts and tags, with
+//     Download; the file itself is never shown in Holm
 //   - proxy.file — the document itself, as Download saves it
 
-import { fileType, formatDay, formatSize } from './files.js';
+import { fileType, formatDay, formatSize, withoutExtension } from './files.js';
 
 // Papra organization IDs look like org_ followed by lowercase letters and digits.
 const ORG_ID = /^org_[a-z0-9]+$/;
@@ -66,6 +66,8 @@ export default ({ auth, fields, download }) => ({
 						subtitle: formatDate(doc.documentDate) || formatDate(doc.createdAt),
 						href: `${api.base}/organizations/${org}/documents/${encodeURIComponent(doc.id)}`,
 						openLabel: 'Open in Papra',
+						// As a photo's: Open is a link under the facts, by Download.
+						meta: { openAsLink: true },
 						...(DOC_ID.test(doc.id || '') ? { detail: { id: doc.id } } : {})
 					})),
 					more: `${api.base}/organizations/${org}/documents?${new URLSearchParams({ query: trimmed })}`
@@ -74,27 +76,36 @@ export default ({ auth, fields, download }) => ({
 		}
 	},
 
-	/** A document: when it was added, its type and size, and its tags. Papra has no pages or correspondent. */
+	/**
+	 * A document: its date and when it was added, its type and size, its tags
+	 * in their colours and its notes. Neither the file nor the text Papra read
+	 * from it shows, since a document may be private. Papra has no pages or
+	 * correspondent.
+	 */
 	async details({ api, config, proxyUrl, params }) {
 		const id = params?.id;
 		if (!DOC_ID.test(id || '') || !ORG_ID.test(config.organization || '')) return null;
 		const { document: doc } = await api.get(`/api/organizations/${config.organization}/documents/${id}`);
 		return {
-			title: doc?.name || `Document ${id}`,
+			title: withoutExtension(doc?.name) || `Document ${id}`,
+			// A photo's icon rows: the dates, then the file's type with its size under it.
 			fields: [
-				{ label: 'Added', value: doc?.createdAt ? formatDay(doc.createdAt) : '' },
-				{ label: 'File', value: [fileType(doc?.mimeType, doc?.name), formatSize(doc?.originalSize)].filter(Boolean).join(' · ') }
+				{ icon: 'date', label: 'Dated', value: doc?.documentDate ? formatDay(doc.documentDate) : '', note: 'Date on the document' },
+				{ icon: 'added', label: 'Added', value: doc?.createdAt ? formatDay(doc.createdAt) : '', note: 'Added to Papra' },
+				{ icon: 'page', label: 'File', value: fileType(doc?.mimeType, doc?.name), ...(doc?.originalSize ? { note: formatSize(doc.originalSize) } : {}) }
 			].filter((f) => f.value),
-			genres: (doc?.tags || []).map((tag) => tag?.name).filter(Boolean),
+			chips: (doc?.tags || []).filter((tag) => tag?.name).map((tag) => ({ text: tag.name, color: tag.color || undefined })),
+			markdown: doc?.notes || undefined,
 			download: { href: proxyUrl('file', id), name: doc?.name || undefined }
 		};
 	},
 
 	proxy: {
 		// Papra sends every file as octet-stream, named, as an attachment.
-		file: download({
-			match: DOC_ID,
-			path: (id, query, config) => `/api/organizations/${encodeURIComponent(config.organization || '')}/documents/${id}/file`
-		})
+		file: download({ match: DOC_ID, path: filePath })
 	}
 });
+
+function filePath(id, query, config) {
+	return `/api/organizations/${encodeURIComponent(config.organization || '')}/documents/${id}/file`;
+}

@@ -597,10 +597,19 @@
 		return { label: on ? `Play on ${on}` : 'Play' };
 	}
 
+	function detailCrumb(p) {
+		const it = $integrationsStore.integrations.find((i) => i.id === p.integrationId);
+		const icon = resolveIcon(it?.icon || p.integrationIcon);
+		// The flat mark, whatever the icon style; the colour one if there's none.
+		return { app: p.integrationName, section: p.label, icon: icon.mono || icon.colored, fallback: icon.colored };
+	}
+
 	const detail = $derived(detailView && {
 		...detailView,
 		title: detailView.data?.title || detailView.r.title,
 		thumbnail: detailView.data?.thumbnail || detailView.r.thumbnail,
+		// The breadcrumb: the app's icon and name, then the section ("Plane / Work items").
+		crumb: detailCrumb(detailView.p),
 		badge: detailView.toggleError || (actionState[detailView.key]?.ok === false && actionState[detailView.key].message) || '',
 		request: resultAction(detailView.key, detailView.p, detailView.r),
 		open: detailView.r.href
@@ -1112,7 +1121,7 @@
 		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
 			e.preventDefault();
 			inlineOpen = true;
-			if (detailView) { closeDetail(); return; }
+			if (detailView) { resultsEl?.scrollDetail(e.key === 'ArrowDown' ? 1 : -1); return; }
 			moveSelection(e.key === 'ArrowDown' ? 1 : -1);
 			return;
 		}

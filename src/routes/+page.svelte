@@ -219,7 +219,9 @@
 			<Header lat={$prefs.lat} lon={$prefs.lon} placeName={$prefs.locationSource === 'manual' ? $prefs.locationName : ''} locationSource={$prefs.locationSource} showWeather={weatherEnabled} />
 
 		</div>
-		<div class="launcher-host opacity-0 animate-fade-in-up [animation-fill-mode:both] [animation-delay:75ms] relative z-20">
+		<!-- Backwards fill only: a fade held at its end keeps the host a backdrop
+		     root, and the palette's blur then stops at it (the clock showed through). -->
+		<div class="launcher-host animate-fade-in-up [animation-fill-mode:backwards] [animation-delay:75ms] relative z-20">
 			<WidgetGrid bind:guideApp bind:editMode {searchEnabled} {customizationEnabled} onSettingsOpen={openConfigure} />
 		</div>
 		<!-- Inline help tips disabled for now — revisit once the palette

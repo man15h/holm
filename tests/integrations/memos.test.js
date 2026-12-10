@@ -75,7 +75,11 @@ test('details: the body without the title heading or the tag line', async () => 
 	const { fetch } = fakeMemos('/api');
 	const d = await memos.details({ config: config('t-details'), params: { uid: 'abc123' }, fetch });
 	assert.equal(d.title, 'Errands');
-	assert.deepEqual(d.facts, ['Memos', 'Created Sep 3, 2026', 'Edited Nov 5, 2026', '1 of 2 done']);
+	assert.deepEqual(d.facts, [
+		{ label: 'Created', at: '2026-09-03T12:00:00Z' },
+		{ label: 'Edited', at: '2026-11-05T12:00:00Z' },
+		'1 of 2 done'
+	]);
 	assert.equal(d.pinned, true);
 	assert.deepEqual(d.genres, ['todo']);
 	assert.equal(d.markdown, '- [ ] milk\n- [x] eggs');
