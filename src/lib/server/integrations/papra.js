@@ -6,7 +6,7 @@
 //     Download; the file itself is never shown in Holm
 //   - proxy.file — the document itself, as Download saves it
 
-import { fileType, formatDay, formatSize, withoutExtension } from './files.js';
+import { fileType, formatSize, withoutExtension } from './files.js';
 
 // Papra organization IDs look like org_ followed by lowercase letters and digits.
 const ORG_ID = /^org_[a-z0-9]+$/;
@@ -87,12 +87,12 @@ export default ({ auth, fields, download }) => ({
 		const { document: doc } = await api.get(`/api/organizations/${config.organization}/documents/${id}`);
 		return {
 			title: withoutExtension(doc?.name) || `Document ${id}`,
-			// A photo's icon rows: the dates, then the file's type with its size under it.
+			// The rows: the dates, then the file's type with its size under it.
 			fields: [
-				{ icon: 'date', label: 'Dated', value: doc?.documentDate ? formatDay(doc.documentDate) : '', note: 'Date on the document' },
-				{ icon: 'added', label: 'Added', value: doc?.createdAt ? formatDay(doc.createdAt) : '', note: 'Added to Papra' },
+				{ icon: 'date', label: 'Dated', at: String(doc?.documentDate || '').slice(0, 10) },
+				{ icon: 'added', label: 'Added', at: doc?.createdAt || '' },
 				{ icon: 'page', label: 'File', value: fileType(doc?.mimeType, doc?.name), ...(doc?.originalSize ? { note: formatSize(doc.originalSize) } : {}) }
-			].filter((f) => f.value),
+			].filter((f) => f.value || f.at),
 			chips: (doc?.tags || []).filter((tag) => tag?.name).map((tag) => ({ text: tag.name, color: safeColor(tag.color) })),
 			markdown: doc?.notes || undefined,
 			download: { href: proxyUrl('file', id), name: doc?.name || undefined }

@@ -8,7 +8,6 @@
 //   - details — a bookmark's page image beside its site, author, dates and
 //     note, with its tags and summary
 
-import { formatDay } from './files.js';
 
 // Karakeep ids, a bookmark's and an asset's, are cuids.
 const KK_ID = /^[a-zA-Z0-9_-]+$/;
@@ -146,10 +145,10 @@ export default ({ auth, fields, image }) => ({
 			fields: [
 				{ icon: 'page', label: 'Site', value: site, ...(content.publisher && content.publisher !== site ? { note: content.publisher } : {}) },
 				{ icon: 'person', label: 'Author', value: isLink ? content.author || '' : '' },
-				{ icon: 'date', label: 'Published', value: isLink ? formatDay(content.datePublished) : '', note: 'Date on the page' },
-				{ icon: 'added', label: 'Saved', value: formatDay(bm.createdAt), note: 'Saved to Karakeep' },
-				{ icon: 'note', label: 'Note', value: bm.note || '', note: 'Your note' }
-			].filter((f) => f.value),
+				{ icon: 'date', label: 'Published', at: isLink ? String(content.datePublished || '').slice(0, 10) : '' },
+				{ icon: 'added', label: 'Added', at: bm.createdAt || '' },
+				{ icon: 'note', label: 'Note', value: bm.note || '' }
+			].filter((f) => f.value || f.at),
 			chips: (bm.tags || []).filter((t) => t?.name).map((t) => ({ text: t.name })),
 			overview: bm.summary || (isLink ? content.description : '') || undefined,
 			markdown: (content.type === 'text' ? content.text : '') || undefined

@@ -157,8 +157,8 @@ test('Gitea: a PR opens with its state, people, labels, branches, changes, body 
 		{ label: 'Milestone', value: 'Spring' },
 		{ label: 'Branch', value: 'gauge → main' },
 		{ label: 'Changes', value: '+120 −4 · 3 files' },
-		{ label: 'Opened', value: 'Oct 20, 2026' },
-		{ label: 'Merged', value: 'Nov 1, 2026' }
+		{ label: 'Opened', at: '2026-10-20T00:00:00Z' },
+		{ label: 'Merged', at: '2026-11-01T00:00:00Z' }
 	]);
 	assert.equal(d.markdown, 'Adds the **gauge**.');
 	assert.deepEqual(d.comments.map((c) => [c.author, c.html]), [['sam', 'Merging.'], ['ana', 'Looks good &lt;b&gt;to me&lt;/b&gt;']]);

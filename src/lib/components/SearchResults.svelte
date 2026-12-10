@@ -55,21 +55,31 @@
 	// Text with its https links split out, so a description's links can be
 	// clicked (a meeting's join link, an agenda).
 	// A fact with a time: "Edited 2 days ago" for the last week, a date
-	// before that, and the full date and time on hover.
+	// before that (with its year only when it isn't this one), and the full
+	// date and time on hover. Every date in a detail view goes through here,
+	// a row's too. A day with no time ("2026-10-28") is that day here, not
+	// midnight UTC, and counts in days.
 	const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 	function factOf(f) {
 		if (typeof f === 'string') return { text: f };
 		if (!f.at) return f;
-		const at = new Date(f.at);
+		const day = /^\d{4}-\d{2}-\d{2}$/.test(f.at);
+		const at = new Date(day ? `${f.at}T00:00` : f.at);
 		if (Number.isNaN(at.getTime())) return { text: f.label || '' };
-		const s = (at.getTime() - Date.now()) / 1000;
+		const s = (at.getTime() - (day ? new Date().setHours(0, 0, 0, 0) : Date.now())) / 1000;
 		const a = Math.abs(s);
-		const ago = a < 60 ? 'just now'
+		const ago = day && a < 7 * 86400 ? relative.format(Math.round(s / 86400), 'day')
+			: a < 60 ? 'just now'
 			: a < 3600 ? relative.format(Math.round(s / 60), 'minute')
 			: a < 86400 ? relative.format(Math.round(s / 3600), 'hour')
 			: a < 7 * 86400 ? relative.format(Math.round(s / 86400), 'day')
 			: at.toLocaleDateString('en', { day: 'numeric', month: 'short', ...(at.getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) });
-		return { text: f.label ? `${f.label} ${ago}` : ago, title: at.toLocaleString('en', { dateStyle: 'full', timeStyle: 'short' }) };
+		return { text: f.label ? `${f.label} ${ago}` : ago, title: day ? at.toLocaleDateString('en', { dateStyle: 'full' }) : at.toLocaleString('en', { dateStyle: 'full', timeStyle: 'short' }) };
+	}
+	// A row's date stands alone, so it starts with a capital: "Yesterday".
+	function whenOf(at) {
+		const t = factOf({ at });
+		return { ...t, text: t.text.charAt(0).toUpperCase() + t.text.slice(1) };
 	}
 
 	// A recipe list and the section title it opens with, if it does.
@@ -167,8 +177,9 @@
 	);
 
 	// ⌘K in the detail view lists the shown result's actions, less the one
-	// that opened it.
-	const panelItem = $derived(detail ? flat.find((i) => i.key === detail.key) || null : selected);
+	// that opened it. A detail opened from the top hit finds its row under
+	// the top hit's key.
+	const panelItem = $derived(detail ? flat.find((i) => i.key === detail.key || i.key === `top:${detail.key}`) || null : selected);
 	const panelActions = $derived(panelItem ? (detail ? panelItem.actions.filter((a) => a.label !== 'Show details') : panelItem.actions) : []);
 
 	// ↑ and ↓ scroll the detail view's text side, unless that doesn't scroll
@@ -224,6 +235,7 @@
 			boxes().forEach((box, i) => {
 				const li = box.closest('li');
 				box.disabled = !o.checklist;
+				box.classList.add('glass-check');
 				if (!li) return;
 				li.classList.remove('is-saving', 'is-error');
 				box.setAttribute('aria-label', textOf(li));
@@ -309,13 +321,13 @@
 
 {#snippet genresBlock(d)}
 	{#if d.chips?.length}
-		<div class="launcher-detail-chips">{#each d.chips as c}<span class="launcher-field-chip">{#if c.color}<i style:background={c.color}></i>{/if}{#if c.initials}<b>{c.initials}</b>{/if}{#if c.label}<em>{c.label}</em>{/if}{c.text}</span>{/each}</div>
+		<div class="launcher-detail-chips">{#each d.chips as c}<span class="launcher-field-chip" title={c.label ? `${c.label} ${c.text}` : c.text}>{#if c.color}<i style:background={c.color}></i>{/if}{#if c.initials}<b>{c.initials}</b>{/if}<span>{#if c.label}<em>{c.label}</em>{/if}{c.text}</span></span>{/each}</div>
 	{/if}
 	{#if d.people?.length}
-		<div class="launcher-detail-people">{#each d.people as name}<span class="launcher-field-chip"><b aria-hidden="true">{initialsOf(name)}</b>{name}</span>{/each}</div>
+		<div class="launcher-detail-people">{#each d.people as name}<span class="launcher-field-chip" title={name}><b aria-hidden="true">{initialsOf(name)}</b><span>{name}</span></span>{/each}</div>
 	{/if}
 	{#if d.genres?.length}
-		<div class="launcher-tags">{#each d.genres as g}<span class="launcher-tag">{g}</span>{/each}</div>
+		<div class="launcher-tags">{#each d.genres as g}<span class="launcher-field-chip" title={g}><span>{g}</span></span>{/each}</div>
 	{/if}
 {/snippet}
 
@@ -323,12 +335,13 @@
 	{#if d.fields?.length}
 		<dl class="launcher-detail-fields">
 			{#each d.fields as f}
+				{@const when = f.at ? whenOf(f.at) : null}
 				<dt>{f.label}</dt>
 				<dd>
 					{#if f.chips}
-						{#each f.chips as c}<span class="launcher-field-chip">{#if c.color}<i style:background={c.color}></i>{/if}{#if c.initials}<b>{c.initials}</b>{/if}{c.text}</span>{/each}
+						{#each f.chips as c}<span class="launcher-field-chip" title={c.text}>{#if c.color}<i style:background={c.color}></i>{/if}{#if c.initials}<b>{c.initials}</b>{/if}<span>{c.text}</span></span>{/each}
 					{:else}
-						<span class="launcher-field-value" class:is-warn={f.warn} title={f.title}>{#if f.color}<i style:background={f.color}></i>{/if}{f.value}</span>
+						<span class="launcher-field-value" class:is-warn={f.warn} title={when?.title ?? f.title}>{#if f.color}<i style:background={f.color}></i>{/if}{when ? when.text : f.value}</span>
 						<!-- A list note wraps between its parts, never inside one. -->
 						{#if Array.isArray(f.note)}{#if f.note.length}<span class="launcher-field-note launcher-field-parts">{#each f.note as part}<span>{part}</span>{/each}</span>{/if}
 						{:else if f.note}<span class="launcher-field-note">{f.note}</span>{/if}
@@ -469,6 +482,7 @@
 <div class="launcher-panel hero-search-results" style:min-height={panelOpen && actionsHeight ? `${actionsHeight + 54}px` : null}>
 	{#if detail}
 		{@const blocks = { facts: factsBlock, genres: genresBlock, fields: fieldsBlock, recipe: recipeBlock, text: textBlock, comments: commentsBlock, about: aboutBlock }}
+		{@const rows = detail.data && !reader ? detail.data.fields?.filter((f) => !isNote(f)) || [] : []}
 		<!-- Detail view, in place of the list: the breadcrumb line, then the
 		     text beside a column of rows and actions. -->
 		<div class="launcher-scroll launcher-detail" class:is-reader={reader} role="region" aria-label="Details for {detail.title}" bind:this={detailEl}>
@@ -482,25 +496,31 @@
 					{#if detail.crumb?.section && detail.crumb.section !== detail.crumb.app}<span aria-hidden="true">/</span><span>{detail.crumb.section}</span>{/if}
 				</span>
 			</div>
-			<!-- One layout for every type: the title, its facts and chips top
-			     left, the art under them, then the text; the pane on the right
-			     holds the rows, then the actions. Only the left side scrolls. -->
-			<div class="launcher-detail-split">
+			<!-- One layout for every type: the title, its facts and chips on a
+			     row of their own, across the view; under it the art and then
+			     the text on the left, and on the right a pane of rows with the
+			     actions at its foot. A view with no rows has no pane: its text
+			     takes the width, and its actions sit at the title row's end.
+			     Only the left side scrolls. -->
+			<div class="launcher-detail-head">
+				<div class="launcher-detail-lead">
+					<h3 class="launcher-detail-title">
+						<!-- A feed's icon before an article's title. -->
+						{#if look === 'icon' && detail.thumbnail}<img class="launcher-detail-feed" src={detail.thumbnail} alt="" referrerpolicy="no-referrer" onerror={thumbFailed} />{/if}
+						<span>{detail.title}</span>
+					</h3>
+					{#if detail.data}
+						{@render blocks.facts(detail.data)}
+						<div class="launcher-detail-chips">{@render blocks.genres(detail.data)}</div>
+					{:else if detail.r?.subtitle}
+						<div class="launcher-detail-facts"><span>{detail.r.subtitle}</span></div>
+					{/if}
+					{#if detail.badge}<div class="launcher-error launcher-detail-error">{detail.badge}</div>{/if}
+				</div>
+				{#if !rows.length}{@render actionButtons(detail)}{/if}
+			</div>
+			<div class="launcher-detail-split" class:is-solo={!rows.length}>
 				<div class="launcher-detail-main" bind:this={mainEl}>
-					<div class="launcher-detail-lead">
-						<h3 class="launcher-detail-title">
-							<!-- A feed's icon before an article's title. -->
-							{#if look === 'icon' && detail.thumbnail}<img class="launcher-detail-feed" src={detail.thumbnail} alt="" referrerpolicy="no-referrer" onerror={thumbFailed} />{/if}
-							<span>{detail.title}</span>
-						</h3>
-						{#if detail.data}
-							{@render blocks.facts(detail.data)}
-							<div class="launcher-detail-chips">{@render blocks.genres(detail.data)}</div>
-						{:else if detail.r?.subtitle}
-							<div class="launcher-detail-facts"><span>{detail.r.subtitle}</span></div>
-						{/if}
-						{#if detail.badge}<div class="launcher-error launcher-detail-error">{detail.badge}</div>{/if}
-					</div>
 					{@render stage()}
 					<div class="launcher-detail-prose">
 						{#if detail.loading}
@@ -514,11 +534,12 @@
 						{/if}
 					</div>
 				</div>
-				<aside class="launcher-detail-side">
-					<!-- The reader keeps the facts line under the title, so it skips the rows. -->
-					{#if detail.data && !reader}{@render blocks.fields({ fields: detail.data.fields?.filter((f) => !isNote(f)) })}{/if}
-					{@render actionButtons(detail)}
-				</aside>
+				{#if rows.length}
+					<aside class="launcher-detail-side surface-1 rounded-lg">
+						{@render blocks.fields({ fields: rows })}
+						{@render actionButtons(detail)}
+					</aside>
+				{/if}
 			</div>
 		</div>
 	{:else}

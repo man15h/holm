@@ -1,5 +1,4 @@
 import { getIntegrationsConfig } from '../config.js';
-import { formatDay } from './files.js';
 import { textHtml } from './forge.js';
 
 // Planka integration.
@@ -173,7 +172,7 @@ export default ({ auth, fields }) => ({
 				list?.name && { label: 'List', value: list.name },
 				members.length && { label: 'Members', chips: members },
 				cardLabels.length && { label: 'Labels', chips: cardLabels },
-				due && { label: 'Due', value: formatDay(c.dueDate), ...(c.isDueCompleted ? { note: 'Done' } : {}), ...(overdue ? { warn: true } : {}) },
+				due && { label: 'Due', at: c.dueDate, ...(c.isDueCompleted ? { note: 'Done' } : {}), ...(overdue ? { warn: true } : {}) },
 				tasks.length && { label: 'Tasks', value: `${done} of ${tasks.length} done` },
 				person(c.creatorUserId) && { label: 'Created by', value: person(c.creatorUserId) }
 			].filter(Boolean),

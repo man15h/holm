@@ -121,9 +121,9 @@ test('a bookmark opens with its banner, site, dates, note, tags and summary', as
 	assert.deepEqual(d.fields, [
 		{ icon: 'page', label: 'Site', value: 'food.example.com', note: 'Food Weekly' },
 		{ icon: 'person', label: 'Author', value: 'Sam' },
-		{ icon: 'date', label: 'Published', value: 'Oct 30, 2026', note: 'Date on the page' },
-		{ icon: 'added', label: 'Saved', value: 'Nov 2, 2026', note: 'Saved to Karakeep' },
-		{ icon: 'note', label: 'Note', value: 'Try with less chilli', note: 'Your note' }
+		{ icon: 'date', label: 'Published', at: '2026-10-30' },
+		{ icon: 'added', label: 'Added', at: '2026-11-02T09:00:00.000Z' },
+		{ icon: 'note', label: 'Note', value: 'Try with less chilli' }
 	]);
 	assert.deepEqual(d.chips, [{ text: 'recipes' }]);
 	assert.equal(d.overview, 'Garlic, oil, chilli.');

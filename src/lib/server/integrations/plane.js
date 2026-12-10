@@ -124,7 +124,8 @@ export default ({ auth, fields }) => ({
 							subtitle: [key, projects.get(it.project_id)].filter(Boolean).join(' · '),
 							href: `${base}/${slug}/browse/${key}/`,
 							openLabel: 'Open in Plane',
-							detail: { project: it.project_id, item: it.id }
+							detail: { project: it.project_id, item: it.id },
+							meta: { type: 'Work item' }
 						};
 					})
 				};

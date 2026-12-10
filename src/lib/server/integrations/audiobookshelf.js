@@ -77,7 +77,7 @@ export default ({ auth, fields, image }) => ({
 							href: `${api.base}/item/${item.id}`,
 							openLabel: 'Open in Audiobookshelf',
 							detail: { id: item.id },
-							meta: { square: true }
+							meta: { square: true, type: isPodcast ? 'Podcast' : 'Audiobook' }
 						};
 					})
 				};

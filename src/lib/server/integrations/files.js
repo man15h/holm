@@ -26,18 +26,6 @@ export function formatSize(bytes) {
 	return `${i && n < 10 ? n.toFixed(1) : Math.round(n)} ${units[i]}`;
 }
 
-/**
- * 'Nov 2, 2026'. The day as written in `iso`, whatever the server's zone:
- * Paperless's created date and Immich's local time carry the day the
- * document or photo has, not one moved into Holm's zone.
- */
-export function formatDay(iso, { time = false } = {}) {
-	const d = iso ? new Date(String(iso).slice(0, time ? 19 : 10) + (time ? 'Z' : '')) : null;
-	if (!d || Number.isNaN(d.getTime())) return '';
-	const opts = { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' };
-	return time ? d.toLocaleString('en-US', { ...opts, hour: 'numeric', minute: '2-digit' }) : d.toLocaleDateString('en-US', opts);
-}
-
 /** 'Car service invoice.pdf' → 'Car service invoice': the File row already gives the type. */
 export function withoutExtension(name) {
 	return String(name || '').replace(/\.[a-z0-9]{1,5}$/i, '') || String(name || '');

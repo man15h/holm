@@ -114,7 +114,7 @@ test('a model opens with its gallery picture, tags, rows and description, less i
 		{ label: 'Licence', value: 'CC BY', title: 'Creative Commons Attribution' },
 		{ label: 'Files', value: '2 plates · 1 other file', note: '2.4 MB' },
 		{ label: 'Printed', value: '3 times' },
-		{ label: 'Added', value: 'Nov 2, 2026' }
+		{ label: 'Added', at: '2026-11-02T10:00:00Z' }
 	]);
 	assert.equal(d.markdown, 'A tug.\n\n\n\n![ok](https://example.com/a.png)');
 });
