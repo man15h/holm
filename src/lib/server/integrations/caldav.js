@@ -136,11 +136,15 @@ export default ({ fields }) => ({
 		const server = serverName(config);
 		return {
 			title: e.summary || 'Untitled event',
+			// A task's side column, each row led by its icon: the day with the
+			// time under it, the place, and where the calendar lives (a
+			// calendar's own name, "Stalwart Calendar (you@…)", says little).
 			// A location that is only the call link shows as the button instead.
-			facts: [formatWhen(when, timeZone), onlyLink(e.location, e.call) ? '' : e.location].filter(Boolean),
-			// Where the calendar lives, as a chip: a calendar's own name
-			// ("Stalwart Calendar (you@…)") says little.
-			genres: server ? [server] : [],
+			fields: [
+				{ icon: 'date', label: 'When', ...whenRow(when, timeZone) },
+				{ icon: 'place', label: 'Place', value: onlyLink(e.location, e.call) ? '' : e.location || '' },
+				{ icon: 'type', label: 'Calendar', value: server || '', note: 'Calendar' }
+			].filter((f) => f.value),
 			overview: e.description,
 			link: e.call ? { label: 'Join call', href: e.call } : null
 		};
@@ -417,6 +421,30 @@ function formatWhen(e, timeZone = 'UTC') {
 	if (!e.end || e.end === e.start) return `${day(e.start)} · ${time(e.start)}`;
 	if (day(e.start) === day(e.end)) return `${day(e.start)} · ${time(e.start)} – ${time(e.end)}`;
 	return `${day(e.start)} ${time(e.start)} – ${day(e.end)} ${time(e.end)}`;
+}
+
+// An event's When row: the day, and the time with how long it runs under
+// it. "Fri, Dec 11" over "10:00 AM – 11:00 AM", "1 h".
+function whenRow(e, timeZone = 'UTC') {
+	const day = (t) => new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', month: 'short', day: 'numeric' }).format(t);
+	if (e.allDay) {
+		const last = e.end ? e.end - 1 : e.start;
+		const days = Math.round((last - e.start) / DAY) + 1;
+		return day(e.start) === day(last) ? { value: day(e.start), note: 'All day' } : { value: `${day(e.start)} – ${day(last)}`, note: ['All day', `${days} days`] };
+	}
+	const time = (t) => new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit' }).format(t);
+	if (!e.end || e.end === e.start) return { value: day(e.start), note: time(e.start) };
+	const value = day(e.start) === day(e.end) ? day(e.start) : `${day(e.start)} – ${day(e.end)}`;
+	return { value, note: [`${time(e.start)} – ${time(e.end)}`, duration(e.end - e.start)] };
+}
+
+// 15 min, 1 h, 1 h 30 min; whole days past a day.
+function duration(ms) {
+	const min = Math.round(ms / 60000);
+	if (min >= 24 * 60) return `${Math.round(min / (24 * 60))} days`;
+	const h = Math.floor(min / 60);
+	const m = min % 60;
+	return [h ? `${h} h` : '', m ? `${m} min` : ''].filter(Boolean).join(' ');
 }
 
 // ── Discovery ─────────────────────────────────────────────────────
