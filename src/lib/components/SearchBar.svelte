@@ -9,7 +9,7 @@
 	import { isMac } from './Keys.svelte';
 	import { bestScore } from '$lib/launcher/match.js';
 	import { buildActions, matchBang } from '$lib/launcher/actions.js';
-	import { arrangeProviderSections, topHit } from '$lib/launcher/sections.js';
+	import { arrangeProviderSections, arrangePlainSearch, topHit } from '$lib/launcher/sections.js';
 	import { providersFor } from '$lib/launcher/scope.js';
 	import { resultType, BUTTONS, SEARCH_OPTIONS } from '$lib/integrations/resultTypes.js';
 	import { cycleHints } from '$lib/launcher/typedHints.js';
@@ -158,6 +158,21 @@
 	const activeIntegration = $derived(
 		activeScope ? $integrationsStore.integrations.find((it) => it.id === activeScope) : null
 	);
+	// The chip names the app the way its section does ("YouTube", not
+	// "Invidious") when it has one section, else by the app's name.
+	const scopeName = $derived.by(() => {
+		const labels = new Set(scopedProviders.map((p) => p.label).filter(Boolean));
+		return labels.size === 1 ? [...labels][0] : activeIntegration?.name;
+	});
+
+	// A "More for …" line whose results were opened in place (Photos). A new
+	// query closes them again.
+	let shownLines = $state(new Set());
+	$effect(() => {
+		query;
+		activeScope;
+		shownLines = new Set();
+	});
 
 	// ── Quick-action registry ───────────────────────────────────
 	const ACTIONS = buildActions({ wallpapers: siteConfig?.wallpapers?.enabled ? siteConfig.wallpapers.count || 0 : 0, onSettingsOpen: () => onSettingsOpen() });
@@ -665,6 +680,41 @@
 		if (inlineOpen) frecency = frecencyScores();
 	});
 
+	// One "More for …" line (arrangePlainSearch): how many results it stands
+	// for and why they were cut.
+	function lineItem(l, q) {
+		const it = $integrationsStore.integrations.find((i) => i.id === l.integrationId);
+		const name = l.reason === 'apart' ? it?.name : l.section.label || it?.name;
+		const key = `line:${l.section.id}`;
+		const scope = { label: `Search ${name}`, run: () => { activeScope = l.integrationId; inputEl?.focus(); } };
+		const n = l.count;
+		const line = {
+			apart: { title: `${n} more in ${name} with the words apart` },
+			none: { title: `Search ${name} for “${q}”`, accessory: n === 1 ? '1 video, without it in the title' : `${n} videos, none with it in the title` },
+			more: { title: n === 1 ? '1 more article' : `${n} more articles` },
+			text: { title: n === 1 ? '1 article mentions it in the text' : `${n} articles mention it in the text` },
+			show: { title: `Look for “${q}” in ${name}`, accessory: 'Enter shows them here' }
+		}[l.reason];
+		// The line gives way to the photos, and the first one is selected.
+		const show = {
+			label: 'Show them here',
+			run: async () => {
+				shownLines = new Set([...shownLines, l.section.id]);
+				await tick();
+				const first = sections.find((s) => s.id === l.section.id)?.items[0];
+				if (first) { selectedKey = first.key; userMoved = true; }
+			}
+		};
+		return {
+			key,
+			...line,
+			subtitle: it?.shortcut ? `!${it.shortcut}` : '',
+			appIcon: it?.icon ? resolveIcon(it.icon) : null,
+			iconStyle: $prefs.iconStyle || 'colored',
+			actions: l.reason === 'show' ? [show, scope] : [scope]
+		};
+	}
+
 	const sections = $derived.by(() => {
 		const q = (query || '').trim();
 		const out = [];
@@ -803,18 +853,26 @@
 				.map(fromMediaServer);
 			const kind = results[0]?.meta?.kind || p.kind || 'other';
 			const layout = resultType(kind).layout;
-			// Songs sit three to a row: with a "More" card, five leave it room on
-			// the second row instead of a row of its own.
 			// The provider's own results page for this query, else the app itself.
 			const moreUrl = data.more || p.searchUrl;
-			const more = moreUrl && results.length > (layout === 'grid' ? 6 : layout === 'poster' ? 8 : 6);
-			const max = layout === 'grid' ? 6 : layout === 'poster' ? 8 : layout === 'tracks' && more ? 5 : 6;
+			// Scoped to the app, it shows everything it sent, up to 24, wrapped
+			// into rows.
+			const limit = activeScope ? 24 : layout === 'poster' ? 8 : 6;
+			const more = moreUrl && results.length > limit;
+			// Songs sit three to a row: with a "More" card, one fewer leaves it
+			// room on the last row instead of a row of its own.
+			const max = layout === 'tracks' && more ? limit - 1 : limit;
+			const icon = resolveIcon(p.integrationIcon);
 			return {
 				id: `p-${p.providerId}`,
 				integrationId: p.integrationId,
 				appName: p.integrationName,
 				shelf: p.shelf,
 				label: p.label,
+				// A sideways row's label and a failed app's line start with its icon.
+				icon,
+				iconStyle: $prefs.iconStyle || 'colored',
+				wrap: !!activeScope,
 				layout,
 				kind,
 				loading: !!data.loading && (q.length >= 3 || !!activeFilter),
@@ -825,8 +883,10 @@
 				configure: data.error && data.rejected ? () => { inlineOpen = false; onSettingsOpen(p.integrationId); } : null,
 				items: [...results.slice(0, max).map((r) => {
 					const key = `r:${p.providerId}:${r.id}`;
+					const type = resultType(r.meta?.kind || kind);
 					return {
 						key,
+						integrationId: p.integrationId,
 						url: r.href,
 						title: r.title,
 						subtitle: r.subtitle,
@@ -854,7 +914,12 @@
 						source: layout === 'poster' ? sourceOf(p, r) : null,
 						tags: r.tags,
 						progress: r.meta?.progress,
-						accessory: layout === 'list' ? p.integrationName : '',
+						// A row starts with its app's icon and ends with what it is. A
+						// glyph that shows a state (an issue closed, a PR merged) stays.
+						appIcon: layout === 'list' && !type.states ? icon : undefined,
+						rowIcon: icon,
+						iconStyle: $prefs.iconStyle || 'colored',
+						accessory: layout === 'list' ? type.name || p.integrationName : '',
 						actions: resultActions(key, p, r)
 					};
 				}), ...(results.length > max && moreUrl ? [{
@@ -880,22 +945,32 @@
 		// Two sections with one heading (Papra's and Paperless's Documents)
 		// name their app, so they don't read as a mistake.
 		const labels = provSections.map((s) => s.label);
-		const arranged = arrangeProviderSections(provSections.map((s) => (labels.indexOf(s.label) !== labels.lastIndexOf(s.label) ? { ...s, label: `${s.appName} · ${s.label}` } : s)));
-		// A result titled just what was typed goes above everything but the
-		// answer, unless an app already matches that well.
+		const named = provSections.map((s) => (labels.indexOf(s.label) !== labels.lastIndexOf(s.label) ? { ...s, label: `${s.appName} · ${s.label}` } : s));
+		// Across every app, the user's own results lead and the rest stay small:
+		// what's cut becomes a line under "More for …", and an app that failed a
+		// line at the very bottom. Scoped to one app, it shows in full.
+		const plain = activeScope ? { sections: arrangeProviderSections(named), lines: [], failed: [] } : arrangePlainSearch(q, named, shownLines);
+		const arranged = plain.sections;
+		// The top hit goes above everything but the answer, unless an app
+		// already matches that well.
 		const hit = !activeScope && !out.some((s) => s.id === 'apps' && s.items.some((i) => bestScore(q, i.title) >= 85)) && topHit(q, arranged);
 		if (hit) {
 			const at = out[0]?.id === 'answer' ? 1 : 0;
-			out.splice(at, 0, { id: 'top', label: 'Top hit', layout: 'list', items: [{ ...hit.item, key: `top:${hit.item.key}`, accessory: hit.item.accessory || hit.section.label }] });
+			out.splice(at, 0, { id: 'top', label: 'Top hit', layout: 'list', items: [{ ...hit.item, key: `top:${hit.item.key}`, appIcon: hit.item.appIcon ?? hit.item.rowIcon, accessory: hit.item.accessory || hit.section.label }] });
 		}
+		const foundElsewhere = out.some((s) => s.items.length);
 		// The top hit leaves its own section, so ↓ doesn't visit it twice.
 		out.push(...(hit ? arranged.map((s) => (s === hit.section ? { ...s, items: s.items.filter((i) => i !== hit.item) } : s)) : arranged));
+		if (!activeScope && q.length >= MIN_REMOTE_QUERY_LENGTH && !foundElsewhere && !arranged.some((s) => s.loading || s.items.some((i) => !i.more))) {
+			out.push({ id: 'nothing', label: '', note: `Nothing in your apps matches “${q}”.`, items: [] });
+		}
 
-		// Fallback: the web search, always last. One row only; each app's
-		// results are already above, and its !shortcut still scopes to it.
-		// The icon is grey so it doesn't pull the eye from the results.
+		// "More for …": a line for each app the plain search kept small (Enter
+		// searches that app alone; on Photos it shows them here), then the web
+		// search, always last. The web icon is grey so it doesn't pull the eye
+		// from the results.
 		if (q) {
-			const fb = [];
+			const fb = plain.lines.map((l) => lineItem(l, q));
 			if (searchConfig?.url) {
 				const param = searchConfig.param || 'q';
 				const url = `${searchConfig.url}${searchConfig.url.includes('?') ? '&' : '?'}${param}=${encodeURIComponent(q)}`;
@@ -910,8 +985,9 @@
 					actions: linkActions('web', url, true)
 				});
 			}
-			if (fb.length) out.push({ id: 'fallbacks', label: 'Use “' + (q.length > 24 ? q.slice(0, 24) + '…' : q) + '” with…', items: fb });
+			if (fb.length) out.push({ id: 'fallbacks', label: 'More for “' + (q.length > 24 ? q.slice(0, 24) + '…' : q) + '”', items: fb });
 		}
+		if (plain.failed.length) out.push({ id: 'failed', label: '', items: [], failed: plain.failed });
 		return out;
 	});
 
@@ -1278,7 +1354,7 @@
 
 		{#if activeIntegration}
 			<span class="scope-chip flex items-center gap-1 shrink-0 ml-2 text-[0.7rem] font-mono px-2 py-1 rounded-lg border">
-				{activeIntegration.name}{#if activeFilter}<span class="text-content-dim" aria-hidden="true">›</span>{activeFilter.label}{/if}
+				{scopeName}{#if activeFilter}<span class="text-content-dim" aria-hidden="true">›</span>{activeFilter.label}{/if}
 				<button
 					type="button"
 					class="scope-chip-clear bg-transparent border-none cursor-pointer leading-none p-0 ml-0.5"

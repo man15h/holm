@@ -1491,9 +1491,30 @@ body.search-active .launcher-host { z-index: 40; }
 	font-size: 0.72rem;
 	color: var(--hero-search-text-dim);
 }
-.launcher-error, .launcher-subtitle.is-error { color: #f87171; }
+.launcher-error, .launcher-subtitle.is-error, .launcher-failed-text::before { color: #f87171; }
 /* A rejected key: the error, then Configure on the right. */
 .launcher-error:has(.launcher-detail-btn) { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* An app that couldn't search, at the bottom: its grey icon, a red dot and
+   the reason, then Configure. */
+.launcher-failed {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 4px 8px;
+	font-size: 0.72rem;
+	color: var(--hero-search-text-dim);
+}
+.launcher-failed-text { flex: 1; min-width: 0; }
+.launcher-failed-text::before {
+	content: '';
+	display: inline-block;
+	width: 6px;
+	height: 6px;
+	margin-right: 8px;
+	border-radius: 50%;
+	background: currentColor;
+	vertical-align: middle;
+}
 .launcher-item { cursor: pointer; outline: none; }
 /* Rows ease in as they arrive, the first six a beat apart; the list slides back in from
    the left when a title's details close (SearchResults' `enter`). */
@@ -1710,6 +1731,15 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-posters { gap: 14px; padding-bottom: 12px; }
 .launcher-item.is-video { flex: 0 0 auto; width: 208px; }
 .launcher-videos { gap: 14px; padding-bottom: 12px; }
+/* Scoped to one app: everything it sent, wrapped into rows. */
+.launcher-grid.is-wrapped, .launcher-posters.is-wrapped, .launcher-videos.is-wrapped {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+	overflow-x: visible;
+}
+.launcher-posters.is-wrapped { grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); }
+.launcher-videos.is-wrapped { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+.is-wrapped > .launcher-item { width: auto; }
 .is-video .launcher-thumb-wrap { aspect-ratio: 16 / 9; }
 .launcher-duration {
 	position: absolute; right: 6px; bottom: 6px;

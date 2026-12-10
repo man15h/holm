@@ -9,7 +9,8 @@
 	// the keyboard; this only renders. Focus never leaves the input: the
 	// selected row is announced through aria-activedescendant.
 	//
-	// sections: [{ id, label, layout: 'list'|'grid'|'poster'|'tracks', loading, error, items }]
+	// sections: [{ id, label, layout: 'list'|'grid'|'poster'|'tracks', loading, error, items, icon?, iconStyle?,
+	//             wrap?, note?, failed?: [{ id, appName, icon, iconStyle, error, configure? }] }]
 	// item:     { key, title, subtitle?, accessory?, appIcon?, svg?, thumbnail?, kind?, color?, badge?, play?,
 	//             iconStyle?, play?: { run }, request?: { label, busy, run }, actions: [{ label, hint?, run }],
 	//             answer?: { from: { value, label }, to: { value, label }, also?: [{ value, label }] } }
@@ -296,6 +297,22 @@
 		};
 	}
 
+	// The mouse wheel over a sideways row scrolls it sideways; at the row's
+	// end, the list scrolls on. A trackpad's own sideways swipe is left alone.
+	function sideways(node) {
+		const onwheel = (e) => {
+			if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+			const max = node.scrollWidth - node.clientWidth;
+			if (max <= 0) return;
+			if (e.deltaY > 0 ? node.scrollLeft >= max - 1 : node.scrollLeft <= 0) return;
+			e.preventDefault();
+			// Firefox counts a mouse wheel's steps in lines.
+			node.scrollLeft += e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+		};
+		node.addEventListener('wheel', onwheel, { passive: false });
+		return { destroy: () => node.removeEventListener('wheel', onwheel) };
+	}
+
 	function scrollIntoView(node, isSelected) {
 		const run = (sel) => { if (sel) node.scrollIntoView({ block: 'nearest' }); };
 		run(isSelected);
@@ -573,11 +590,27 @@
 	{:else}
 	<div class="launcher-scroll" id={listId} role="listbox" aria-label="Results" use:enter={back && 'is-back'}>
 		{#each sections as section (section.id)}
-			{#if section.items.length || section.error || section.skeleton || section.note}
-				<div class="launcher-section" role="group" aria-labelledby="{listId}-{section.id}">
-					<div class="launcher-section-label" id="{listId}-{section.id}">
-						<span>{section.label}</span>
-					</div>
+			{#if section.failed}
+				<!-- Apps that couldn't search: one dim line each, below everything. -->
+				<div class="launcher-section" role="group" aria-label="Apps that couldn’t search">
+					{#each section.failed as f (f.id)}
+						<div class="launcher-failed">
+							<AppIcon icon={f.icon} name={f.appName} size="w-[18px] h-[18px]" wrapSize="w-7 h-7" iconStyle="grayed" wrap />
+							<span class="launcher-failed-text">{f.configure ? f.error : `${f.appName}: ${f.error}`}</span>
+							{#if f.configure}
+								<button type="button" class="launcher-detail-btn" onmousedown={(e) => e.preventDefault()} onclick={f.configure}>Configure</button>
+							{/if}
+						</div>
+					{/each}
+				</div>
+			{:else if section.items.length || section.error || section.skeleton || section.note}
+				<div class="launcher-section" role="group" aria-labelledby={section.label ? `${listId}-${section.id}` : undefined} aria-label={section.label ? undefined : section.note}>
+					{#if section.label}
+						<div class="launcher-section-label" id="{listId}-{section.id}">
+							{#if section.icon && section.layout !== 'list'}<AppIcon icon={section.icon} name={section.appName} size="w-3.5 h-3.5" iconStyle={section.iconStyle} />{/if}
+							<span>{section.label}</span>
+						</div>
+					{/if}
 					{#if section.error}
 						<div class="launcher-error">
 							<span>{section.error}</span>
@@ -588,7 +621,7 @@
 					{:else if section.note}
 						<div class="launcher-empty">{section.note}</div>
 					{/if}
-					<div class={section.layout === 'grid' ? 'launcher-grid' : section.layout === 'poster' ? 'launcher-posters' : section.layout === 'tracks' ? 'launcher-tracks' : section.layout === 'video' ? 'launcher-videos' : section.layout === 'answer' ? 'launcher-answers' : 'launcher-rows'}>
+					<div class={section.layout === 'grid' ? 'launcher-grid' : section.layout === 'poster' ? 'launcher-posters' : section.layout === 'tracks' ? 'launcher-tracks' : section.layout === 'video' ? 'launcher-videos' : section.layout === 'answer' ? 'launcher-answers' : 'launcher-rows'} class:is-wrapped={section.wrap} use:sideways>
 						{#if section.skeleton}
 							{#each [0, 1, 2] as n}
 								<div class="launcher-item is-video is-skeleton" aria-hidden="true">
