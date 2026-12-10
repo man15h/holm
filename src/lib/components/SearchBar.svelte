@@ -10,7 +10,7 @@
 	import { isMac } from './Keys.svelte';
 	import { bestScore } from '$lib/launcher/match.js';
 	import { buildActions, matchBang } from '$lib/launcher/actions.js';
-	import { arrangeProviderSections, arrangePlainSearch, capSection, topHit } from '$lib/launcher/sections.js';
+	import { arrangeProviderSections, arrangePlainSearch, capSection, selectionStops, stepAlong, topHit } from '$lib/launcher/sections.js';
 	import { providersFor } from '$lib/launcher/scope.js';
 	import { resultType, BUTTONS, SEARCH_OPTIONS } from '$lib/integrations/resultTypes.js';
 	import { cycleHints } from '$lib/launcher/typedHints.js';
@@ -864,6 +864,7 @@
 			// resolveIcon always returns an object: an app without an icon has no `colored`.
 			const resolved = resolveIcon(p.integrationIcon);
 			const icon = resolved.colored ? resolved : null;
+			const shortcut = $integrationsStore.integrations.find((i) => i.id === p.integrationId)?.shortcut;
 			return {
 				id: `p-${p.providerId}`,
 				integrationId: p.integrationId,
@@ -890,8 +891,10 @@
 					const type = resultType(r.meta?.kind || kind);
 					// A row starts with its app's icon and ends with what it is. A
 					// glyph that shows a state (an issue closed, a PR merged) stays,
-					// and so does the kind's glyph for an app without an icon.
-					const appRow = layout === 'list' && !type.states;
+					// and so does the kind's glyph for an app without an icon. A
+					// picture is a tile above the rows, with the app's mark on it.
+					const tile = layout === 'list' && !!type.tile;
+					const appRow = layout === 'list' && !type.states && !tile;
 					return {
 						key,
 						integrationId: p.integrationId,
@@ -919,7 +922,8 @@
 						request: resultAction(key, p, r),
 						showDetail: r.detail ? () => openDetail(key, p, r) : null,
 						tmdb: r.meta?.tmdb,
-						source: layout === 'poster' ? sourceOf(p, r) : null,
+						source: layout === 'poster' || tile ? sourceOf(p, r) : null,
+						tile,
 						tags: r.tags,
 						progress: r.meta?.progress,
 						appIcon: appRow && icon ? icon : undefined,
@@ -930,6 +934,16 @@
 						actions: resultActions(key, p, r)
 					};
 				}),
+				// The last tile when its pictures don't fit one row: the rest in
+				// a search of the app alone.
+				tilesMore: {
+					key: `tiles:${p.providerId}`,
+					title: `More in ${p.label}`,
+					subtitle: shortcut ? `!${shortcut} ${q}` : '',
+					more: true,
+					tile: true,
+					actions: [{ label: `Search ${p.integrationName}`, run: () => { activeScope = p.integrationId; inputEl?.focus(); } }]
+				},
 				moreItems: moreUrl ? [{
 					key: `more:${p.providerId}`,
 					title: `More in ${p.integrationName}`,
@@ -964,7 +978,7 @@
 		const hit = !activeScope && !out.some((s) => s.id === 'apps' && s.items.some((i) => bestScore(q, i.title) >= 85)) && topHit(q, arranged);
 		if (hit) {
 			const at = out[0]?.id === 'answer' ? 1 : 0;
-			out.splice(at, 0, { id: 'top', label: 'Top hit', layout: 'list', items: [{ ...hit.item, key: `top:${hit.item.key}`, appIcon: hit.item.appIcon ?? (hit.item.rowIcon || undefined), accessory: hit.item.accessory || hit.section.label }] });
+			out.splice(at, 0, { id: 'top', label: 'Top hit', layout: 'list', items: [{ ...hit.item, key: `top:${hit.item.key}`, tile: false, appIcon: hit.item.appIcon ?? (hit.item.rowIcon || undefined), accessory: hit.item.accessory || hit.section.label }] });
 		}
 		const foundElsewhere = out.some((s) => s.items.length);
 		// The top hit leaves its own section, so ↓ doesn't visit it twice, and
@@ -1048,11 +1062,12 @@
 		untrack(closeDetail);
 	});
 
+	// A row of picture tiles is one stop, entered at its first tile.
 	function moveSelection(delta) {
-		const keys = flatItems.map((i) => i.key);
-		if (!keys.length) return;
-		const i = keys.indexOf(selectedKey);
-		selectedKey = keys[(i + delta + keys.length) % keys.length];
+		const stops = selectionStops(sections);
+		if (!stops.length) return;
+		const i = stops.findIndex((s) => s.includes(selectedKey));
+		selectedKey = stops[(i + delta + stops.length) % stops.length][0];
 		userMoved = true;
 	}
 
@@ -1226,6 +1241,17 @@
 			if (detailView) { resultsEl?.scrollDetail(e.key === 'ArrowDown' ? 1 : -1); return; }
 			moveSelection(e.key === 'ArrowDown' ? 1 : -1);
 			return;
+		}
+		// On a row of picture tiles, ←→ move along it, once the caret is at the
+		// end of the query, so they still move through the text.
+		if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !detailView && !e.shiftKey && inputEl?.selectionStart === query.length) {
+			const next = stepAlong(sections, selectedKey, e.key === 'ArrowRight' ? 1 : -1);
+			if (next) {
+				e.preventDefault();
+				selectedKey = next;
+				userMoved = true;
+				return;
+			}
 		}
 		// → opens the selected title's details (once the caret is at the end of
 		// the query, so it still moves through the text), ← goes back.
