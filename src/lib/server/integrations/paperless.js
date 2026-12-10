@@ -2,7 +2,8 @@
 //
 // Surfaces:
 //   - searchProviders.documents — searches documents via full-text query API
-//   - details — a document's file-type icon beside its facts, tags and notes, with Download
+//   - details — a document's file-type icon beside its facts, tags and notes,
+//     with Download
 //   - proxy.file — the document itself, as Download saves it
 
 import { fileType, formatDay } from './files.js';
@@ -149,5 +150,5 @@ function stripHighlightTags(highlights) {
 
 // Tag colours are hex; anything else isn't put in a style attribute.
 function safeColor(c) {
-	return /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : undefined;
+	return /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : null;
 }

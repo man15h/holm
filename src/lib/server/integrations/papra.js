@@ -112,5 +112,5 @@ function filePath(id, query, config) {
 
 // Tag colours are hex; anything else isn't put in a style attribute.
 function safeColor(c) {
-	return /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : undefined;
+	return /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : null;
 }
