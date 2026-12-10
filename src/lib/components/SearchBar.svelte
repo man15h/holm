@@ -861,7 +861,9 @@
 			// Songs sit three to a row: with a "More" card, one fewer leaves it
 			// room on the last row instead of a row of its own.
 			const max = layout === 'tracks' && more ? limit - 1 : limit;
-			const icon = resolveIcon(p.integrationIcon);
+			// resolveIcon always returns an object: an app without an icon has no `colored`.
+			const resolved = resolveIcon(p.integrationIcon);
+			const icon = resolved.colored ? resolved : null;
 			return {
 				id: `p-${p.providerId}`,
 				integrationId: p.integrationId,
