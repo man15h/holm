@@ -156,6 +156,10 @@
 	const doc = $derived(detail?.r?.meta?.kind === 'document');
 	const page = $derived(doc || !!detail?.data?.photo);
 	const split = $derived(!reader && !page && !!resultType(detail?.r?.meta?.kind).split);
+	// A bookmark's photo has its title, note and text under it, so the card
+	// beside it holds only the short rows.
+	const caption = $derived(page && !doc && !!resultType(detail?.r?.meta?.kind).caption);
+	const isNote = (f) => f.icon === 'note';
 	// The side column opens the item elsewhere with a plain link, not a button,
 	// and so does a result that asks for it (a memo).
 	const openAsLink = $derived((split || !!detail?.r?.meta?.openAsLink) && !!detail?.open && !detail.request && !detail.link && /^https?:\/\//.test(detail.r?.href || ''));
@@ -176,11 +180,11 @@
 	const panelItem = $derived(detail ? flat.find((i) => i.key === detail.key) || null : selected);
 	const panelActions = $derived(panelItem ? (detail ? panelItem.actions.filter((a) => a.label !== 'Show details') : panelItem.actions) : []);
 
-	// ↑ and ↓ scroll the detail view: in a split one, its text side, unless
-	// that doesn't scroll (a phone, where the whole view does).
+	// ↑ and ↓ scroll the detail view: in a split one, or a bookmark's, its
+	// text side, unless that doesn't scroll (a phone, where the whole view does).
 	let detailEl = $state();
 	export function scrollDetail(dir) {
-		const main = detailEl?.querySelector('.launcher-detail-main');
+		const main = detailEl?.querySelector('.launcher-detail-main, .launcher-detail-story');
 		const el = main && main.scrollHeight > main.clientHeight ? main : detailEl;
 		el?.scrollBy({ top: dir * 80, behavior: 'smooth' });
 	}
@@ -437,6 +441,28 @@
 	{#if v.download?.error}<p class="launcher-detail-refused" role="alert">{v.download.error}</p>{/if}
 {/snippet}
 
+{#snippet stage()}
+	{#if art}
+		<div class="launcher-detail-art launcher-thumb-wrap {art.cls}" class:is-doc={doc} style:color={detail.r?.meta?.color}>
+			<!-- A video plays in place of its photo, which shows until it starts. -->
+			{#if detail.data?.video}
+				<VideoPlayer src={detail.data.video} poster={art.src} label={art.alt} />
+			{:else if doc}
+				<!-- A Finder-style page: folded corner, its type printed on it. -->
+				<svg class="launcher-detail-filetype" data-type={art.file.toLowerCase()} viewBox="0 0 80 100" role="img" aria-label={art.file || 'File'}>
+					<defs><linearGradient id="filetype-page" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e6e6eb"/></linearGradient></defs>
+					<path class="page" d="M10 2h44l24 24v66a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6z" fill="url(#filetype-page)"/>
+					<path class="fold" d="M54 2v18a6 6 0 0 0 6 6h18z"/>
+					{#if art.file}<text x="41" y="82" text-anchor="middle">{art.file}</text>{/if}
+				</svg>
+			{:else if art.src}
+				<img class="is-loading" use:thumbLoading src={art.src} alt={art.alt} referrerpolicy="no-referrer" onerror={thumbFailed} />
+			{/if}
+			{#if !page}<svg class="launcher-thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultIcon(detail.r?.meta?.kind, detail.r?.meta?.status)}</svg>{/if}
+		</div>
+	{/if}
+{/snippet}
+
 <div class="launcher-panel hero-search-results" style:min-height={panelOpen && actionsHeight ? `${actionsHeight + 54}px` : null}>
 	{#if detail}
 		{@const blocks = { facts: factsBlock, genres: genresBlock, fields: fieldsBlock, recipe: recipeBlock, text: textBlock, comments: commentsBlock, about: aboutBlock }}
@@ -491,30 +517,32 @@
 					</aside>
 				</div>
 			{:else}
-				<div class="launcher-detail-body" class:has-art={art} class:is-photo={page} class:is-hero={art?.cls === 'is-dish'}>
-					{#if art}
-						<div class="launcher-detail-art launcher-thumb-wrap {art.cls}" class:is-doc={doc} style:color={detail.r?.meta?.color}>
-							<!-- A video plays in place of its photo, which shows until it starts. -->
-							{#if detail.data?.video}
-								<VideoPlayer src={detail.data.video} poster={art.src} label={art.alt} />
-							{:else if doc}
-								<!-- A Finder-style page: folded corner, its type printed on it. -->
-								<svg class="launcher-detail-filetype" data-type={art.file.toLowerCase()} viewBox="0 0 80 100" role="img" aria-label={art.file || 'File'}>
-									<defs><linearGradient id="filetype-page" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e6e6eb"/></linearGradient></defs>
-									<path class="page" d="M10 2h44l24 24v66a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6z" fill="url(#filetype-page)"/>
-									<path class="fold" d="M54 2v18a6 6 0 0 0 6 6h18z"/>
-									{#if art.file}<text x="41" y="82" text-anchor="middle">{art.file}</text>{/if}
-								</svg>
-							{:else if art.src}
-								<img class="is-loading" use:thumbLoading src={art.src} alt={art.alt} referrerpolicy="no-referrer" onerror={thumbFailed} />
+				<div class="launcher-detail-body" class:has-art={art} class:is-photo={page} class:is-caption={caption} class:is-hero={art?.cls === 'is-dish'}>
+					{#if caption}
+						<!-- Only this side scrolls; the card on the right stays put. -->
+						<div class="launcher-detail-story">
+							{@render stage()}
+							<div class="launcher-detail-head">
+								<h3 class="launcher-detail-title">{detail.title}</h3>
+								{#if detail.data}<div class="launcher-detail-chips">{@render blocks.genres(detail.data)}</div>{/if}
+								{#if detail.badge}<div class="launcher-error launcher-detail-error">{detail.badge}</div>{/if}
+							</div>
+							{#if detail.loading}
+								<div class="launcher-detail-text launcher-detail-placeholder" role="status" aria-label="Loading details"><span class="launcher-skeleton-line"></span><span class="launcher-skeleton-line"></span><span class="launcher-skeleton-line is-short"></span></div>
+							{:else if detail.error}
+								<div class="launcher-error">{detail.error}</div>
+							{:else if detail.data}
+								{@render blocks.fields({ fields: detail.data.fields?.filter(isNote) })}
+								{#each DETAIL_BLOCKS.body.filter((name) => name !== 'fields' && name !== 'recipe') as name}{@render blocks[name](detail.data)}{/each}
 							{/if}
-							{#if !page}<svg class="launcher-thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultIcon(detail.r?.meta?.kind, detail.r?.meta?.status)}</svg>{/if}
 						</div>
+					{:else}
+						{@render stage()}
 					{/if}
 					<!-- The buttons sit with the title: beside it, or under it beside the art. -->
 					<div class="launcher-detail-info">
 						<div class="launcher-detail-top">
-							<div class="launcher-detail-head">
+							{#if !caption}<div class="launcher-detail-head">
 								<h3 class="launcher-detail-title">
 									<!-- A feed's icon before an article's title. -->
 									{#if look === 'icon' && detail.thumbnail}<img class="launcher-detail-feed" src={detail.thumbnail} alt="" referrerpolicy="no-referrer" onerror={thumbFailed} />{/if}
@@ -527,7 +555,7 @@
 									<div class="launcher-detail-facts"><span>{detail.r.subtitle}</span></div>
 								{/if}
 								{#if detail.badge}<div class="launcher-error launcher-detail-error">{detail.badge}</div>{/if}
-							</div>
+							</div>{/if}
 							<div class="launcher-detail-actions">
 								{@render actionButtons(openAsLink ? { ...detail, open: null } : detail, openAsLink ? null : lead)}
 								{#if openAsLink}
@@ -538,7 +566,9 @@
 								{/if}
 							</div>
 						</div>
-						{#if detail.loading}
+						{#if caption}
+							{#if detail.data}{@render blocks.fields({ fields: detail.data.fields?.filter((f) => !isNote(f)) })}{/if}
+						{:else if detail.loading}
 							<div class="launcher-detail-text launcher-detail-placeholder" role="status" aria-label="Loading details"><span class="launcher-skeleton-line"></span><span class="launcher-skeleton-line"></span><span class="launcher-skeleton-line is-short"></span></div>
 						{:else if detail.error}
 							<div class="launcher-error">{detail.error}</div>
