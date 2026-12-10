@@ -25,9 +25,9 @@ const recipe = {
 	orgURL: 'https://www.vegrecipes.example.com/paneer',
 	rating: 4.5,
 	recipeCategory: [{ name: 'Dinner' }],
-	tags: [{ name: 'Indian' }],
+	tags: [{ name: 'Indian' }, { name: 'Butter masala' }],
 	recipeIngredient: [
-		{ title: 'Gravy', display: '2 tbsp butter' },
+		{ title: 'Gravy', display: '1½ tbsp butter' },
 		{ title: null, display: '1 onion, sliced' },
 		{ title: 'To finish', display: '', note: '250 g paneer, cubed' }
 	],
@@ -58,21 +58,22 @@ test('a result opens in place by its id', async () => {
 	const { results } = await mealie.searchProviders.recipes.query({ config, query: 'paneer', limit: 10, fetch });
 	assert.deepEqual(results[0].detail, { id: ID });
 	assert.equal(results[0].openLabel, 'Open in Mealie');
+	assert.equal(results[0].meta.openAsLink, true);
 	assert.equal(results[0].href, 'https://mealie.example.com/g/home/r/paneer-butter-masala');
 });
 
-test('details: photo, facts, chips, and ingredients and steps with their sections', async () => {
+test('details: photo, facts, chips, and ingredients with their amounts and steps with their sections', async () => {
 	const { fetch, calls } = fakeMealie();
 	const d = await mealie.details({ config, params: { id: ID }, fetch });
 	assert.equal(calls.at(-1), `/api/recipes/${ID}`);
 	assert.equal(d.title, 'Paneer butter masala');
 	assert.match(d.backdrop, /\/proxy\/photo\//);
-	assert.deepEqual(d.facts, ['Mealie', '45 min', 'Prep 15 min', 'Cook 30 min', 'From vegrecipes.example.com']);
+	assert.deepEqual(d.facts, ['Serves 4', '45 min', 'Prep 15 min', 'Cook 30 min', { text: 'From vegrecipes.example.com', href: 'https://www.vegrecipes.example.com/paneer' }]);
 	assert.equal(d.rating, 4.5);
+	// "Butter masala" is in the title already.
 	assert.deepEqual(d.genres, ['Dinner', 'Indian']);
 	assert.deepEqual(d.recipe, {
-		servings: 'for 4',
-		ingredients: [{ section: 'Gravy' }, { text: '2 tbsp butter' }, { text: '1 onion, sliced' }, { section: 'To finish' }, { text: '250 g paneer, cubed' }],
+		ingredients: [{ section: 'Gravy' }, { qty: '1 1/2 tbsp', text: 'butter' }, { qty: '1', text: 'onion, sliced' }, { section: 'To finish' }, { qty: '250 g', text: 'paneer, cubed' }],
 		steps: [{ section: 'Gravy' }, { title: '', text: 'Melt the butter.' }, { title: 'Simmer', text: 'Add the tomatoes.' }]
 	});
 });
@@ -81,7 +82,7 @@ test('details: what a recipe makes when it has no servings, and a bad id', async
 	const { fetch } = fakeMealie();
 	Object.assign(recipe, { recipeServings: 0, recipeYieldQuantity: 6, recipeYield: 'cups', orgURL: 'javascript:alert(1)' });
 	const d = await mealie.details({ config, params: { id: ID }, fetch });
-	assert.equal(d.recipe.servings, 'makes 6 cups');
+	assert.equal(d.facts[0], 'Makes 6 cups');
 	assert.ok(!d.facts.some((f) => f.startsWith('From')));
 
 	assert.equal(await mealie.details({ config, params: { id: '../users' }, fetch }), null);

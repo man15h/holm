@@ -54,6 +54,7 @@ export default ({ auth, fields, image }) => ({
 						thumbnail: recipe.image && ITEM_ID.test(recipe.id || '') ? proxyUrl('image', recipe.id) : undefined,
 						href: `${api.base}/g/${group}/r/${encodeURIComponent(recipe.slug)}`,
 						openLabel: 'Open in Mealie',
+						meta: { openAsLink: true },
 						detail: ITEM_ID.test(recipe.id || '') ? { id: recipe.id } : undefined
 					})),
 					more: `${api.base}/g/${group}?${new URLSearchParams({ search: trimmed })}`
@@ -69,28 +70,30 @@ export default ({ auth, fields, image }) => ({
 	async details({ api, proxyUrl, params }) {
 		if (!ITEM_ID.test(params?.id || '')) return null;
 		const recipe = await api.get(`/api/recipes/${params.id}`);
+		const title = recipe.name || 'Untitled';
 		return {
-			title: recipe.name || 'Untitled',
+			title,
 			backdrop: recipe.image ? proxyUrl('photo', params.id) : undefined,
 			facts: [
-				'Mealie',
+				servingsOf(recipe),
 				recipe.totalTime || '',
 				recipe.prepTime ? `Prep ${recipe.prepTime}` : '',
 				recipe.performTime || recipe.cookTime ? `Cook ${recipe.performTime || recipe.cookTime}` : '',
 				sourceOf(recipe.orgURL)
 			].filter(Boolean),
 			rating: recipe.rating || null,
-			genres: [...(recipe.recipeCategory || []), ...(recipe.tags || [])].map((t) => t?.name).filter(Boolean),
+			// A tag the title already says ("Palak Paneer" on Palak Paneer) is left out.
+			genres: [...(recipe.recipeCategory || []), ...(recipe.tags || [])].map((t) => t?.name)
+				.filter((name) => name && !title.toLowerCase().includes(name.toLowerCase())),
 			recipe: {
-				servings: servingsOf(recipe),
 				ingredients: (recipe.recipeIngredient || []).flatMap((ing) => {
-					const text = ing.display || ing.note || ing.originalText || '';
-					return [ing.title && { section: ing.title }, text && { text }].filter(Boolean);
+					const text = plainFractions(tidyBrackets(ing.display || ing.note || ing.originalText || ''));
+					return [ing.title && { section: ing.title }, text && amountOf(text)].filter(Boolean);
 				}),
 				// Mealie's step title starts a section; its summary leads the step.
 				steps: (recipe.recipeInstructions || []).flatMap((step) => [
 					step.title && { section: step.title },
-					step.text && { title: step.summary || '', text: step.text }
+					step.text && { title: step.summary || '', text: plainFractions(step.text) }
 				]).filter(Boolean)
 			}
 		};
@@ -111,19 +114,47 @@ export default ({ auth, fields, image }) => ({
 	}
 });
 
-// "From vegrecipes.example.com", for a recipe imported from the web.
+// "From vegrecipes.example.com", linking to the page, for a recipe imported from the web.
 function sourceOf(url) {
 	try {
 		const u = new URL(url);
-		return /^https?:$/.test(u.protocol) ? `From ${u.host.replace(/^www\./, '')}` : '';
+		return /^https?:$/.test(u.protocol) ? { text: `From ${u.host.replace(/^www\./, '')}`, href: u.href } : '';
 	} catch {
 		return '';
 	}
 }
 
-// "for 4", or what it makes ("makes 6 cups") when it isn't counted in servings.
+// "Serves 4", or what it makes ("Makes 6 cups") when it isn't counted in servings.
 function servingsOf(recipe) {
-	if (recipe.recipeServings > 0) return `for ${recipe.recipeServings}`;
+	if (recipe.recipeServings > 0) return `Serves ${recipe.recipeServings}`;
 	const makes = [recipe.recipeYieldQuantity > 0 ? recipe.recipeYieldQuantity : '', recipe.recipeYield || ''].join(' ').trim();
-	return makes ? `makes ${makes}` : '';
+	return makes ? `Makes ${makes}` : '';
+}
+
+// Mealie wraps a note that already has its own brackets in another pair:
+// "paneer ( (Indian cottage cheese))" reads "paneer (Indian cottage cheese)".
+function tidyBrackets(text) {
+	let out = text.replace(/\(\s+/g, '(').replace(/\s+\)/g, ')');
+	for (let last; last !== out; ) {
+		last = out;
+		out = out.replace(/\(\(([^()]*)\)\)/g, '($1)');
+	}
+	return out;
+}
+
+// The mono font draws ¼, ½ and ¾ too small to read, in the ingredients and
+// the steps alike: "1¼ cups" reads "1 1/4 cups".
+const FRACTIONS = { '¼': '1/4', '½': '1/2', '¾': '3/4', '⅓': '1/3', '⅔': '2/3', '⅕': '1/5', '⅙': '1/6', '⅛': '1/8', '⅜': '3/8', '⅝': '5/8', '⅞': '7/8' };
+function plainFractions(text) {
+	return text.replace(/(\d?)([¼½¾⅓⅔⅕⅙⅛⅜⅝⅞])/g, (_, whole, f) => `${whole ? `${whole} ` : ''}${FRACTIONS[f]}`).replace(/(\d)⁄(\d)/g, '$1/$2');
+}
+
+// The amount an ingredient leads with, set apart so it can be scanned for:
+// "3 1/2 to 4 cups (100 grams) palak" → "3 1/2 to 4 cups" and the rest.
+const NUMBER = String.raw`\d+(?:[.,]\d+)?(?: \d+/\d+)?|\d+/\d+`;
+const UNITS = 'cups?|tablespoons?|tbsps?|tbs|teaspoons?|tsps?|grams?|gms?|g|kgs?|kilograms?|ml|millilit(?:er|re)s?|l|lit(?:er|re)s?|oz|ounces?|lbs?|pounds?|pinch(?:es)?|dash(?:es)?|cloves?|sticks?|cans?|slices?|sprigs?|bunch(?:es)?|handfuls?|inch(?:es)?';
+const AMOUNT = new RegExp(String.raw`^((?:${NUMBER})(?:\s*(?:-|–|to)\s*(?:${NUMBER}))?(?:\s+(?:${UNITS})\b\.?)?)\s+(.+)$`, 'i');
+function amountOf(text) {
+	const m = AMOUNT.exec(text);
+	return m ? { qty: m[1], text: m[2] } : { text };
 }

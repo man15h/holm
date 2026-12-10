@@ -108,7 +108,7 @@ export async function GET({ cookies, url, params, request, fetch }) {
 	// anything else (an HTML error page, say) could run as Holm.
 	if (!handler.download && upstream.status !== 304 && !isProxiedMedia(upstream.headers.get('content-type'))) {
 		await upstream.body?.cancel().catch(() => {});
-		throw error(502, 'Upstream did not return an image or audio');
+		throw error(502, 'Upstream did not return an image, audio or video');
 	}
 
 	const headers = new Headers({

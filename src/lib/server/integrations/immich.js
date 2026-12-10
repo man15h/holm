@@ -2,11 +2,12 @@
 //
 // Surfaces:
 //   - searchProviders.photos — POSTs to /api/search/smart, returns thumbnails
-//   - details — the whole photo, when and where it was taken, its people, with Download
+//   - details — the whole photo, or the video playing, when and where it was taken, its people, with Download
 //   - proxy.thumbnail — the photos' thumbnails, fetched with the user's key
+//   - proxy.video — a video's playback file, in ranges so it can seek
 //   - proxy.original — the original file, as Download saves it (needs asset.download)
 
-import { fileType, formatDay, formatSize } from './files.js';
+import { fileType, formatSize } from './files.js';
 
 // Immich asset ids are UUIDs.
 const ASSET_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -62,7 +63,7 @@ export default ({ auth, fields, image, download }) => ({
 						href: `${api.base}/photos/${asset.id}`,
 						openLabel: 'Open in Immich',
 						...(ASSET_ID.test(asset.id || '') ? { detail: { id: asset.id } } : {}),
-						meta: { takenAt: asset.fileCreatedAt || asset.localDateTime || null }
+						meta: { takenAt: asset.fileCreatedAt || asset.localDateTime || null, openAsLink: true }
 					})),
 					more: `${api.base}/search?${new URLSearchParams({ query: JSON.stringify({ query: trimmed }) })}`
 				};
@@ -71,9 +72,10 @@ export default ({ auth, fields, image, download }) => ({
 	},
 
 	/**
-	 * A photo or video: the whole picture (the preview size, uncropped), when
-	 * it was taken in its own local time, where, its type, size and pixels,
-	 * and the people named in it. Faces would need person.read, so people
+	 * A photo or video: the whole picture (the preview size, uncropped) or the
+	 * video playing over it, how long ago it was taken and a video's length,
+	 * where, its type, size and pixels (turned with the photo), and the people
+	 * named in it. Faces would need person.read, so people
 	 * show as initials. Download saves the original, which needs a key made
 	 * with asset.download: keys made before Holm asked for it are refused,
 	 * and the view says how to make a new one.
@@ -83,17 +85,32 @@ export default ({ auth, fields, image, download }) => ({
 		if (!ASSET_ID.test(id || '')) return null;
 		const asset = await api.get(`/api/assets/${id}`);
 		const exif = asset?.exifInfo || {};
-		const [width, height] = [exif.exifImageWidth, exif.exifImageHeight];
+		// EXIF orientations 5 to 8 turn the picture a quarter: an upright
+		// phone photo is stored wide.
+		const turned = ['5', '6', '7', '8'].includes(String(exif.orientation));
+		const [width, height] = turned ? [exif.exifImageHeight, exif.exifImageWidth] : [exif.exifImageWidth, exif.exifImageHeight];
+		const video = asset?.type === 'VIDEO';
+		// localDateTime is the clock where it was taken, marked as UTC, so it
+		// reads in UTC: the heading is the day, the quiet line the time.
+		const local = new Date(asset?.localDateTime || asset?.fileCreatedAt || '');
+		const dated = !Number.isNaN(local.getTime());
+		const name = asset?.originalFileName || id;
 		return {
-			title: asset?.originalFileName || id,
+			// Google and Apple Photos head the info with the date, not the file name.
+			title: dated ? local.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : name,
 			photo: proxyUrl('thumbnail', id, { size: 'preview' }),
+			...(video ? { video: proxyUrl('video', id) } : {}),
+			facts: [dated ? local.toLocaleTimeString('en-US', { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' }) : '', video ? formatDuration(asset.duration) : ''].filter(Boolean),
+			// Google Photos' Info rows: each led by its icon, with the detail
+			// under it. A note is a list, so it wraps between its parts.
 			fields: [
-				{ label: 'Taken', value: formatDay(asset?.localDateTime || asset?.fileCreatedAt, { time: true }) },
-				{ label: 'Place', value: [exif.city, exif.country].filter(Boolean).join(', ') },
-				{ label: 'Camera', value: [exif.make, exif.model].filter(Boolean).join(' ') },
+				{ icon: 'place', label: 'Place', value: exif.city || exif.state || exif.country || '', note: [exif.city && exif.state !== exif.city ? exif.state : '', exif.city || exif.state ? exif.country : ''].filter(Boolean) },
+				{ icon: 'camera', label: 'Camera', value: [exif.make, exif.model].filter(Boolean).join(' '), note: exposure(exif) },
 				{
+					icon: 'file',
 					label: 'File',
-					value: [fileType(asset?.originalMimeType, asset?.originalFileName), formatSize(exif.fileSizeInByte), width && height ? `${width} × ${height}` : ''].filter(Boolean).join(' · ')
+					value: dated ? name : fileType(asset?.originalMimeType, asset?.originalFileName),
+					note: [width && height ? `${Math.round((width * height) / 1e6) || '<1'} MP` : '', width && height ? `${width} × ${height}` : '', formatSize(exif.fileSizeInByte)].filter(Boolean)
 				}
 			].filter((f) => f.value),
 			people: (asset?.people || []).map((person) => person?.name).filter(Boolean),
@@ -108,6 +125,18 @@ export default ({ auth, fields, image, download }) => ({
 
 	proxy: {
 		original: download({ match: ASSET_ID, path: (id) => `/api/assets/${encodeURIComponent(id)}/original` }),
+		// Immich's playback file (a transcode when it made one, else the
+		// original) answers Range requests, so the video seeks and Safari plays it.
+		video: {
+			stream: true,
+			cacheControl: 'private, no-store',
+			async fetch({ api, params, request }) {
+				const id = params.path?.[0];
+				if (params.path?.length !== 1 || !ASSET_ID.test(id || '')) return new Response('Invalid id', { status: 400 });
+				const range = request.headers.get('range');
+				return api.fetch(`/api/assets/${encodeURIComponent(id)}/video/playback`, range ? { headers: { range } } : {});
+			}
+		},
 		thumbnail: image({
 			match: ASSET_ID,
 			path: (id, query) => {
@@ -117,6 +146,34 @@ export default ({ auth, fields, image, download }) => ({
 		})
 	}
 });
+
+// A photo's settings as a camera app shows them: ƒ/1.6 · 1/2092 s · 4.2 mm · ISO 32.
+function exposure(exif) {
+	return [
+		exif.fNumber ? `ƒ/${exif.fNumber}` : '',
+		exif.exposureTime ? `${exif.exposureTime} s` : '',
+		exif.focalLength ? `${Math.round(exif.focalLength * 10) / 10} mm` : '',
+		exif.iso ? `ISO ${exif.iso}` : ''
+	].filter(Boolean);
+}
+
+// A video's length, "1:05" or "1:02:05". Immich sends "H:MM:SS.ffffff";
+// newer servers may send milliseconds.
+function formatDuration(duration) {
+	let seconds;
+	if (typeof duration === 'number') seconds = duration / 1000;
+	else {
+		const m = /^(\d+):(\d+):(\d+(?:\.\d+)?)$/.exec(duration || '');
+		if (!m) return '';
+		seconds = +m[1] * 3600 + +m[2] * 60 + +m[3];
+	}
+	// Down, as a player counts: 43.9 s reads 0:43.
+	seconds = Math.floor(seconds);
+	if (!seconds) return '';
+	const [h, m, s] = [Math.floor(seconds / 3600), Math.floor((seconds % 3600) / 60), seconds % 60];
+	const pad = (n) => String(n).padStart(2, '0');
+	return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+}
 
 // Immich returns { message, error, statusCode } JSON for API errors.
 async function readImmichError(res) {

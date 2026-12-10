@@ -132,7 +132,7 @@ export default ({ auth, fields }) => ({
 		}
 	},
 
-	/** A work item's facts and description; the parent costs a second request. */
+	/** A work item's facts, description and comments; the parent and the comments cost a request each. */
 	async details({ api, config, params }) {
 		if (!config?.url || !config?.workspace || !config?.apiKey) return null;
 		if (!UUID.test(params?.project || '') || !UUID.test(params?.item || '')) return null;
@@ -144,27 +144,29 @@ export default ({ auth, fields }) => ({
 		};
 		const it = await get(`${projects}/${params.project}/work-items/${params.item}/?expand=state,assignees,labels,project,parent`);
 		const project = it.project && typeof it.project === 'object' ? it.project : {};
-		const parent = it.parent?.id
-			? await get(`${projects}/${it.parent.project_id || params.project}/work-items/${it.parent.id}/?expand=project`).catch(() => null)
-			: null;
+		const [parent, comments] = await Promise.all([
+			it.parent?.id
+				? get(`${projects}/${it.parent.project_id || params.project}/work-items/${it.parent.id}/?expand=project`).catch(() => null)
+				: null,
+			commentsOf(get, `${projects}/${params.project}`, params.item).catch(() => [])
+		]);
 		const priority = PRIORITY[it.priority];
 		const due = dueOf(it.target_date);
+		const rows = [
+			project.name && { label: 'Project', value: project.identifier ? `${project.name} (${project.identifier})` : project.name },
+			it.state?.name && { label: 'State', value: it.state.name, color: safeColor(it.state.color) },
+			priority && { label: 'Priority', value: priority.label, color: priority.color },
+			it.assignees?.length && { label: 'Assignees', chips: it.assignees.map((a) => ({ text: personName(a), initials: initialsOf(personName(a)) })) },
+			it.labels?.length && { label: 'Labels', chips: it.labels.map((l) => ({ text: l.name, color: safeColor(l.color) })) },
+			due && { label: 'Due', value: due.text, title: due.title, warn: due.warn },
+			parent && { label: 'Parent', value: [itemKey(parent), parent.name].filter(Boolean).join(' · ') }
+		].filter(Boolean);
 		return {
 			title: it.name || 'Untitled',
-			facts: [
-				project.identifier && it.sequence_id && `${project.identifier}-${it.sequence_id}`,
-				project.name,
-				it.state?.name && { text: it.state.name, color: safeColor(it.state.color) },
-				priority && { text: priority.label, color: priority.color },
-				due && { text: due.text, warn: due.warn },
-				it.updated_at && `Updated ${ago(it.updated_at)}`
-			].filter(Boolean),
-			chips: [
-				...(it.labels || []).map((l) => ({ text: l.name, color: safeColor(l.color) })),
-				...(it.assignees || []).map((a) => ({ text: personName(a), initials: initialsOf(personName(a)) })),
-				parent && { label: 'Parent', text: [itemKey(parent), parent.name].filter(Boolean).join(' ') }
-			].filter(Boolean),
-			html: hasText(it.description_html) ? it.description_html : ''
+			facts: [project.identifier && it.sequence_id ? `${project.identifier}-${it.sequence_id}` : '', it.updated_at && { label: 'Updated', at: it.updated_at }].filter(Boolean),
+			fields: rows,
+			html: hasText(it.description_html) ? it.description_html : '',
+			comments
 		};
 	}
 });
@@ -172,6 +174,22 @@ export default ({ auth, fields }) => ({
 function itemKey(it) {
 	const id = it?.project?.identifier || it?.project__identifier;
 	return id && it.sequence_id ? `${id}-${it.sequence_id}` : '';
+}
+
+// A work item's comments, newest first. The author comes expanded where
+// Plane allows it, else by id from the project's members.
+async function commentsOf(get, project, item) {
+	const data = await get(`${project}/work-items/${item}/comments/?expand=actor&per_page=50`);
+	const list = (data?.results || []).filter((c) => hasText(c.comment_html));
+	if (!list.length) return [];
+	const members = list.some((c) => typeof c.actor === 'string') ? await get(`${project}/members/`).catch(() => []) : [];
+	const byId = new Map((Array.isArray(members) ? members : members?.results || []).map((m) => [m.id, m]));
+	return list
+		.sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+		.map((c) => {
+			const who = typeof c.actor === 'object' && c.actor ? c.actor : byId.get(c.actor) || c.actor_detail || {};
+			return { author: personName(who), at: c.created_at, html: c.comment_html };
+		});
 }
 
 function personName(a) {
@@ -192,29 +210,27 @@ function hasText(html) {
 	return !!html && html.replace(/<[^>]*>/g, '').trim().length > 0;
 }
 
-// A due date, red when it's past or within a day.
+// A due date in words with the full date on hover, red when it's past or
+// within a day.
 function dueOf(date) {
 	if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return null;
 	const d = new Date(`${date}T00:00:00`);
 	const today = new Date();
 	today.setHours(0, 0, 0, 0);
 	const days = Math.round((d - today) / DAY_MS);
-	const when = days === 0 ? 'today' : days === 1 ? 'tomorrow' : days === -1 ? 'yesterday' : days < 0 ? `${-days} days late` : '';
-	const sameYear = d.getFullYear() === today.getFullYear();
-	const text = d.toLocaleDateString('en', { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) });
-	return { text: when ? `Due ${text}, ${when}` : `Due ${text}`, warn: days <= 1 };
+	return { text: dueWords(days), title: d.toLocaleDateString('en', { dateStyle: 'full' }), warn: days <= 1 };
 }
 
-function ago(iso) {
-	const ms = Date.now() - new Date(iso).getTime();
-	if (!Number.isFinite(ms)) return '';
-	const min = Math.round(ms / 60_000);
-	if (min < 1) return 'just now';
-	if (min < 60) return `${min} m ago`;
-	const h = Math.round(min / 60);
-	if (h < 24) return `${h} h ago`;
-	const d = Math.round(h / 24);
-	return d < 30 ? `${d} d ago` : new Date(iso).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' });
+// How far off a due date is, in words: "Tomorrow", "In 5 days", "3 days ago",
+// then weeks and months once it's further out.
+const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+function dueWords(days) {
+	const a = Math.abs(days);
+	const s = a < 14 ? relative.format(days, 'day')
+		: a < 60 ? relative.format(Math.round(days / 7), 'week')
+		: a < 730 ? relative.format(Math.round(days / 30), 'month')
+		: relative.format(Math.round(days / 365), 'year');
+	return s[0].toUpperCase() + s.slice(1);
 }
 
 async function loadProjects(api, slug, config) {

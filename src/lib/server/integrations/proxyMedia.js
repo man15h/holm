@@ -1,9 +1,9 @@
-// Content types the integration proxy will serve: thumbnails, covers and
-// audio. Everything it returns comes from Holm's own origin. A `download`
+// Content types the integration proxy will serve: thumbnails, covers,
+// audio and video. Everything it returns comes from Holm's own origin. A `download`
 // handler (kit.js) serves any type, as an attachment.
 export function isProxiedMedia(contentType) {
 	const type = mediaType(contentType);
-	return type.startsWith('image/') || type.startsWith('audio/') || type === 'application/octet-stream';
+	return type.startsWith('image/') || type.startsWith('audio/') || type.startsWith('video/') || type === 'application/octet-stream';
 }
 
 // Some servers send raw files (a FLAC stream, say) as octet-stream. Those

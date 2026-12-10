@@ -224,19 +224,15 @@ export default ({ auth, fields }) => ({
 		const progress = htmlProgressOf(html);
 		return {
 			title: t.title || 'Untitled',
-			facts: [
-				t.identifier && `#${String(t.identifier).replace(/^#/, '')}`,
-				project,
-				t.done && dateOf(t.done_at) && `Done ${shortDate(t.done_at)}`,
-				due && { text: due.text, warn: due.warn },
-				priority && { text: priority.label, color: priority.color },
-				t.percent_done > 0 && t.percent_done < 1 && `${Math.round(t.percent_done * 100)}% done`,
-				progress && `${progress.done} of ${progress.total} done`
+			facts: [t.identifier && `#${String(t.identifier).replace(/^#/, '')}`, progress && `${progress.done} of ${progress.total} done`].filter(Boolean),
+			fields: [
+				project && { label: 'Project', value: project },
+				{ label: 'State', value: t.done ? (dateOf(t.done_at) ? `Done ${shortDate(t.done_at)}` : 'Done') : t.percent_done > 0 && t.percent_done < 1 ? `${Math.round(t.percent_done * 100)}% done` : 'Open' },
+				priority && { label: 'Priority', value: priority.label, color: priority.color },
+				due && { label: 'Due', value: due.text, title: due.title, warn: due.warn },
+				t.assignees?.length && { label: 'Assignees', chips: t.assignees.map((a) => ({ text: personName(a), initials: initialsOf(a) })) },
+				t.labels?.length && { label: 'Labels', chips: t.labels.map((l) => ({ text: l.title, color: safeColor(l.hex_color) })) }
 			].filter(Boolean),
-			chips: [
-				...(t.labels || []).map((l) => ({ text: l.title, color: safeColor(l.hex_color) })),
-				...(t.assignees || []).map((a) => ({ text: personName(a), initials: initialsOf(a) }))
-			],
 			...(html ? { html, checklist: { key: 'check', params: { id: params.id } } } : { markdown: (t.description || '').trim() })
 		};
 	}
@@ -346,13 +342,25 @@ function daysFromToday(date) {
 	return Math.round((a - b) / DAY_MS);
 }
 
-// The date a task is due, red when it's past or within a day.
+// When a task is due, in words with the full date on hover, red when it's
+// past or within a day.
 function dueOf(iso) {
 	const d = dateOf(iso);
 	if (!d) return null;
 	const days = daysFromToday(d);
-	const when = days === 0 ? 'today' : days === 1 ? 'tomorrow' : days === -1 ? 'yesterday' : days < 0 ? `${-days} days late` : '';
-	return { text: when ? `Due ${shortDate(iso)}, ${when}` : `Due ${shortDate(iso)}`, warn: days <= 1 };
+	return { text: dueWords(days), title: d.toLocaleDateString('en', { dateStyle: 'full' }), warn: days <= 1 };
+}
+
+// How far off a due date is, in words: "Tomorrow", "In 5 days", "3 days ago",
+// then weeks and months once it's further out.
+const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+function dueWords(days) {
+	const a = Math.abs(days);
+	const s = a < 14 ? relative.format(days, 'day')
+		: a < 60 ? relative.format(Math.round(days / 7), 'week')
+		: a < 730 ? relative.format(Math.round(days / 30), 'month')
+		: relative.format(Math.round(days / 365), 'year');
+	return s[0].toUpperCase() + s.slice(1);
 }
 
 // A due date on a search row: only when there is one (unset ones come as
