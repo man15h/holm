@@ -456,7 +456,8 @@
 					{#if art.file}<text x="41" y="82" text-anchor="middle">{art.file}</text>{/if}
 				</svg>
 			{:else if art.src}
-				<img class="is-loading" use:thumbLoading src={art.src} alt={art.alt} referrerpolicy="no-referrer" onerror={thumbFailed} />
+				<!-- A new image is a new element: a failed thumbnail's hiding doesn't carry over to the photo that replaces it. -->
+				{#key art.src}<img class="is-loading" use:thumbLoading src={art.src} alt={art.alt} referrerpolicy="no-referrer" onerror={thumbFailed} />{/key}
 			{/if}
 			{#if !page}<svg class="launcher-thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{@html resultIcon(detail.r?.meta?.kind, detail.r?.meta?.status)}</svg>{/if}
 		</div>

@@ -112,3 +112,89 @@ test('GitHub\'s summary and both issue sections share one search request', async
 	assert.deepEqual(pulls.results.map((r) => r.title), ['Garden PR']);
 	assert.equal(calls.filter((p) => p === '/search/issues').length, 1);
 });
+
+// Detail views: answers by path, anything else a 404.
+function routes(map) {
+	const calls = [];
+	const fetch = async (url, init = {}) => {
+		const u = new URL(url);
+		calls.push({ path: u.pathname, search: u.searchParams, accept: init.headers?.accept });
+		const body = map[u.pathname];
+		if (body === undefined) return new Response('', { status: 404 });
+		return typeof body === 'string' ? new Response(body, { status: 200 }) : json(body);
+	};
+	return { fetch, calls };
+}
+
+test('rows open their detail view and name the app they open in', async () => {
+	const { fetch } = fakeGitea();
+	const { results } = await gitea.searchProviders.summary.query({ config: config('g-detail'), query: 'garden', limit: 24, fetch });
+	assert.deepEqual(results.map((r) => r.detail), [{ repo: 'sam-rivera/garden' }, { repo: 'sam-rivera/garden', number: '5' }, { repo: 'sam-rivera/garden', number: '4' }, { repo: 'sam-rivera/garden', number: '6' }]);
+	assert.ok(results.every((r) => r.openLabel === 'Open in Gitea'));
+});
+
+test('Gitea: a PR opens with its state, people, labels, branches, changes, body and newest comment first', async () => {
+	const { fetch } = routes({
+		'/api/v1/repos/sam-rivera/garden/issues/5': {
+			number: 5, title: 'Garden: add a rain gauge', state: 'closed', body: 'Adds the **gauge**.', user: { login: 'sam', full_name: 'Sam Rivera' },
+			assignees: [{ login: 'ana' }], labels: [{ name: 'sensor', color: 'e11d21' }, { name: 'bad', color: 'red;x' }], milestone: { title: 'Spring' },
+			created_at: '2026-10-20T00:00:00Z', updated_at: '2026-11-01T00:00:00Z', pull_request: { merged: true }
+		},
+		'/api/v1/repos/sam-rivera/garden/pulls/5': { merged: true, merged_at: '2026-11-01T00:00:00Z', head: { ref: 'gauge' }, base: { ref: 'main' }, additions: 120, deletions: 4, changed_files: 3 },
+		'/api/v1/repos/sam-rivera/garden/issues/5/comments': [
+			{ user: { login: 'ana' }, created_at: '2026-10-21T00:00:00Z', body: 'Looks good <b>to me</b>' },
+			{ user: { login: 'sam' }, created_at: '2026-10-22T00:00:00Z', body: 'Merging.' }
+		]
+	});
+	const d = await gitea.details({ config: config('g-pr'), fetch, params: { repo: 'sam-rivera/garden', number: '5' } });
+	assert.equal(d.title, 'Garden: add a rain gauge');
+	assert.equal(d.facts[0], 'sam-rivera/garden#5');
+	assert.deepEqual(d.fields, [
+		{ label: 'State', value: 'Merged', color: '#a371f7' },
+		{ label: 'Author', chips: [{ text: 'Sam Rivera', initials: 'SR' }] },
+		{ label: 'Assignees', chips: [{ text: 'ana', initials: 'A' }] },
+		{ label: 'Labels', chips: [{ text: 'sensor', color: '#e11d21' }, { text: 'bad', color: null }] },
+		{ label: 'Milestone', value: 'Spring' },
+		{ label: 'Branch', value: 'gauge → main' },
+		{ label: 'Changes', value: '+120 −4 · 3 files' },
+		{ label: 'Opened', value: 'Oct 20, 2026' },
+		{ label: 'Merged', value: 'Nov 1, 2026' }
+	]);
+	assert.equal(d.markdown, 'Adds the **gauge**.');
+	assert.deepEqual(d.comments.map((c) => [c.author, c.html]), [['sam', 'Merging.'], ['ana', 'Looks good &lt;b&gt;to me&lt;/b&gt;']]);
+});
+
+test('Gitea: a repo opens with its rows and README', async () => {
+	const { fetch } = routes({
+		'/api/v1/repos/sam-rivera/garden': { full_name: 'sam-rivera/garden', description: 'Sensors', private: true, language: 'Go', stars_count: 3, forks_count: 1, open_issues_count: 2, default_branch: 'main', updated_at: '2026-11-01T00:00:00Z' },
+		'/api/v1/repos/sam-rivera/garden/contents': [{ type: 'dir', name: 'docs' }, { type: 'file', name: 'README.md' }],
+		'/api/v1/repos/sam-rivera/garden/raw/README.md': '# Garden'
+	});
+	const d = await gitea.details({ config: config('g-repo'), fetch, params: { repo: 'sam-rivera/garden' } });
+	assert.deepEqual(d.fields.map((f) => [f.label, f.value]), [['Visibility', 'Private'], ['Language', 'Go'], ['Stars', '3'], ['Forks', '1'], ['Open issues', '2'], ['Branch', 'main']]);
+	assert.equal(d.markdown, '# Garden');
+});
+
+test('GitHub: an issue opens with GitHub\'s rendered body and comments', async () => {
+	const { fetch, calls } = routes({
+		'/repos/sam-rivera/garden/issues/4': {
+			number: 4, title: 'Water the beans', state: 'open', body_html: '<p>Every <em>evening</em>.</p>', user: { login: 'sam-rivera' }, comments: 1,
+			created_at: '2026-10-01T00:00:00Z', updated_at: '2026-10-02T00:00:00Z'
+		},
+		'/repos/sam-rivera/garden/issues/4/comments': [{ user: { login: 'ana' }, created_at: '2026-10-02T00:00:00Z', body_html: '<p>Done.</p>' }]
+	});
+	const d = await github.details({ config: { apiKey: 'gh-detail' }, fetch, params: { repo: 'sam-rivera/garden', number: '4' } });
+	assert.equal(calls[0].accept, 'application/vnd.github.html+json');
+	assert.equal(d.fields[0].value, 'Open');
+	assert.equal(d.html, '<p>Every <em>evening</em>.</p>');
+	assert.deepEqual(d.comments, [{ author: 'ana', at: '2026-10-02T00:00:00Z', html: '<p>Done.</p>' }]);
+});
+
+test('a bad repo or number is refused before a request', async () => {
+	const { fetch, calls } = routes({});
+	for (const params of [{ repo: '../x' }, { repo: 'a/..' }, { repo: 'a/b/c' }, { repo: 'a/b', number: '1x' }, {}]) {
+		assert.equal(await gitea.details({ config: config('g-bad'), fetch, params }), null);
+		assert.equal(await github.details({ config: { apiKey: 'gh-bad' }, fetch, params }), null);
+	}
+	assert.equal(calls.length, 0);
+});

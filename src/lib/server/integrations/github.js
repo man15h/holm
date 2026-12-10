@@ -8,6 +8,8 @@
 //                               summary: issues and PRs the user is involved
 //                               in, and the repos the token can see, by name
 //                               and description
+//   - details — an issue or PR with its rows, body and comments; a repo with
+//               its rows and README, all as GitHub renders them
 //
 // Each user connects with their own read-only fine-grained token. Such a
 // token covers the repos of one owner (the user, or an org they pick), plus
@@ -19,11 +21,14 @@
 // from a short cache, and no more go out until the limit resets once GitHub
 // says it is used up.
 
-import { repoRow as forgeRepoRow, issueRow as forgeIssueRow, latest, issueCache } from './forge.js';
+import { repoRow as forgeRepoRow, issueRow as forgeIssueRow, latest, issueCache, validParams, issueView, repoView, nameOf } from './forge.js';
 
 const API = 'https://api.github.com';
 const WEB = 'https://github.com';
 const ACCEPT = 'application/vnd.github+json';
+// The same JSON, with each Markdown body also rendered as `body_html`.
+const ACCEPT_HTML = 'application/vnd.github.html+json';
+const COMMENTS = 30;
 
 const repoCache = new Map(); // token → { login, repos, expiresAt }
 const REPO_CACHE_TTL_MS = 5 * 60_000; // 5 minutes
@@ -109,8 +114,49 @@ export default ({ auth, fields }) => ({
 				};
 			}
 		}
+	},
+
+	/**
+	 * An issue or PR (`{ repo, number }`), or a repo (`{ repo }`). Bodies,
+	 * comments and the README come as GitHub renders them, sanitized again in
+	 * the browser. These use the token's core budget, not the search one.
+	 */
+	async details({ api, config, params }) {
+		if (!config?.apiKey || !validParams(params, !!params?.number)) return null;
+		const base = `/repos/${params.repo}`;
+		if (!params.number) {
+			const [r, readme] = await Promise.all([
+				api.get(base, { headers: { accept: ACCEPT } }),
+				api.fetch(`${base}/readme`, { accept: ACCEPT_HTML }).then((res) => (res.ok ? res.text() : ''))
+			]);
+			return r?.full_name ? repoView(r, r.stargazers_count, readme ? { html: readme } : {}) : null;
+		}
+		const it = await api.get(`${base}/issues/${params.number}`, { headers: { accept: ACCEPT_HTML } });
+		if (!it?.number) return null;
+		const [pull, comments] = await Promise.all([
+			it.pull_request ? api.get(`${base}/pulls/${params.number}`, { headers: { accept: ACCEPT } }).catch(() => null) : null,
+			lastComments(api, `${base}/issues/${params.number}/comments`, it.comments).catch(() => [])
+		]);
+		return issueView({
+			it,
+			pull,
+			repo: params.repo,
+			body: it.body_html?.trim() ? { html: it.body_html } : {},
+			comments: comments
+				.filter((c) => c?.body_html?.trim())
+				.reverse()
+				.map((c) => ({ author: nameOf(c.user) || 'Someone', at: c.created_at, html: c.body_html }))
+		});
 	}
 });
+
+// The newest comments, oldest first as GitHub lists them: the last page.
+async function lastComments(api, path, count) {
+	if (!count) return [];
+	const page = Math.max(1, Math.ceil(count / COMMENTS));
+	const list = await api.get(path, { headers: { accept: ACCEPT_HTML }, query: { per_page: COMMENTS, page } });
+	return Array.isArray(list) ? list : [];
+}
 
 async function issueSection(ctx, pulls) {
 	const trimmed = (ctx.query || '').trim();
@@ -140,11 +186,11 @@ async function matchingRepos(ctx, query) {
 }
 
 function repoRow(r) {
-	return forgeRepoRow(r, r.stargazers_count);
+	return forgeRepoRow(r, r.stargazers_count, 'GitHub');
 }
 
 function issueRow(it) {
-	return forgeIssueRow(it, it.repository_url?.replace(`${API}/repos/`, '') || '', !!it.pull_request?.merged_at);
+	return forgeIssueRow(it, it.repository_url?.replace(`${API}/repos/`, '') || '', !!it.pull_request?.merged_at, 'GitHub');
 }
 
 // Issues and PRs the user is involved in, best match first: one search
