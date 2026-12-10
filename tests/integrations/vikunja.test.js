@@ -334,14 +334,15 @@ test('check names Vikunja being out of reach', async () => {
 	});
 });
 
-test('a task with a checklist counts its boxes on the facts line, a due date soon reads in words', async () => {
+test('a task with a checklist counts its boxes on the facts line, a due date soon reads in words on its row', async () => {
 	const v = fakeVikunja({ task: { ...listTask(), due_date: day(1) } });
 	const d = await vikunja.details({ config: config('t-facts'), params: { id: '5' }, fetch: v.fetch });
-	assert.deepEqual(d.facts, ['Inbox', { text: `Due ${shortDate(day(1))}, tomorrow`, warn: true }, { text: 'Medium', color: '#eab308' }, '1 of 3 done']);
+	assert.deepEqual(d.facts, ['1 of 3 done']);
+	assert.deepEqual(d.fields.find((f) => f.label === 'Due'), { label: 'Due', value: 'Tomorrow', title: new Date(day(1)).toLocaleDateString('en', { dateStyle: 'full' }), warn: true });
 	assert.equal(d.html, checklist());
 	assert.deepEqual(d.checklist, { key: 'check', params: { id: '5' } });
 
 	const later = fakeVikunja({ task: { ...listTask(), due_date: day(10) } });
 	const d2 = await vikunja.details({ config: config('t-facts2'), params: { id: '5' }, fetch: later.fetch });
-	assert.deepEqual(d2.facts[1], { text: `Due ${shortDate(day(10))}`, warn: false });
+	assert.deepEqual(d2.fields.find((f) => f.label === 'Due'), { label: 'Due', value: 'In 10 days', title: new Date(day(10)).toLocaleDateString('en', { dateStyle: 'full' }), warn: false });
 });

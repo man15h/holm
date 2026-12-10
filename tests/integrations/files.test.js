@@ -78,7 +78,7 @@ test('paperless: a document opens with its names, pages and Download', async () 
 		{ icon: 'page', label: 'File', value: 'PDF', note: '2 pages' }
 	]);
 	// A colour that isn't hex never reaches a style attribute.
-	assert.deepEqual(d.chips, [{ text: 'insurance', color: '#a6cee3' }, { text: 'car', color: '#b2df8a' }, { text: 'old', color: undefined }]);
+	assert.deepEqual(d.chips, [{ text: 'insurance', color: '#a6cee3' }, { text: 'car', color: '#b2df8a' }, { text: 'old', color: null }]);
 	assert.equal(d.photo, undefined);
 	// Notes newest first, escaped, by name.
 	assert.deepEqual(d.comments, [
@@ -126,7 +126,7 @@ test('papra: a document opens with its dates, type, size and tags', async () => 
 		{ icon: 'added', label: 'Added', value: 'Sep 18, 2026', note: 'Added to Papra' },
 		{ icon: 'page', label: 'File', value: 'PDF', note: '312 KB' }
 	]);
-	assert.deepEqual(d.chips, [{ text: 'travel', color: '#2D9CDB' }, { text: 'insurance', color: '#EB5757' }, { text: 'old', color: undefined }]);
+	assert.deepEqual(d.chips, [{ text: 'travel', color: '#2D9CDB' }, { text: 'insurance', color: '#EB5757' }, { text: 'old', color: null }]);
 	assert.equal(d.markdown, 'Covers **baggage**');
 	// Neither the file nor its text shows in Holm: a document may be private.
 	assert.equal(d.pdf, undefined);
