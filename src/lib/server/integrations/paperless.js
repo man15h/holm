@@ -75,10 +75,9 @@ export default ({ auth, fields, image, download }) => ({
 	},
 
 	/**
-	 * A document: its first page beside who sent it, its type, date, pages
-	 * and file type, its tags in their colours and its notes. `page_count` is
-	 * null before Paperless 2.13, so pages drop out there; `notes` came in
-	 * 1.16. Download saves the archived PDF when Paperless made one, else the
+	 * A document: who sent it, its type, date, pages and file type, its tags
+	 * in their colours and its notes. `page_count` is null before Paperless
+	 * 2.13, so pages drop out there; `notes` came in 1.16. Download saves the archived PDF when Paperless made one, else the
 	 * original, the same file Paperless's own Download gives.
 	 */
 	async details({ api, config, proxyUrl, params }) {
@@ -94,7 +93,6 @@ export default ({ auth, fields, image, download }) => ({
 		const file = doc.archived_file_name || doc.original_file_name || '';
 		return {
 			title: doc.title || `Document #${id}`,
-			thumbnail: proxyUrl('thumbnail', id),
 			// A photo's icon rows, each with its detail under it.
 			fields: [
 				{ icon: 'person', label: 'From', value: correspondent },
@@ -102,7 +100,7 @@ export default ({ auth, fields, image, download }) => ({
 				{ icon: 'date', label: 'Created', value: formatDay(doc.created), note: 'Date on the document' },
 				{ icon: 'page', label: 'File', value: doc.archived_file_name ? 'PDF' : fileType(doc.mime_type, file), ...(pages ? { note: `${pages} ${pages === 1 ? 'page' : 'pages'}` } : {}) }
 			].filter((f) => f.value),
-			chips: tags.filter((tag) => tag.name).map((tag) => ({ text: tag.name, color: tag.color })),
+			chips: tags.filter((tag) => tag.name).map((tag) => ({ text: tag.name, color: safeColor(tag.color) })),
 			comments: (Array.isArray(doc.notes) ? doc.notes : [])
 				.filter((n) => n?.note)
 				.sort((a, b) => String(b.created || '').localeCompare(String(a.created || '')))
@@ -147,4 +145,9 @@ function escapeHtml(text) {
 function stripHighlightTags(highlights) {
 	if (!highlights) return '';
 	return highlights.replace(/<\/?span[^>]*>/g, '').trim().slice(0, 120);
+}
+
+// Tag colours are hex; anything else isn't put in a style attribute.
+function safeColor(c) {
+	return /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : undefined;
 }
