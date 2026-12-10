@@ -90,6 +90,26 @@ export function capSection(section) {
 	};
 }
 
+// A result is a picture tile when its type is one (`tile`) in a list section
+// and its app sent a preview. Without one it stays a row, with its app's icon:
+// a grey tile would read as a picture that failed to load.
+export function showsAsTile(layout, kind, thumbnail) {
+	return layout === 'list' && !!resultType(kind).tile && !!thumbnail;
+}
+
+// The top hit's row. A picture keeps its preview in the icon slot, where
+// any other result shows its app's icon.
+export function topHitItem(hit) {
+	const { item, section } = hit;
+	return {
+		...item,
+		key: `top:${item.key}`,
+		tile: false,
+		appIcon: item.tile ? undefined : (item.appIcon ?? (item.rowIcon || undefined)),
+		accessory: item.accessory || section.label
+	};
+}
+
 // Where ↑↓ stops, in order: each a list of keys. A section's row of picture
 // tiles is one stop, which ←→ moves along (stepAlong); every other item is
 // a stop of its own.
