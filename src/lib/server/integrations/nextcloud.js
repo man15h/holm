@@ -7,7 +7,7 @@
 //   - proxy.thumbnail — the files' thumbnails, fetched with the user's app password
 //   - proxy.preview, .file — an image's large preview, and a file as a download
 
-import { fileType, formatSize, formatDay, withoutExtension } from './files.js';
+import { fileType, formatSize, withoutExtension } from './files.js';
 
 const FILE_ID = /^\d{1,20}$/;
 // A path as base64url, the one segment of a download's URL.
@@ -97,10 +97,10 @@ export default ({ auth, fields, HttpError }) => {
 				title: image ? name : withoutExtension(name),
 				...(image ? { photo: proxyUrl('preview', params.id) } : {}),
 				fields: [
-					{ icon: 'date', label: 'Modified', value: modified ? formatDay(new Date(modified).toISOString()) : '' },
+					{ icon: 'date', label: 'Modified', at: modified ? new Date(modified).toISOString() : '' },
 					{ icon: 'page', label: 'File', value: fileType(mime, name), ...(formatSize(size) ? { note: formatSize(size) } : {}) },
 					{ icon: 'type', label: 'Folder', value: folder || 'Home' }
-				].filter((f) => f.value),
+				].filter((f) => f.value || f.at),
 				download: { href: proxyUrl('file', Buffer.from(path).toString('base64url')), name }
 			};
 		},

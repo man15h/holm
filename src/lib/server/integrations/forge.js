@@ -3,7 +3,6 @@
 // Also the one-search-per-query cache both put in front of their issue
 // search, and the detail views both build from the same fields.
 
-import { formatDay } from './files.js';
 
 // GitHub's own state colours: open green, merged purple, closed red.
 export const STATE_COLORS = { Open: '#3fb950', Merged: '#a371f7', Closed: '#f85149' };
@@ -73,8 +72,8 @@ export function issueView({ it, pull, repo, body, comments }) {
 			it.milestone?.title && { label: 'Milestone', value: it.milestone.title },
 			pull?.head?.ref && pull?.base?.ref && { label: 'Branch', value: `${pull.head.ref} → ${pull.base.ref}` },
 			changes && { label: 'Changes', value: changes },
-			it.created_at && { label: 'Opened', value: formatDay(it.created_at) },
-			ended && { label: merged ? 'Merged' : 'Closed', value: formatDay(ended) }
+			it.created_at && { label: 'Opened', at: it.created_at },
+			ended && { label: merged ? 'Merged' : 'Closed', at: ended }
 		].filter(Boolean),
 		...body,
 		comments

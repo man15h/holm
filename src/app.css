@@ -140,6 +140,9 @@
 	   wallpaper, where the darker greys sank into the blur. */
 	--text-muted: #e4e4e7;
 	--text-dim: #bcbcc4;
+	--warn-text: #f87171;
+	--accent-text: var(--accent, #f5b942);
+	--on-accent: #09090b;
 	--card-bg: rgba(255, 255, 255, 0.08);
 	--card-bg-strong: rgba(255, 255, 255, 0.12);
 	--card-border: rgba(255, 255, 255, 0.12);
@@ -234,6 +237,8 @@ body:not(.theme-dark):not(.theme-light) .hero-search[data-glass='solid']:not(.is
 	--text: #18181b;
 	--text-muted: #3f3f46;
 	--text-dim: #52525b;
+	--warn-text: #b91c1c;
+	--accent-text: #b45309;
 	--card-bg: rgba(0, 0, 0, 0.05);
 	--card-bg-strong: rgba(0, 0, 0, 0.1);
 	--card-border: rgba(0, 0, 0, 0.12);
@@ -1915,8 +1920,13 @@ body.search-active .launcher-host { z-index: 40; }
 	text-overflow: ellipsis;
 }
 
-/* Detail view: one title, Spotlight-style, in place of the result list. */
+/* Detail view: one title, Spotlight-style, in place of the result list.
+   The palette has its own text colours (it stays bright under the grey icon
+   style), so the content tokens take them here. */
 .launcher-detail {
+	--color-content: var(--hero-search-text);
+	--color-content-muted: var(--hero-search-text-strong);
+	--color-content-dim: var(--hero-search-text-dim);
 	padding: 8px 8px 24px;
 	animation: launcher-from-right 200ms var(--ease-standard) both;
 }
@@ -1935,29 +1945,30 @@ body.search-active .launcher-host { z-index: 40; }
 	margin-left: -4px;
 	padding: 0;
 	border: none;
-	border-radius: var(--radius-sm, 6px);
+	border-radius: var(--radius-sm);
 	background: none;
-	color: var(--hero-search-text-dim);
+	color: var(--color-content-dim);
 	cursor: pointer;
 }
 .launcher-detail-back svg { width: 15px; height: 15px; }
-.launcher-detail-back:hover { background: var(--launcher-sel); color: var(--hero-search-text-strong); }
-.launcher-detail-crumb { display: inline-flex; align-items: center; gap: 7px; min-width: 0; margin-right: auto; font-size: 0.75rem; color: var(--hero-search-text-dim); }
+.launcher-detail-back:hover { background: var(--launcher-sel); color: var(--color-content-muted); }
+.launcher-detail-crumb { display: inline-flex; align-items: center; gap: 7px; min-width: 0; margin-right: auto; font-size: var(--text-label); color: var(--color-content-dim); }
 /* The app's flat mark in one tone, on a rounded square. */
-.launcher-detail-crumb-icon { flex: 0 0 auto; display: inline-flex; width: 20px; height: 20px; padding: 4px; border-radius: 6px; background: var(--color-surface-card-strong); }
+.launcher-detail-crumb-icon { flex: 0 0 auto; display: inline-flex; width: 20px; height: 20px; padding: 4px; border-radius: var(--radius-sm); background: var(--color-surface-card-strong); }
 .launcher-detail-crumb-icon img { width: 100%; height: 100%; object-fit: contain; filter: var(--icon-filter-white); opacity: 0.7; }
 .launcher-detail-crumb > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* Every detail view: the breadcrumb line, then two columns. On the left the
-   title, its facts and chips, the art under them and then the text; on the
-   right a pane of rows with the actions at its foot. The view doesn't scroll
-   as a whole: the breadcrumb and the pane stay put, and only the left side
-   scrolls. Both columns start level, at the top. */
+/* Every detail view: the breadcrumb line, the title row across the view
+   (title, facts, chips), then two columns: the art and the text on the left,
+   and on the right a pane of rows with the actions at its foot. A view with
+   no rows has no pane; its text takes the width and its actions end the
+   title row. The view doesn't scroll as a whole: the breadcrumb, title row
+   and pane stay put, and only the left side scrolls. */
 .launcher-detail { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 12px; mask-image: none; }
 .launcher-detail-split {
 	flex: 1 1 auto;
 	min-height: 0;
 	display: grid;
-	grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+	grid-template-columns: minmax(0, 5fr) minmax(260px, 3fr);
 	column-gap: 24px;
 	margin: 0 20px;
 }
@@ -1968,7 +1979,9 @@ body.search-active .launcher-host { z-index: 40; }
 	padding-bottom: 20px;
 	mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
 }
-.launcher-detail-lead { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.launcher-detail-head { flex: none; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 24px; margin: 0 20px 18px; }
+.launcher-detail-lead { flex: 1 1 320px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.launcher-detail-split.is-solo { grid-template-columns: minmax(0, 1fr); }
 .launcher-detail-prose { min-width: 0; padding-top: 18px; }
 .launcher-detail-prose > :first-child { margin-top: 0; }
 .launcher-detail-prose > :empty { display: none; }
@@ -1981,12 +1994,8 @@ body.search-active .launcher-host { z-index: 40; }
 	flex-direction: column;
 	gap: 18px;
 	padding: 16px;
-	border-radius: var(--radius-md, 10px);
-	background: rgba(255, 255, 255, 0.035);
-	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 	min-width: 0;
 }
-.theme-light .launcher-detail-side { background: rgba(0, 0, 0, 0.035); box-shadow: none; }
 .launcher-detail-side .launcher-detail-fields { margin: 0; row-gap: 12px; }
 .launcher-detail-side > .launcher-detail-fields + .launcher-detail-buttons { padding-top: 4px; }
 /* The actions at the pane's foot, in one look: rows of icon and label that
@@ -1994,18 +2003,21 @@ body.search-active .launcher-host { z-index: 40; }
    the ↵ that runs it; only a request is a filled button. */
 .launcher-detail-side .launcher-detail-buttons { flex-direction: column; align-items: stretch; gap: 2px; margin-top: 0; }
 .launcher-detail-side .launcher-detail-buttons:empty { display: none; }
-.launcher-detail-side .launcher-detail-btn { justify-content: flex-start; gap: 10px; margin: 0 -10px; padding: 7px 10px; border-radius: var(--radius-md, 10px); background: none; box-shadow: none; color: var(--color-content-muted); font-size: 0.75rem; font-weight: 500; text-align: left; }
-.launcher-detail-side .launcher-detail-btn:not(.is-primary):not(:disabled):hover { filter: none; background: var(--color-surface-card-hover); }
-.launcher-detail-side .launcher-detail-btn:not(.is-primary):not(.is-open):not(:disabled):hover { color: var(--color-content); }
-.launcher-detail-side .launcher-detail-btn.is-open { color: var(--accent, #f5b942); font-weight: 600; }
-.theme-light .launcher-detail-side .launcher-detail-btn.is-open { color: #b45309; }
-.launcher-detail-side .launcher-detail-btn.is-open > span { flex: 1; }
-.launcher-detail-side .launcher-detail-btn kbd svg { width: 0.95em; height: 0.95em; }
-.launcher-detail-side .launcher-detail-btn.is-toggle.is-on { box-shadow: none; }
-.launcher-detail-side .launcher-detail-btn.is-primary { margin: 0 0 6px; padding: 8px 14px; background: var(--accent, #f5b942); color: #09090b; font-weight: 600; }
+:is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn { justify-content: flex-start; gap: 10px; margin: 0 -10px; padding: 7px 10px; border-radius: var(--radius-md); background: none; box-shadow: none; color: var(--color-content-muted); font-size: var(--text-label); font-weight: 500; text-align: left; }
+:is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn:not(.is-primary):not(:disabled):hover { filter: none; background: var(--color-surface-card-hover); }
+:is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn:not(.is-primary):not(.is-open):not(:disabled):hover { color: var(--color-content); }
+:is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-open { color: var(--accent-text); font-weight: 600; }
+:is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-open > span { flex: 1; }
+:is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn kbd svg { width: 0.95em; height: 0.95em; }
+:is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-toggle.is-on { box-shadow: none; }
+:is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-primary { margin: 0 0 6px; padding: 8px 14px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+/* With no pane, the same actions in a row at the title row's end. */
+.launcher-detail-head .launcher-detail-buttons { flex: none; gap: 2px 4px; margin: 0 -10px 0 0; }
+.launcher-detail-head .launcher-detail-btn,
+.launcher-detail-head .launcher-detail-btn.is-primary { margin: 0; }
 /* The art, under the title: a poster or a page at its own size, a dish, a
    photo or a document's stage across the column. */
-.launcher-detail-art { flex: 0 0 auto; align-self: flex-start; width: 128px; margin-top: 18px; aspect-ratio: 2 / 3; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
+.launcher-detail-art { flex: 0 0 auto; align-self: flex-start; width: 128px; aspect-ratio: 2 / 3; box-shadow: var(--shadow-lift); }
 .launcher-detail-art.is-page { width: 200px; aspect-ratio: 3 / 4; background: #fff; }
 /* An audiobook's cover is square. */
 .launcher-detail-art.is-square { width: 168px; aspect-ratio: 1; }
@@ -2014,11 +2026,11 @@ body.search-active .launcher-host { z-index: 40; }
 /* A photo or video sits whole, as Google and Apple Photos show one: a wide
    one fills the column's width, an upright one the stage's height. It holds
    a 4:3 frame while it loads. */
-.launcher-detail-art.is-photo { --stage: min(48vh, 420px); display: flex; justify-content: center; align-items: flex-start; width: 100%; max-height: var(--stage); aspect-ratio: auto; background: none; box-shadow: none; overflow: visible; }
+.launcher-detail-art.is-photo { --stage: min(60vh, 540px); display: flex; justify-content: flex-start; align-items: flex-start; width: 100%; max-height: var(--stage); aspect-ratio: auto; background: none; box-shadow: none; overflow: visible; }
 .launcher-detail-art.is-photo::after { content: none; }
 .launcher-detail-art.is-photo:has(img.is-loading) { aspect-ratio: 4 / 3; }
 .launcher-detail-art.is-photo img,
-.launcher-detail-art.is-photo video { position: static; display: block; width: auto; height: auto; max-width: 100%; max-height: var(--stage); border-radius: 14px; }
+.launcher-detail-art.is-photo video { position: static; display: block; width: auto; height: auto; max-width: 100%; max-height: var(--stage); border-radius: var(--radius-lg); }
 /* A document's stage shows a large file-type icon, not the file, since a
    document may be private: a Finder-style page with its type ("PDF") on it. */
 .launcher-detail-art.is-doc { padding: 24px 0; }
@@ -2033,7 +2045,7 @@ body.search-active .launcher-host { z-index: 40; }
 /* The video player sizes itself to the video's shape, as large as the stage
    holds, so its rounded corners are the picture's own. */
 .launcher-detail-art:has(.vp) { container-type: inline-size; }
-.vp { position: relative; flex: none; width: min(100cqw, var(--stage) * var(--ar)); aspect-ratio: var(--ar); border-radius: 14px; overflow: hidden; background: #000; }
+.vp { position: relative; flex: none; width: min(100cqw, var(--stage) * var(--ar)); aspect-ratio: var(--ar); border-radius: var(--radius-lg); overflow: hidden; background: #000; }
 .launcher-detail-art.is-photo .vp video { width: 100%; height: 100%; max-height: none; object-fit: contain; cursor: pointer; }
 .vp button { display: grid; place-items: center; border: none; background: none; color: #fff; cursor: pointer; }
 .vp svg { width: 18px; height: 18px; fill: currentColor; }
@@ -2046,7 +2058,7 @@ body.search-active .launcher-host { z-index: 40; }
 .vp-bar button:hover { background: rgba(255, 255, 255, 0.14); }
 .vp.is-idle .vp-bar { opacity: 0; }
 .vp.is-idle { cursor: none; }
-.vp-time { font-size: 0.6875rem; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.85); }
+.vp-time { font-size: var(--text-caption); font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.85); }
 .vp input[type='range'] { flex: 1; min-width: 40px; height: 4px; margin: 0; appearance: none; border-radius: 999px; background: linear-gradient(#fff, #fff) 0 / var(--p) 100% no-repeat, rgba(255, 255, 255, 0.3); cursor: pointer; }
 .vp input[type='range']::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; border-radius: 50%; background: #fff; opacity: 0; transition: opacity 0.15s; }
 .vp input[type='range']:hover::-webkit-slider-thumb { opacity: 1; }
@@ -2055,9 +2067,10 @@ body.search-active .launcher-host { z-index: 40; }
 @container (max-width: 240px) { .vp-time { display: none; } }
 .vp:fullscreen { border-radius: 0; width: 100%; height: 100%; aspect-ratio: auto; }
 .launcher-detail-art .launcher-thumb-fallback { width: 32px; height: 32px; }
-/* Detail views share the Configure modal's type steps: 0.85rem text, 0.8rem
-   rows, 0.75rem meta and buttons, 0.7rem small print (comments, alerts),
-   0.65rem uppercase headings. Only the title and the reader run larger. */
+/* Detail views keep to the type scale (docs/design-system.md): body text and
+   the pane's values in text-body, facts, labels, buttons and heads inside text
+   in text-label, small print (notes, comments, alerts) in text-caption, and
+   block heads as the text-micro eyebrow. Only the title and the reader run larger. */
 .launcher-detail-title {
 	display: flex;
 	align-items: flex-start;
@@ -2066,20 +2079,17 @@ body.search-active .launcher-host { z-index: 40; }
 	font-size: var(--text-title);
 	font-weight: 600;
 	line-height: 1.3;
-	color: var(--hero-search-text);
+	color: var(--color-content);
 }
 /* A feed's icon sits on the title's first line, however many it wraps to. */
-.launcher-detail-feed { flex: none; width: 22px; height: 22px; margin-top: 0.05em; border-radius: 6px; object-fit: cover; }
+.launcher-detail-feed { flex: none; width: 22px; height: 22px; margin-top: 0.05em; border-radius: var(--radius-sm); object-fit: cover; }
 /* Under the title: the facts as one quiet line of text, then the tags and
    people as chips, so only the tags look like things. */
 .launcher-detail-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .launcher-detail-chips:empty { display: none; }
 .launcher-detail-chips > .launcher-tags { display: contents; }
 .launcher-detail-chips > .launcher-detail-people { flex-basis: 100%; }
-/* Tags, set apart from the facts: filled, with a dot. */
-.launcher-detail-chips .launcher-tag { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; font-size: 0.7rem; border: none; background: var(--hero-search-chip-bg); color: var(--hero-search-text-strong); }
-.launcher-detail-chips .launcher-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--hero-search-text-dim); }
-.launcher-detail-facts { display: flex; flex-wrap: wrap; align-items: center; row-gap: 4px; font-size: 0.75rem; color: var(--hero-search-text-dim); }
+.launcher-detail-facts { display: flex; flex-wrap: wrap; align-items: center; row-gap: 4px; font-size: var(--text-label); color: var(--color-content-dim); }
 .launcher-detail-facts[hidden] { display: none; }
 /* A fact stays whole; one wider than the panel (a long address) ends in an ellipsis. */
 /* Each fact carries its dot in a gutter on its left; the gutter of the first
@@ -2088,10 +2098,10 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-facts > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 17px; }
 /* A fact can be a link (where a recipe came from): quiet until hovered. */
 .launcher-detail-facts a { color: inherit; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 2px; }
-.launcher-detail-facts a:hover { color: var(--hero-search-text-strong); text-decoration-color: currentColor; }
+.launcher-detail-facts a:hover { color: var(--color-content-muted); text-decoration-color: currentColor; }
 .launcher-detail-facts > span::before { content: '·'; display: inline-block; width: 17px; margin-left: -17px; text-align: center; opacity: 0.6; }
-.launcher-detail-rating { display: inline-flex; align-items: center; gap: 3px; color: var(--hero-search-text-strong); }
-.launcher-detail-rating svg { width: 11px; height: 11px; color: var(--accent, #f5b942); }
+.launcher-detail-rating { display: inline-flex; align-items: center; gap: 3px; color: var(--color-content-muted); }
+.launcher-detail-rating svg { width: 11px; height: 11px; color: var(--accent); }
 @media (max-width: 640px) {
 	.launcher-detail-bar { margin: 2px 8px 12px; }
 	/* One column on a phone, scrolling as a whole: the title and art, then
@@ -2099,7 +2109,7 @@ body.search-active .launcher-host { z-index: 40; }
 	.launcher-detail { display: block; overflow-y: auto; }
 	.launcher-detail-split { display: flex; flex-direction: column; gap: 18px; margin: 0 14px; }
 	.launcher-detail-main { display: contents; }
-	.launcher-detail-lead { order: 1; }
+	.launcher-detail-head { margin: 0 14px 18px; }
 	.launcher-detail-art { order: 2; margin-top: 0; }
 	.launcher-detail-art.is-poster { width: 108px; }
 	.launcher-detail-art.is-page { width: 150px; }
@@ -2115,8 +2125,8 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-refused {
 	max-width: 52ch;
 	margin: 6px 0 0;
-	color: var(--hero-search-text-dim);
-	font-size: 0.7rem;
+	color: var(--color-content-dim);
+	font-size: var(--text-caption);
 	line-height: 1.5;
 }
 .launcher-detail-people { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -2126,11 +2136,11 @@ body.search-active .launcher-host { z-index: 40; }
 	gap: 5px;
 	padding: 6px 12px;
 	border: none;
-	border-radius: var(--radius-sm, 6px);
+	border-radius: var(--radius-sm);
 	background: var(--hero-search-chip-bg);
-	color: var(--hero-search-text-strong);
+	color: var(--color-content-muted);
 	box-shadow: inset 0 0 0 1px var(--hero-search-chip-border);
-	font-size: 0.75rem;
+	font-size: var(--text-label);
 	font-weight: 600;
 	cursor: pointer;
 	transition: background-color 200ms var(--ease-standard), color 200ms var(--ease-standard),
@@ -2139,13 +2149,13 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-btn:not(:disabled):hover { filter: brightness(1.08); }
 .launcher-detail-btn svg { width: 13px; height: 13px; }
 .launcher-detail-btn.is-primary {
-	background: var(--accent, #f5b942);
-	color: #09090b;
+	background: var(--accent);
+	color: var(--on-accent);
 	box-shadow: none;
 }
 .launcher-detail-btn.is-primary.is-done {
 	background: var(--hero-search-chip-bg);
-	color: var(--hero-search-text-dim);
+	color: var(--color-content-dim);
 	box-shadow: inset 0 0 0 1px var(--hero-search-chip-border);
 }
 .launcher-detail-btn:disabled { cursor: default; }
@@ -2160,9 +2170,9 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-btn.is-toggle:disabled { opacity: 0.6; }
 .launcher-detail-btn.is-toggle.is-on {
 	background: var(--launcher-sel);
-	box-shadow: inset 0 0 0 1px var(--accent, #f5b942);
+	box-shadow: inset 0 0 0 1px var(--accent);
 }
-.launcher-detail-btn.is-toggle.is-on svg { color: var(--accent, #f5b942); }
+.launcher-detail-btn.is-toggle.is-on svg { color: var(--accent); }
 /* A press dips the button; Request → Requested lands with a small pop. */
 .launcher-detail-btn:not(:disabled):active,
 .launcher-request:not(:disabled):active { scale: 0.96; }
@@ -2180,16 +2190,16 @@ body.search-active .launcher-host { z-index: 40; }
 	.launcher-detail-btn:not(:disabled):active,
 	.launcher-request:not(:disabled):active { scale: none; }
 }
-.launcher-detail-error { font-size: 0.7rem; }
+.launcher-detail-error { font-size: var(--text-caption); }
 /* The app's own font, like the rest of the panel: a system-font stack
    fell through to the browser default where those fonts aren't installed. */
 .launcher-detail-text {
 	max-width: 72ch;
 	margin: 18px 20px 0;
 	font-family: var(--font-mono);
-	font-size: 0.85rem;
+	font-size: var(--text-body);
 	line-height: 1.7;
-	color: var(--hero-search-text-strong);
+	color: var(--color-content-muted);
 }
 .launcher-detail-text p { margin: 0 0 10px; white-space: pre-line; }
 .launcher-detail-text p a { color: inherit; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
@@ -2197,110 +2207,110 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-placeholder { max-width: 56ch; }
 .launcher-detail-placeholder .launcher-skeleton-line { display: block; width: 100%; margin: 0 0 12px; }
 .launcher-detail-placeholder .launcher-skeleton-line.is-short { width: 55%; }
-.launcher-detail-tagline { font-style: italic; color: var(--hero-search-text-dim); }
-.launcher-detail-cast { color: var(--hero-search-text-dim); }
-.launcher-detail-cast span { color: var(--hero-search-text-strong); font-weight: 600; margin-right: 4px; }
+.launcher-detail-tagline { font-style: italic; color: var(--color-content-dim); }
+.launcher-detail-cast { color: var(--color-content-dim); }
+.launcher-detail-cast span { color: var(--color-content-muted); font-weight: 600; margin-right: 4px; }
 
 /* Detail view: pinned mark, facts with a dot (state, priority) or in red
    (overdue), chips under them (labels, people), a fields grid, Markdown or
    HTML (a memo, a task's description) with a live checklist, and a row's
    done count. */
-.launcher-detail-pinned { display: inline-flex; align-items: center; gap: 3px; color: var(--accent, #f5b942); }
+.launcher-detail-pinned { display: inline-flex; align-items: center; gap: 3px; color: var(--accent); }
 .launcher-detail-pinned svg { width: 11px; height: 11px; }
 .launcher-fact { display: inline-flex; align-items: center; gap: 5px; }
 /* The dot before a fact is a flex item too: take the gap back off it. */
 .launcher-fact::before { margin-right: -5px; }
 .launcher-fact i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
-.launcher-fact.is-warn { color: #f87171; }
-.theme-light .launcher-fact.is-warn { color: #b91c1c; }
-.launcher-detail-chips { display: flex; flex-wrap: wrap; gap: 6px; color: var(--hero-search-text-strong); }
-.launcher-detail-chips em { font-style: normal; color: var(--hero-search-text-dim); margin-right: 2px; }
+.launcher-fact.is-warn { color: var(--warn-text); }
+.launcher-detail-chips { display: flex; flex-wrap: wrap; gap: 6px; color: var(--color-content-muted); }
+.launcher-detail-chips em { font-style: normal; color: var(--color-content-dim); margin-right: 2px; }
 .launcher-detail-fields {
 	display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px;
 	/* Plain rows, no box and no hairline: the gap alone sets them apart. */
-	margin: 16px 20px 0; font-size: 0.8rem;
+	margin: 16px 20px 0; font-size: var(--text-body);
 }
-.launcher-detail-fields dt { color: var(--hero-search-text-dim); }
+.launcher-detail-fields dt { font-size: var(--text-label); color: var(--color-content-dim); }
 /* A row's note: a quieter line under its value (a file's size). */
-.launcher-field-note { flex-basis: 100%; font-size: 0.7rem; color: var(--hero-search-text-dim); overflow-wrap: anywhere; }
+.launcher-field-note { flex-basis: 100%; font-size: var(--text-caption); color: var(--color-content-dim); overflow-wrap: anywhere; }
 /* A note in parts ("ƒ/1.6 · 1/2538 s · ISO 50") breaks only between them,
    and the dot of a part that starts a line is clipped, as in the facts line. */
 .launcher-field-parts { display: flex; flex-wrap: wrap; margin-left: -17px; clip-path: inset(0 0 0 17px); }
 .launcher-field-parts > span { white-space: nowrap; padding-left: 17px; }
 .launcher-field-parts > span::before { content: '·'; display: inline-block; width: 17px; margin-left: -17px; text-align: center; opacity: 0.6; }
-.launcher-detail-fields dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; color: var(--hero-search-text-strong); min-width: 0; }
+.launcher-detail-fields dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; color: var(--color-content-muted); min-width: 0; }
 .launcher-field-value, .launcher-field-chip { display: inline-flex; align-items: center; gap: 6px; }
-.launcher-field-value.is-warn { color: #f87171; }
-.theme-light .launcher-field-value.is-warn { color: #b91c1c; }
-.launcher-field-value i, .launcher-field-chip i { width: 8px; height: 8px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18); }
-.theme-light .launcher-field-value i, .theme-light .launcher-field-chip i { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15); }
-.launcher-field-chip { padding: 1px 8px 1px 6px; border-radius: 999px; border: 1px solid var(--hero-search-chip-border); font-size: 0.75rem; }
+.launcher-field-value.is-warn { color: var(--warn-text); }
+.launcher-field-value i { width: 8px; height: 8px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px var(--hero-search-chip-border); }
+/* One chip wherever it sits, under the title or in a row: a filled pill in
+   caption type (docs/design-system.md, Pill / chip), with a dot only when the
+   source gives a colour, or a person's initials. It never wraps inside: a
+   long one ends in an ellipsis, and its whole text shows on hover. */
+.launcher-field-chip { max-width: 100%; min-width: 0; padding: 2px 8px; border-radius: var(--radius-pill); font-size: var(--text-caption); line-height: 1.5; background: var(--hero-search-chip-bg); color: var(--color-content-muted); white-space: nowrap; }
+.launcher-field-chip > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.launcher-field-chip i { width: 6px; height: 6px; box-shadow: none; }
 /* Tags under a title look like a recipe's or a memo's, the dot in their colour. */
-.launcher-detail-chips > .launcher-field-chip { padding: 2px 8px; border: none; font-size: 0.7rem; background: var(--hero-search-chip-bg); color: var(--hero-search-text-strong); }
-.launcher-detail-chips > .launcher-field-chip i { width: 6px; height: 6px; box-shadow: none; }
-.launcher-field-chip b { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: -4px; border-radius: 50%; font-size: 0.58rem; font-weight: 600; background: var(--hero-search-chip-border); }
+.launcher-field-chip b { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: -4px; border-radius: 50%; font-size: var(--text-micro); font-weight: 600; background: var(--hero-search-chip-border); }
 /* A work item's comments under its text: a name and time, then the comment. */
 /* Comments under a hairline, each on its own faint card in smaller type, so
    they read as replies and not as more of the description. */
 .launcher-detail-comments { max-width: 72ch; margin: 24px 20px 0; padding-top: 16px; border-top: 1px solid var(--hero-search-chip-border); display: flex; flex-direction: column; gap: 8px; }
-.launcher-detail-comments h4 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 4px; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--hero-search-text-dim); }
+.launcher-detail-comments h4 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 4px; font-size: var(--text-micro); font-weight: 700; letter-spacing: var(--tracking-widest, 0.1em); text-transform: uppercase; color: var(--color-content-dim); }
 .launcher-detail-comments h4 span { letter-spacing: 0; }
-.launcher-detail-comments article { padding: 10px 12px; border-radius: var(--radius-md, 10px); background: rgba(255, 255, 255, 0.02); }
-.theme-light .launcher-detail-comments article { background: rgba(0, 0, 0, 0.025); }
-.launcher-detail-comments header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 0.7rem; font-weight: 500; color: var(--hero-search-text); }
-.launcher-detail-comments header b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: 0.56rem; font-weight: 500; color: var(--hero-search-text-dim); background: var(--hero-search-chip-border); }
-.launcher-detail-comments time { font-weight: 400; color: var(--hero-search-text-dim); }
-.launcher-detail-comments .launcher-detail-md { margin: 0 0 0 28px; font-size: 0.7rem; line-height: 1.55; color: var(--hero-search-text-dim); }
+.launcher-detail-comments article { padding: 10px 12px; border-radius: var(--radius-md); background: var(--hero-search-chip-bg); }
+.launcher-detail-comments header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: var(--text-caption); font-weight: 500; color: var(--color-content); }
+.launcher-detail-comments header b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: var(--text-micro); font-weight: 500; color: var(--color-content-dim); background: var(--hero-search-chip-border); }
+.launcher-detail-comments time { font-weight: 400; color: var(--color-content-dim); }
+.launcher-detail-comments .launcher-detail-md { margin: 0 0 0 28px; font-size: var(--text-caption); line-height: 1.55; color: var(--color-content-dim); }
 .launcher-detail-comments .launcher-detail-md > :last-child { margin-bottom: 0; }
 .launcher-detail-prose .launcher-detail-comments { margin: 16px 0 0; }
-.launcher-detail-md { max-width: 72ch; margin: 18px 20px 0; font-size: 0.85rem; line-height: 1.6; color: var(--hero-search-text-strong); overflow-wrap: anywhere; }
+.launcher-detail-md { max-width: 72ch; margin: 18px 20px 0; font-size: var(--text-body); line-height: 1.6; color: var(--color-content-muted); overflow-wrap: anywhere; }
 .launcher-detail-md > :first-child { margin-top: 0; }
-.launcher-detail-md h1, .launcher-detail-md h2, .launcher-detail-md h3 { font-size: 0.85rem; font-weight: 600; margin: 16px 0 6px; }
-.launcher-detail-md h1 { font-size: 0.95rem; }
+.launcher-detail-md :is(h1, h2, h3, h4, h5, h6) { font-size: var(--text-label); font-weight: 600; margin: 16px 0 6px; color: var(--color-content); }
 .launcher-detail-md p, .launcher-detail-md ul, .launcher-detail-md ol, .launcher-detail-md pre, .launcher-detail-md blockquote { margin: 0 0 10px; }
 .launcher-detail-md ul, .launcher-detail-md ol { padding-left: 20px; }
 .launcher-detail-md ul { list-style: disc; }
 .launcher-detail-md ol { list-style: decimal; }
 /* Room for "10." in the mono font; 20px fits a bullet but clips a number. */
 .launcher-detail-md ol { padding-left: 4ch; }
-.launcher-detail-md li::marker { color: var(--hero-search-text-dim); }
-.launcher-detail-md li:has(> input[type='checkbox']) { list-style: none; margin-left: -20px; position: relative; padding: 3px 0; }
-.launcher-detail-md li:has(> input:checked) { color: var(--hero-search-text-dim); text-decoration: line-through; text-decoration-color: rgba(127, 127, 127, 0.6); }
+.launcher-detail-md li::marker { color: var(--color-content-dim); }
+.launcher-detail-md li:has(> input[type='checkbox']) { list-style: none; margin-left: -20px; position: relative; padding: 3px 0; display: flex; flex-wrap: wrap; align-items: flex-start; }
+.launcher-detail-md li:has(> input[type='checkbox']) > :is(ul, ol, .launcher-check-error) { flex-basis: 100%; }
+.launcher-detail-md li:has(> input:checked) { color: var(--color-content-dim); text-decoration: line-through; }
 /* Vikunja's editor draws the box in a label and the text in a block beside it. */
 .launcher-detail-md li[data-type='taskItem'] { list-style: none; margin-left: -20px; padding: 3px 0; display: flex; flex-wrap: wrap; align-items: baseline; }
 .launcher-detail-md li[data-type='taskItem'] > label { flex: none; }
 .launcher-detail-md li[data-type='taskItem'] > div { flex: 1; min-width: 0; }
 .launcher-detail-md li[data-type='taskItem'] > div > p { margin: 0; }
 .launcher-detail-md li[data-type='taskItem'] > .launcher-check-error { flex-basis: 100%; }
-.launcher-detail-md li[data-type='taskItem']:has(> label > input:checked) > div > p { color: var(--hero-search-text-dim); text-decoration: line-through; text-decoration-color: rgba(127, 127, 127, 0.6); }
-.launcher-detail-md input[type='checkbox'] { width: 15px; height: 15px; margin: 0 8px 0 0; vertical-align: -2px; cursor: pointer; accent-color: var(--accent, #f5b942); }
+.launcher-detail-md li[data-type='taskItem']:has(> label > input:checked) > div > p { color: var(--color-content-dim); text-decoration: line-through; }
+.launcher-detail-md input[type='checkbox'] { flex: none; margin: 0.2em 8px 0 0; cursor: pointer; }
 .launcher-detail-md input[type='checkbox']:disabled { cursor: default; }
 .launcher-detail-md a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
-.launcher-detail-md img { max-width: 100%; border-radius: 8px; }
-.launcher-detail-md code { font-family: var(--font-mono); font-size: 0.75rem; padding: 1px 4px; border-radius: 4px; background: var(--hero-search-chip-border); }
-.launcher-detail-md pre { padding: 10px 12px; border-radius: 8px; background: rgba(127, 127, 127, 0.12); overflow-x: auto; }
+.launcher-detail-md img { max-width: 100%; border-radius: var(--radius-md); }
+.launcher-detail-md code { font-family: var(--font-mono); font-size: var(--text-label); padding: 1px 4px; border-radius: var(--radius-sm); background: var(--hero-search-chip-border); }
+.launcher-detail-md pre { padding: 10px 12px; border-radius: var(--radius-md); background: var(--hero-search-chip-bg); overflow-x: auto; }
 .launcher-detail-md pre code { padding: 0; background: none; }
-.launcher-detail-md blockquote { padding-left: 12px; border-left: 3px solid var(--hero-search-chip-border); color: var(--hero-search-text-dim); }
+.launcher-detail-md blockquote { padding-left: 12px; border-left: 3px solid var(--hero-search-chip-border); color: var(--color-content-dim); }
 .launcher-detail-md li.is-saving, .launcher-detail-md li.is-saving:has(> input:checked),
-.launcher-detail-md li.is-error, .launcher-detail-md li.is-error:has(> input:checked) { color: var(--hero-search-text-strong); text-decoration: none; }
-.launcher-detail-md li.is-saving > div > p, .launcher-detail-md li.is-error > div > p { color: var(--hero-search-text-strong); text-decoration: none; }
+.launcher-detail-md li.is-error, .launcher-detail-md li.is-error:has(> input:checked) { color: var(--color-content-muted); text-decoration: none; }
+.launcher-detail-md li.is-saving > div > p, .launcher-detail-md li.is-error > div > p { color: var(--color-content-muted); text-decoration: none; }
 .launcher-detail-md li.is-saving > input, .launcher-detail-md li.is-saving > label > input { display: none; }
 /* A recipe: ingredients beside the steps on a wide panel, above them on a phone.
    The facts line's text size (0.75rem), and plain rows: no hairlines between
    the ingredients, the gap alone sets them apart. */
-.launcher-detail-recipe { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 32px; margin: 18px 20px 4px; font-size: 0.75rem; line-height: 1.6; color: var(--hero-search-text-strong); }
+.launcher-detail-recipe { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 32px; margin: 18px 20px 4px; font-size: var(--text-label); line-height: 1.6; color: var(--color-content-muted); }
 /* A list's first section title rides on its heading, so both lists start level. */
-.launcher-detail-recipe h4 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--hero-search-text-dim); }
-.launcher-detail-recipe h4 span { font-size: 0.8rem; text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--hero-search-text-strong); }
+.launcher-detail-recipe h4 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; font-size: var(--text-micro); font-weight: 700; letter-spacing: var(--tracking-widest, 0.1em); text-transform: uppercase; color: var(--color-content-dim); }
+.launcher-detail-recipe h4 span { font-size: var(--text-label); text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--color-content-muted); }
 .launcher-detail-recipe ul, .launcher-detail-recipe ol { margin: 0; padding: 0; }
 .launcher-detail-recipe li { list-style: none; }
 /* A wrapped ingredient's second line hangs under its first word, and the amount leads in bold. */
 .launcher-detail-recipe ul li { padding: 5px 0 5px 1.5em; text-indent: -1.5em; }
-.launcher-detail-recipe ul li b { font-weight: 700; color: var(--hero-search-text); }
-.launcher-detail-recipe li.is-section { padding: 14px 0 4px; text-indent: 0; font-size: 0.8rem; font-weight: 600; color: var(--hero-search-text-strong); }
+.launcher-detail-recipe ul li b { font-weight: 700; color: var(--color-content); }
+.launcher-detail-recipe li.is-section { padding: 14px 0 4px; text-indent: 0; font-size: var(--text-label); font-weight: 600; color: var(--color-content-muted); }
 .launcher-detail-recipe ol { counter-reset: step; }
 .launcher-detail-recipe ol li:not(.is-section) { counter-increment: step; position: relative; max-width: 68ch; padding: 0 0 14px 34px; }
-.launcher-detail-recipe ol li:not(.is-section)::before { content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 0.68rem; font-weight: 600; background: var(--hero-search-chip-bg); border: 1px solid var(--hero-search-chip-border); }
+.launcher-detail-recipe ol li:not(.is-section)::before { content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: var(--text-caption); font-weight: 600; background: var(--hero-search-chip-bg); border: 1px solid var(--hero-search-chip-border); }
 .launcher-detail-recipe ol li.is-section { padding: 4px 0 10px; }
 .launcher-detail-recipe ol li b { font-weight: 600; }
 /* The ingredients stick to the top of the panel while the steps scroll past. */
@@ -2309,13 +2319,12 @@ body.search-active .launcher-host { z-index: 40; }
 	.launcher-detail-recipe { grid-template-columns: minmax(0, 1fr); gap: 18px; margin: 18px 14px 4px; }
 	.launcher-detail-recipe > section:first-child { position: static; }
 }
-.launcher-check-spin { display: inline-block; width: 13px; height: 13px; margin: 0 9px 0 1px; vertical-align: -2px; border-radius: 50%; border: 2px solid var(--hero-search-chip-border); border-top-color: var(--accent, #f5b942); animation: launcher-check-spin 0.8s linear infinite; }
+.launcher-check-spin { display: inline-block; width: 13px; height: 13px; margin: 0 9px 0 1px; vertical-align: -2px; border-radius: 50%; border: 2px solid var(--hero-search-chip-border); border-top-color: var(--accent); animation: launcher-check-spin 0.8s linear infinite; }
 @keyframes launcher-check-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .launcher-check-spin { animation-duration: 2.4s; } }
-.launcher-check-error { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 3px 0 0 23px; font-size: 0.7rem; color: #f87171; }
-.theme-light .launcher-check-error { color: #b91c1c; }
+.launcher-check-error { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 3px 0 0 23px; font-size: var(--text-caption); color: var(--warn-text); }
 .launcher-check-error button { white-space: nowrap; font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-.launcher-progress { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 0.7rem; font-variant-numeric: tabular-nums; color: var(--hero-search-text-dim); white-space: nowrap; }
+.launcher-progress { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: var(--text-caption); font-variant-numeric: tabular-nums; color: var(--color-content-dim); white-space: nowrap; }
 .launcher-progress svg { width: 12px; height: 12px; }
 .launcher-progress.is-done { color: #4ade80; }
 .theme-light .launcher-progress.is-done { color: #15803d; }
@@ -2354,7 +2363,7 @@ body.search-active .launcher-host { z-index: 40; }
 	min-width: 18px;
 	height: 18px;
 	padding: 0 4px;
-	border-radius: 5px;
+	border-radius: var(--radius-sm);
 	background: var(--hero-search-chip-bg);
 	border: 1px solid var(--hero-search-chip-border);
 	color: var(--hero-search-text-dim);
@@ -2547,4 +2556,4 @@ body.search-active .launcher-host { z-index: 40; }
 
 /* The reader: an article in one readable column. */
 .launcher-detail.is-reader .launcher-detail-md { max-width: 68ch; margin: 0; font-size: 0.95rem; line-height: 1.7; }
-.launcher-detail.is-reader .launcher-detail-md img { max-width: 100%; height: auto; border-radius: 8px; }
+.launcher-detail.is-reader .launcher-detail-md img { max-width: 100%; height: auto; border-radius: var(--radius-md); }

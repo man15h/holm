@@ -461,9 +461,13 @@
 	// it brings itself. With the player widget
 	// on, a song, album or playlist plays in the corner player and opening it
 	// in its app moves to second; a tag or list searches inside it first.
+	// "Open in …" names the app as the dashboard does, the name the
+	// breadcrumb shows, not the product's.
+	const openIn = (p, r) => (r.openLabel?.startsWith('Open in ') ? `Open in ${p.integrationName}` : r.openLabel);
+
 	function resultActions(key, p, r) {
 		const player = playerAction(key, p, r);
-		const appLabel = player || r.filter ? `Open in ${p.integrationName}` : r.openLabel || 'Open';
+		const appLabel = player || r.filter ? `Open in ${p.integrationName}` : openIn(p, r) || 'Open';
 		const [open, other, copy] = r.href ? linkActions(key, r.href, true, appLabel, false) : [];
 		const extra = resultAction(key, p, r);
 		const own = {
@@ -592,24 +596,26 @@
 	// "Play on Jellyfin": Seerr says which server it plays from; a Jellyfin or
 	// Plex result plays on itself. The button wears the accent, like the poster ▶.
 	function openOn(p, r) {
-		if (r.openLabel !== 'Play') return { label: r.openLabel || 'Open' };
+		if (r.openLabel !== 'Play') return { label: openIn(p, r) || 'Open' };
 		const on = r.meta?.merge ? r.meta.playOn : p.integrationName;
 		return { label: on ? `Play on ${on}` : 'Play' };
 	}
 
-	function detailCrumb(p) {
+	function detailCrumb(p, r) {
 		const it = $integrationsStore.integrations.find((i) => i.id === p.integrationId);
 		const icon = resolveIcon(it?.icon || p.integrationIcon);
 		// The flat mark, whatever the icon style; the colour one if there's none.
-		return { app: p.integrationName, section: p.label, icon: icon.mono || icon.colored, fallback: icon.colored };
+		// After the app, what the item is, not the section it was found in.
+		const type = r.meta?.type || resultType(r.meta?.kind || p.kind).name || p.label;
+		return { app: p.integrationName, section: type, icon: icon.mono || icon.colored, fallback: icon.colored };
 	}
 
 	const detail = $derived(detailView && {
 		...detailView,
 		title: detailView.data?.title || detailView.r.title,
 		thumbnail: detailView.data?.thumbnail || detailView.r.thumbnail,
-		// The breadcrumb: the app's icon and name, then the section ("Plane / Work items").
-		crumb: detailCrumb(detailView.p),
+		// The breadcrumb: the app's icon and name, then the item's type ("Plane / Work item").
+		crumb: detailCrumb(detailView.p, detailView.r),
 		badge: detailView.toggleError || (actionState[detailView.key]?.ok === false && actionState[detailView.key].message) || '',
 		request: resultAction(detailView.key, detailView.p, detailView.r),
 		open: detailView.r.href

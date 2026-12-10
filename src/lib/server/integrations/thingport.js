@@ -10,7 +10,7 @@
 // provider separately, so they share the in-flight request instead of
 // searching three times. A read-only API token is all a search needs.
 
-import { formatDay, formatSize } from './files.js';
+import { formatSize } from './files.js';
 
 // holm shows six rows per section; one more says whether "More in Thingport"
 // has anything to add. `limit` covers models and collections; Thingport
@@ -142,7 +142,7 @@ export default ({ auth, fields }) => ({
 				m.license?.name && { label: 'Licence', value: m.license.short || m.license.name, title: m.license.name },
 				files && { label: 'Files', value: files, ...(formatSize(m.total_size) ? { note: formatSize(m.total_size) } : {}) },
 				m.print_count > 0 && { label: 'Printed', value: `${m.print_count} time${m.print_count === 1 ? '' : 's'}` },
-				m.created_at && { label: 'Added', value: formatDay(m.created_at) }
+				m.created_at && { label: 'Added', at: m.created_at }
 			].filter(Boolean),
 			// Pictures in the description live behind Thingport's login: left out.
 			markdown: (m.notes || '').replace(/!\[[^\]]*\]\((?!https?:)[^)]*\)/g, '').trim() || undefined

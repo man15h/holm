@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 
 import { prepare } from '../../src/lib/server/integrations/contract.js';
 import { attachment } from '../../src/lib/server/integrations/proxyMedia.js';
-import { fileType, formatSize, formatDay } from '../../src/lib/server/integrations/files.js';
+import { fileType, formatSize } from '../../src/lib/server/integrations/files.js';
 import paperlessFile from '../../src/lib/server/integrations/paperless.js';
 import papraFile from '../../src/lib/server/integrations/papra.js';
 import immichFile from '../../src/lib/server/integrations/immich.js';
@@ -47,10 +47,6 @@ test('file facts read like a file manager', () => {
 	assert.equal(formatSize(312_000), '312 KB');
 	assert.equal(formatSize(4_100_000), '4.1 MB');
 	assert.equal(formatSize(0), '');
-	assert.equal(formatDay('2026-11-02'), 'Nov 2, 2026');
-	assert.equal(formatDay('2026-11-02T00:00:00+01:00'), 'Nov 2, 2026');
-	// Some ICU builds put a narrow no-break space before AM.
-	assert.equal(formatDay('2025-07-14T07:42:10.000Z', { time: true }).replace(/\s/g, ' '), 'Jul 14, 2025, 7:42 AM');
 });
 
 test('paperless: a document opens with its names, pages and Download', async () => {
@@ -74,7 +70,7 @@ test('paperless: a document opens with its names, pages and Download', async () 
 	assert.deepEqual(d.fields, [
 		{ icon: 'person', label: 'From', value: 'Northstar Insurance' },
 		{ icon: 'type', label: 'Type', value: 'Invoice' },
-		{ icon: 'date', label: 'Created', value: 'Nov 2, 2026', note: 'Date on the document' },
+		{ icon: 'date', label: 'Created', at: '2026-11-02' },
 		{ icon: 'page', label: 'File', value: 'PDF', note: '2 pages' }
 	]);
 	// A colour that isn't hex never reaches a style attribute.
@@ -99,7 +95,7 @@ test('paperless: no page count before 2.13, and a name it can’t read drops out
 	const { fetch } = fakeApp({ '/api/documents/8/': { id: 8, title: 'Scan', correspondent: 9, tags: [], created: '2026-01-05T00:00:00Z', page_count: null, mime_type: 'image/png', original_file_name: 'scan.png' } });
 	const d = await paperless.details({ config: { url: 'https://paper.example', token: 'paperless-test-2' }, params: { id: '8' }, fetch });
 	assert.deepEqual(d.fields, [
-		{ icon: 'date', label: 'Created', value: 'Jan 5, 2026', note: 'Date on the document' },
+		{ icon: 'date', label: 'Created', at: '2026-01-05' },
 		{ icon: 'page', label: 'File', value: 'PNG' }
 	]);
 });
@@ -122,8 +118,8 @@ test('papra: a document opens with its dates, type, size and tags', async () => 
 	const d = await papra.details({ config: { url: 'https://papra.example', token: 't', organization: 'org_abc' }, params: { id: 'doc_xyz' }, fetch });
 	assert.equal(d.title, 'Travel insurance — Lisbon trip');
 	assert.deepEqual(d.fields, [
-		{ icon: 'date', label: 'Dated', value: 'Sep 1, 2026', note: 'Date on the document' },
-		{ icon: 'added', label: 'Added', value: 'Sep 18, 2026', note: 'Added to Papra' },
+		{ icon: 'date', label: 'Dated', at: '2026-09-01' },
+		{ icon: 'added', label: 'Added', at: '2026-09-18T10:00:00.000Z' },
 		{ icon: 'page', label: 'File', value: 'PDF', note: '312 KB' }
 	]);
 	assert.deepEqual(d.chips, [{ text: 'travel', color: '#2D9CDB' }, { text: 'insurance', color: '#EB5757' }, { text: 'old', color: null }]);

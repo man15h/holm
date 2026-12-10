@@ -6,7 +6,7 @@
 //     with Download
 //   - proxy.file — the document itself, as Download saves it
 
-import { fileType, formatDay } from './files.js';
+import { fileType } from './files.js';
 
 // Paperless document ids are integers.
 const DOC_ID = /^\d+$/;
@@ -97,9 +97,9 @@ export default ({ auth, fields, image, download }) => ({
 			fields: [
 				{ icon: 'person', label: 'From', value: correspondent },
 				{ icon: 'type', label: 'Type', value: type },
-				{ icon: 'date', label: 'Created', value: formatDay(doc.created), note: 'Date on the document' },
+				{ icon: 'date', label: 'Created', at: String(doc.created || '').slice(0, 10) },
 				{ icon: 'page', label: 'File', value: doc.archived_file_name ? 'PDF' : fileType(doc.mime_type, file), ...(pages ? { note: `${pages} ${pages === 1 ? 'page' : 'pages'}` } : {}) }
-			].filter((f) => f.value),
+			].filter((f) => f.value || f.at),
 			chips: tags.filter((tag) => tag.name).map((tag) => ({ text: tag.name, color: safeColor(tag.color) })),
 			comments: (Array.isArray(doc.notes) ? doc.notes : [])
 				.filter((n) => n?.note)

@@ -6,7 +6,6 @@
 //   - details — a link's preview beside its site, collection and date, with
 //     its tags and description
 
-import { formatDay } from './files.js';
 
 const LINK_ID = /^\d+$/;
 
@@ -85,8 +84,8 @@ export default ({ auth, fields, image }) => ({
 			fields: [
 				{ icon: 'page', label: 'Site', value: site },
 				{ icon: 'type', label: 'Collection', value: link.collection?.name || '' },
-				{ icon: 'added', label: 'Saved', value: formatDay(link.importDate || link.createdAt), note: 'Saved to Linkwarden' }
-			].filter((f) => f.value),
+				{ icon: 'added', label: 'Added', at: link.importDate || link.createdAt || '' }
+			].filter((f) => f.value || f.at),
 			chips: (link.tags || []).filter((t) => t?.name).map((t) => ({ text: t.name })),
 			overview: link.description || undefined
 		};

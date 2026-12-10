@@ -72,7 +72,7 @@ test('a card opens with its board, list, people, labels, due date, tasks and com
 		{ label: 'List', value: 'Doing' },
 		{ label: 'Members', chips: [{ text: 'ana', initials: 'A' }] },
 		{ label: 'Labels', chips: [{ text: 'outdoor', color: '#e83855' }, { text: 'odd', color: null }] },
-		{ label: 'Due', value: 'Jan 5, 2020', warn: true },
+		{ label: 'Due', at: '2020-01-05T00:00:00.000Z', warn: true },
 		{ label: 'Tasks', value: '1 of 3 done' },
 		{ label: 'Created by', value: 'Sam Rivera' }
 	]);

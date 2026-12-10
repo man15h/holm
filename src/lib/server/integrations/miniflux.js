@@ -79,7 +79,7 @@ export default ({ auth, fields }) => ({
 			facts: [
 				entry.feed?.title || '',
 				entry.author ? `by ${entry.author}` : '',
-				formatDate(entry.published_at),
+				entry.published_at ? { at: entry.published_at } : '',
 				entry.reading_time > 0 ? `${entry.reading_time} min read` : ''
 			].filter(Boolean),
 			html: entry.content || '',

@@ -143,7 +143,7 @@ export default ({ fields }) => ({
 			fields: [
 				{ icon: 'date', label: 'When', ...whenRow(when, timeZone) },
 				{ icon: 'place', label: 'Place', value: onlyLink(e.location, e.call) ? '' : e.location || '' },
-				{ icon: 'type', label: 'Calendar', value: server || '', note: 'Calendar' }
+				{ icon: 'type', label: 'Calendar', value: server || '' }
 			].filter((f) => f.value),
 			overview: e.description,
 			link: e.call ? { label: 'Join call', href: e.call } : null

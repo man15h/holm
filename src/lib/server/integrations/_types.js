@@ -66,6 +66,7 @@
  * @property {{ label: string, params: object }} [filter]  A tag, list or folder to search inside: picking the result scopes the bar to `<app> › label` and asks the app's `filters` providers again with `params` as `filter`; `href` moves to "Open in <app>"
  * @property {Object} [meta]
  * @property {string} [meta.kind]               A key of RESULT_TYPES (resultTypes.js): picks the icon, layout, section order and detail style; anything else shows as 'other'. Left out, the result takes its section's `kind`
+ * @property {string} [meta.type]               What the item is, where its kind's name (resultTypes.js) doesn't say it, for the detail view's breadcrumb, e.g. 'Podcast'
  * @property {string} [meta.duration]         A video's length, shown on its thumbnail, e.g. '2:32'
  * @property {string} [meta.info]             A third line under a video's title, e.g. '9.2M views · 12 years ago'
  * @property {string} [meta.color]              A hex color the result's icon is tinted with (a calendar event's account)
@@ -99,7 +100,7 @@
  * @property {{ text: string, color?: string, initials?: string, label?: string }[]} [chips]  genres block: chips under the facts, each with a dot in `color` (a label), `initials` (a person) or a dim `label` before the text ('Parent')
  * @property {string[]} [genres]                 genres block: chips
  * @property {string[]} [people]                 genres block: names, as chips with initials (a photo's people)
- * @property {{ label: string, value?: string, note?: string | string[], icon?: string, title?: string, color?: string, warn?: boolean, chips?: { text: string, color?: string, initials?: string }[] }[]} [fields]  fields block: a label and value grid (a work item's state, assignees); `title` shows on hover, `note` as a quieter line under the value (a list wraps between its parts); `icon` marks a row's role: `note` (your own note) reads with the text, `page` names a document's file type for its stage
+ * @property {{ label: string, value?: string, at?: string, note?: string | string[], icon?: string, title?: string, color?: string, warn?: boolean, chips?: { text: string, color?: string, initials?: string }[] }[]} [fields]  fields block: a label and value grid (a work item's state, assignees); a date gives `at` (an ISO time, or a day as 'YYYY-MM-DD') in place of `value`, and the browser writes it as the facts line does; `title` shows on hover, `note` as a quieter line under the value (a list wraps between its parts); `icon` marks a row's role: `note` (your own note) reads with the text, `page` names a document's file type for its stage
  * @property {string} [markdown]                 text block: a body the browser sanitizes
  * @property {string} [html]                     text block, likewise
  * @property {{ ingredients: ({ qty?: string, text: string } | { section: string })[], steps: ({ title?: string, text: string } | { section: string })[] }} [recipe]  recipe block: an ingredient's `qty` ("2 tbsp") leads it in bold; a `section` entry is a heading inside the list

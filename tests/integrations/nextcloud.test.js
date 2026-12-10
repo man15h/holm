@@ -51,7 +51,7 @@ test('a file opens with its day, type, size and folder, and a download by its pa
 	assert.equal(d.title, 'Trek list');
 	assert.equal(d.photo, undefined);
 	assert.deepEqual(d.fields, [
-		{ icon: 'date', label: 'Modified', value: 'Jun 1, 2026' },
+		{ icon: 'date', label: 'Modified', at: '2026-06-01T09:00:00.000Z' },
 		{ icon: 'page', label: 'File', value: 'PDF', note: '248 KB' },
 		{ icon: 'type', label: 'Folder', value: '/Documents' }
 	]);
