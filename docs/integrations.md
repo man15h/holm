@@ -13,7 +13,7 @@ Holm has two kinds of app support.
 | Paperless-ngx | Documents (full text); a document opens with its correspondent, type, date, pages, tags and notes, and **Download** | URL + API token | `!d` |
 | Nextcloud | Files; a file opens with its type, size, day, folder and **Download**, and an image whole | URL + username + app password | `!f` |
 | Jellyfin | Movies, shows and music | Quick Connect sign-in, no key to copy | `!jf` |
-| Planka | Cards, by name (cached up to 5 minutes, `cache_ttl`) | URL + API key | `!p` |
+| Planka | Cards, by name (cached up to 5 minutes, `cache_ttl`); a card opens with its board, list, people, labels, due date, task lists and comments | URL + API key | `!p` |
 | Karakeep | Bookmarks (full text); a bookmark opens with the page's image, site, author, dates, note, tags and summary; under `!b`, tags and lists to search inside | URL + API key | `!b` |
 | Linkwarden | Links by name, URL, description and tags (full text with Meilisearch); a link opens with its screenshot, site, collection, date, tags and description | URL + access token | `!lw` |
 | Plex | Movies, shows and music | Code at plex.tv/link, no key to copy | `!plex` |

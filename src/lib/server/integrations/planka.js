@@ -1,9 +1,13 @@
 import { getIntegrationsConfig } from '../config.js';
+import { formatDay } from './files.js';
+import { textHtml } from './forge.js';
 
 // Planka integration.
 //
 // Surfaces:
 //   - searchProviders.cards — searches cards by name across all accessible boards
+//   - details — a card's board, list, people, labels, due date, task lists
+//               and comments
 //
 // Each user connects with their own Planka API key. Planka only lets admins
 // create keys, so a Planka admin makes one for each user.
@@ -11,6 +15,23 @@ import { getIntegrationsConfig } from '../config.js';
 //
 // Planka has no search API, so we fetch all cards from all boards and
 // filter by name locally. Card counts are typically small (<500).
+
+// Planka's ids (a card's, a board's) are 64-bit numbers, sent as strings.
+const CARD_ID = /^\d{1,20}$/;
+const COMMENTS = 30;
+
+// Planka names its label colours; these are the swatches its web app paints
+// them with (client/src/styles.module.scss).
+const LABEL_COLORS = {
+	'muddy-grey': '#69655a', 'autumn-leafs': '#c9b037', 'morning-sky': '#52b9d5', 'antique-blue': '#6c99bb', 'egg-yellow': '#f9c423',
+	'desert-sand': '#fad371', 'dark-granite': '#8b8680', 'fresh-salad': '#ced85e', 'lagoon-blue': '#109dc0', 'midnight-blue': '#0a63a0',
+	'light-orange': '#fdae5f', 'pumpkin-orange': '#ed9223', 'light-concrete': '#afb0a4', 'sunny-grass': '#beca02', 'navy-blue': '#1d7299',
+	'lilac-eyes': '#406cbd', 'apricot-red': '#fc736c', 'orange-peel': '#de692f', 'bright-moss': '#96b352', 'deep-ocean': '#004c70',
+	'summer-sky': '#5d9cec', 'berry-red': '#e83855', 'light-cocoa': '#a85540', 'grey-stone': '#aab2bd', 'tank-green': '#8aa177',
+	'coral-green': '#2b6a6c', 'sugar-plum': '#7e86c7', 'pink-tulip': '#e34f7c', 'shady-rust': '#87564a', 'wet-rock': '#83949b',
+	'wet-moss': '#4a8753', 'turquoise-sea': '#00858a', 'lavender-fields': '#b287bd', 'piggy-red': '#f97394', 'light-mud': '#c7a57a',
+	'gun-metal': '#4f6573', 'modern-green': '#77ce87', 'french-coast': '#00b4b1', 'sweet-lilac': '#975298', 'red-burgundy': '#ad5f7d'
+};
 
 // Simple TTL cache: key → { cards, expiresAt }
 const cardCache = new Map();
@@ -108,14 +129,80 @@ export default ({ auth, fields }) => ({
 							title: card.name,
 							subtitle,
 							href: `${base}/cards/${card.id}`,
-							tags: card.labelNames || []
+							tags: card.labelNames || [],
+							openLabel: 'Open in Planka',
+							...(CARD_ID.test(String(card.id)) ? { detail: { id: String(card.id) } } : {})
 						};
 					})
 				};
 			}
 		}
+	},
+
+	/**
+	 * A card (`{ id }`): the card brings its people, labels and task lists by
+	 * id, its board their names and the list's, and the comments come last
+	 * first.
+	 */
+	async details({ api, params }) {
+		if (!CARD_ID.test(params?.id || '')) return null;
+		const card = await api.get(`/api/cards/${params.id}`);
+		const c = card?.item;
+		if (!c?.id) return null;
+		const [board, comments] = await Promise.all([
+			CARD_ID.test(String(c.boardId)) ? api.get(`/api/boards/${c.boardId}`).catch(() => null) : null,
+			api.get(`/api/cards/${params.id}/comments`).catch(() => null)
+		]);
+		const inc = card.included || {};
+		const users = new Map([...(board?.included?.users || []), ...(inc.users || []), ...(comments?.included?.users || [])].map((u) => [u.id, u]));
+		const labels = new Map((board?.included?.labels || []).map((l) => [l.id, l]));
+		const list = (board?.included?.lists || []).find((l) => l.id === c.listId);
+		const project = board?.included?.projects?.[0];
+		const person = (id) => nameOf(users.get(id));
+		const members = (inc.cardMemberships || []).map((m) => person(m.userId)).filter(Boolean).map((text) => ({ text, initials: initialsOf(text) }));
+		const cardLabels = (inc.cardLabels || []).map((cl) => labels.get(cl.labelId)).filter((l) => l?.name).map((l) => ({ text: l.name, color: LABEL_COLORS[l.color] || null }));
+		const tasks = inc.tasks || [];
+		const done = tasks.filter((t) => t.isCompleted).length;
+		const due = c.dueDate ? new Date(c.dueDate) : null;
+		const overdue = due && !c.isDueCompleted && due < new Date();
+		return {
+			title: c.name || 'Untitled',
+			facts: [c.updatedAt || c.createdAt ? { label: 'Updated', at: c.updatedAt || c.createdAt } : ''].filter(Boolean),
+			fields: [
+				board?.item?.name && { label: 'Board', value: board.item.name, ...(project?.name ? { note: project.name } : {}) },
+				list?.name && { label: 'List', value: list.name },
+				members.length && { label: 'Members', chips: members },
+				cardLabels.length && { label: 'Labels', chips: cardLabels },
+				due && { label: 'Due', value: formatDay(c.dueDate), ...(c.isDueCompleted ? { note: 'Done' } : {}), ...(overdue ? { warn: true } : {}) },
+				tasks.length && { label: 'Tasks', value: `${done} of ${tasks.length} done` },
+				person(c.creatorUserId) && { label: 'Created by', value: person(c.creatorUserId) }
+			].filter(Boolean),
+			markdown: [(c.description || '').trim(), ...taskListsMarkdown(inc.taskLists || [], tasks)].filter(Boolean).join('\n\n') || undefined,
+			comments: (comments?.items || [])
+				.filter((m) => m?.text?.trim())
+				.slice(0, COMMENTS)
+				.map((m) => ({ author: person(m.userId) || 'Someone', at: m.createdAt, html: textHtml(m.text) }))
+		};
 	}
 });
+
+// Each task list as a heading and its tasks as read-only boxes, in Planka's order.
+function taskListsMarkdown(taskLists, tasks) {
+	const byPosition = (a, b) => (a.position ?? 0) - (b.position ?? 0);
+	const line = (s) => String(s || '').replace(/[\r\n]+/g, ' ').trim();
+	return [...taskLists].sort(byPosition).map((tl) => {
+		const items = tasks.filter((t) => t.taskListId === tl.id).sort(byPosition).map((t) => `- [${t.isCompleted ? 'x' : ' '}] ${line(t.name)}`);
+		return items.length ? [`**${line(tl.name) || 'Tasks'}**`, '', ...items].join('\n') : '';
+	});
+}
+
+function nameOf(u) {
+	return u?.name || u?.username || '';
+}
+
+function initialsOf(name) {
+	return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+}
 
 async function fetchAllCards(api) {
 	const projects = (await api.get('/api/projects'))?.items || [];
