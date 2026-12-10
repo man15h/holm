@@ -94,7 +94,7 @@ export default ({ auth, fields, download }) => ({
 				{ icon: 'added', label: 'Added', value: doc?.createdAt ? formatDay(doc.createdAt) : '', note: 'Added to Papra' },
 				{ icon: 'page', label: 'File', value: fileType(doc?.mimeType, doc?.name), ...(doc?.originalSize ? { note: formatSize(doc.originalSize) } : {}) }
 			].filter((f) => f.value),
-			chips: (doc?.tags || []).filter((tag) => tag?.name).map((tag) => ({ text: tag.name, color: tag.color || undefined })),
+			chips: (doc?.tags || []).filter((tag) => tag?.name).map((tag) => ({ text: tag.name, color: safeColor(tag.color) })),
 			markdown: doc?.notes || undefined,
 			download: { href: proxyUrl('file', id), name: doc?.name || undefined }
 		};
@@ -108,4 +108,9 @@ export default ({ auth, fields, download }) => ({
 
 function filePath(id, query, config) {
 	return `/api/organizations/${encodeURIComponent(config.organization || '')}/documents/${id}/file`;
+}
+
+// Tag colours are hex; anything else isn't put in a style attribute.
+function safeColor(c) {
+	return /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : undefined;
 }

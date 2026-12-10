@@ -924,8 +924,9 @@
 		}
 		return keys;
 	});
+	// ⌘ on a Mac, Ctrl elsewhere: a Mac's Ctrl+D deletes forward in the box.
 	function detailShortcut(e) {
-		if (!(e.metaKey || e.ctrlKey)) return false;
+		if (!(isMac ? e.metaKey : e.ctrlKey)) return false;
 		const k = [e.shiftKey && '⇧', e.key.toUpperCase()].filter(Boolean).join(' ');
 		const hit = detailKeys.find((x) => x.hint === `⌘ ${k}`);
 		if (!hit) return false;
@@ -1033,6 +1034,13 @@
 				inputEl?.focus();
 				inputEl?.select();
 				inlineOpen = true;
+				return;
+			}
+			// Esc and ↑ ↓ act on the detail view also after a click in it took
+			// focus from the box (the video's scrubber).
+			if (detailView && document.activeElement !== inputEl && containerEl?.contains(document.activeElement) && ['Escape', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+				inputEl?.focus({ preventScroll: true });
+				handleInputKeydown(e);
 				return;
 			}
 			if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) && !document.activeElement.isContentEditable) {

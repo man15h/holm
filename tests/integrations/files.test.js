@@ -56,7 +56,7 @@ test('file facts read like a file manager', () => {
 test('paperless: a document opens with its names, pages and Download', async () => {
 	const { fetch, calls } = fakeApp({
 		'/api/documents/7/': {
-			id: 7, title: 'Car insurance renewal 2027', correspondent: 3, document_type: 4, tags: [1, 2], created: '2026-11-02', page_count: 2, mime_type: 'application/pdf', archived_file_name: 'renewal.pdf',
+			id: 7, title: 'Car insurance renewal 2027', correspondent: 3, document_type: 4, tags: [1, 2, 3], created: '2026-11-02', page_count: 2, mime_type: 'application/pdf', archived_file_name: 'renewal.pdf',
 			notes: [
 				{ note: 'Paid by card', created: '2026-11-03T09:00:00Z', user: { username: 'sam', first_name: '', last_name: '' } },
 				{ note: 'Ask about <no-claims>', created: '2026-11-04T09:00:00Z', user: 5 }
@@ -65,7 +65,8 @@ test('paperless: a document opens with its names, pages and Download', async () 
 		'/api/correspondents/3/': { name: 'Northstar Insurance' },
 		'/api/document_types/4/': { name: 'Invoice' },
 		'/api/tags/1/': { name: 'insurance', color: '#a6cee3' },
-		'/api/tags/2/': { name: 'car', color: '#b2df8a' }
+		'/api/tags/2/': { name: 'car', color: '#b2df8a' },
+		'/api/tags/3/': { name: 'old', color: 'red;background:url(x)' }
 	});
 	const config = { url: 'https://paper.example', token: 'paperless-test-1' };
 	const d = await paperless.details({ config, params: { id: '7' }, fetch });
@@ -76,14 +77,16 @@ test('paperless: a document opens with its names, pages and Download', async () 
 		{ icon: 'date', label: 'Created', value: 'Nov 2, 2026', note: 'Date on the document' },
 		{ icon: 'page', label: 'File', value: 'PDF', note: '2 pages' }
 	]);
-	assert.deepEqual(d.chips, [{ text: 'insurance', color: '#a6cee3' }, { text: 'car', color: '#b2df8a' }]);
+	// A colour that isn't hex never reaches a style attribute.
+	assert.deepEqual(d.chips, [{ text: 'insurance', color: '#a6cee3' }, { text: 'car', color: '#b2df8a' }, { text: 'old', color: undefined }]);
 	assert.equal(d.photo, undefined);
 	// Notes newest first, escaped, by name.
 	assert.deepEqual(d.comments, [
 		{ author: 'Note', at: '2026-11-04T09:00:00Z', html: 'Ask about &lt;no-claims&gt;' },
 		{ author: 'sam', at: '2026-11-03T09:00:00Z', html: 'Paid by card' }
 	]);
-	assert.equal(d.thumbnail, '/api/integrations/paperless/proxy/thumbnail/7');
+	// Its stage shows the file type, never the file: it may be private.
+	assert.equal(d.thumbnail, undefined);
 	assert.deepEqual(d.download, { href: '/api/integrations/paperless/proxy/file/7', name: 'renewal.pdf' });
 
 	// The names are cached for this token: a second open asks only for the document.
@@ -112,7 +115,7 @@ test('papra: a document opens with its dates, type, size and tags', async () => 
 		'/api/organizations/org_abc/documents/doc_xyz': {
 			document: {
 				id: 'doc_xyz', name: 'Travel insurance — Lisbon trip.pdf', mimeType: 'application/pdf', originalSize: 312_000, createdAt: '2026-09-18T10:00:00.000Z', documentDate: '2026-09-01T00:00:00.000Z',
-				tags: [{ name: 'travel', color: '#2D9CDB' }, { name: 'insurance', color: '#EB5757' }], content: 'Policy 42', notes: 'Covers **baggage**'
+				tags: [{ name: 'travel', color: '#2D9CDB' }, { name: 'insurance', color: '#EB5757' }, { name: 'old', color: 'url(x)' }], content: 'Policy 42', notes: 'Covers **baggage**'
 			}
 		}
 	});
@@ -123,7 +126,7 @@ test('papra: a document opens with its dates, type, size and tags', async () => 
 		{ icon: 'added', label: 'Added', value: 'Sep 18, 2026', note: 'Added to Papra' },
 		{ icon: 'page', label: 'File', value: 'PDF', note: '312 KB' }
 	]);
-	assert.deepEqual(d.chips, [{ text: 'travel', color: '#2D9CDB' }, { text: 'insurance', color: '#EB5757' }]);
+	assert.deepEqual(d.chips, [{ text: 'travel', color: '#2D9CDB' }, { text: 'insurance', color: '#EB5757' }, { text: 'old', color: undefined }]);
 	assert.equal(d.markdown, 'Covers **baggage**');
 	// Neither the file nor its text shows in Holm: a document may be private.
 	assert.equal(d.pdf, undefined);
