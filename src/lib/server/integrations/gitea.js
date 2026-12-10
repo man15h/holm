@@ -7,17 +7,20 @@
 //   - searchProviders.issues, .pulls, .repos — under `!gt`, in place of the
 //                               summary: issues, PRs and repos the token can
 //                               see, by title, name and description
+//   - details — an issue or PR with its rows, body and comments; a repo with
+//               its rows and README
 //
 // Each user connects with their own read-only access token. Gitea searches
 // server-side and has no tight rate limit, so one issue search per query
 // feeds the summary and both issue sections from a short cache, and repos
 // are searched as typed.
 
-import { repoRow as forgeRepoRow, issueRow as forgeIssueRow, latest, issueCache } from './forge.js';
+import { repoRow as forgeRepoRow, issueRow as forgeIssueRow, latest, issueCache, validParams, issueView, repoView, textHtml, nameOf } from './forge.js';
 
 const ISSUES_PER_SEARCH = 50;
 const REPOS_PER_SEARCH = 50;
 const SUMMARY_ISSUES = 3;
+const COMMENTS = 30;
 
 // One search per server, token and query, whichever sections ask for it.
 const issues = issueCache();
@@ -82,8 +85,48 @@ export default ({ auth, fields }) => ({
 				};
 			}
 		}
+	},
+
+	/**
+	 * An issue or PR (`{ repo, number }`), or a repo (`{ repo }`). Gitea
+	 * sends Markdown; a comment shows as its plain text.
+	 */
+	async details({ api, params }) {
+		if (!validParams(params, !!params?.number)) return null;
+		const base = `/api/v1/repos/${params.repo}`;
+		if (!params.number) {
+			const [r, readme] = await Promise.all([api.get(base), readmeOf(api, base).catch(() => '')]);
+			return r?.full_name ? repoView(r, r.stars_count, readme ? { markdown: readme } : {}) : null;
+		}
+		const it = await api.get(`${base}/issues/${params.number}`);
+		if (!it?.number) return null;
+		const [pull, comments] = await Promise.all([
+			it.pull_request ? api.get(`${base}/pulls/${params.number}`).catch(() => null) : null,
+			api.get(`${base}/issues/${params.number}/comments`).catch(() => [])
+		]);
+		return issueView({
+			it,
+			pull,
+			repo: params.repo,
+			body: it.body?.trim() ? { markdown: it.body } : {},
+			comments: (Array.isArray(comments) ? comments : [])
+				.filter((c) => c?.body?.trim())
+				.slice(-COMMENTS)
+				.reverse()
+				.map((c) => ({ author: nameOf(c.user) || 'Someone', at: c.created_at, html: textHtml(c.body) }))
+		});
 	}
 });
+
+// The README at the repo's root, as Markdown: Gitea has no README call, so
+// the root listing names it.
+async function readmeOf(api, base) {
+	const files = await api.get(`${base}/contents`);
+	const file = (Array.isArray(files) ? files : []).find((f) => f?.type === 'file' && /^readme(\.(md|markdown|txt))?$/i.test(f.name || ''));
+	if (!file) return '';
+	const res = await api.fetch(`${base}/raw/${encodeURIComponent(file.name)}`);
+	return res.ok ? await res.text() : '';
+}
 
 async function issueSection(ctx, pulls) {
 	const trimmed = (ctx.query || '').trim();
@@ -110,11 +153,11 @@ async function searchRepos({ api }, query) {
 }
 
 function repoRow(r) {
-	return forgeRepoRow(r, r.stars_count);
+	return forgeRepoRow(r, r.stars_count, 'Gitea');
 }
 
 function issueRow(it) {
-	return forgeIssueRow(it, it.repository?.full_name || '', !!it.pull_request?.merged);
+	return forgeIssueRow(it, it.repository?.full_name || '', !!it.pull_request?.merged, 'Gitea');
 }
 
 // Issues and PRs in every repo the token can see, most recently updated
