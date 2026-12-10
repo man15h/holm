@@ -3,6 +3,8 @@
 // Surfaces:
 //   - searchProviders.series — searches manga, comics and book series, with
 //     their covers
+//   - details — a series' cover beside its year, pages, status and how far
+//     the user has read, its writers, genres and summary
 //
 // Auth is an Auth Key in the x-api-key header (Kavita 0.8.9 or later).
 // Kavita 0.9.0's image routes reject a header-only key with a 400, so the
@@ -10,6 +12,9 @@
 // server-side, and never reaches the browser.
 
 const SERIES_ID = /^\d{1,10}$/;
+
+// Kavita's PublicationStatus, by number.
+const STATUS = ['Ongoing', 'On hiatus', 'Completed', 'Cancelled', 'Ended'];
 
 /** @type {import('./_types.js').IntegrationFile} */
 export default ({ auth, fields, HttpError }) => ({
@@ -65,11 +70,45 @@ export default ({ auth, fields, HttpError }) => ({
 						title: s.localizedName || s.name || 'Untitled',
 						subtitle: [s.libraryName, s.releaseYear > 0 ? String(s.releaseYear) : ''].filter(Boolean).join(' · '),
 						thumbnail: proxyUrl('cover', String(s.seriesId)),
-						href: `${api.base}/library/${s.libraryId}/series/${s.seriesId}`
+						href: `${api.base}/library/${s.libraryId}/series/${s.seriesId}`,
+						openLabel: 'Open in Kavita',
+						detail: { id: String(s.seriesId) },
+						meta: { openAsLink: true }
 					}))
 				};
 			}
 		}
+	},
+
+	/**
+	 * A series as Kavita shows it: the series and its metadata are two calls.
+	 * The summary may be HTML (from an EPUB), sanitized in the browser.
+	 */
+	async details({ api, params }) {
+		if (!SERIES_ID.test(params?.id || '')) return null;
+		const [series, meta] = await Promise.all([
+			api.get(`/api/series/${params.id}`),
+			api.get('/api/series/metadata', { query: { seriesId: params.id } })
+		]);
+		if (!Number.isInteger(series?.id)) return null;
+		const pages = series.pages || 0;
+		const read = Math.min(series.pagesRead || 0, pages);
+		return {
+			title: series.localizedName || series.name || 'Untitled',
+			facts: [
+				series.libraryName || '',
+				meta?.releaseYear > 0 ? String(meta.releaseYear) : '',
+				pages ? `${pages.toLocaleString('en-US')} pages` : '',
+				STATUS[meta?.publicationStatus] || '',
+				!pages || !read ? '' : read === pages ? 'Read' : `${Math.round((read / pages) * 100)}% read`
+			].filter(Boolean),
+			genres: (meta?.genres || []).map((g) => g?.title).filter(Boolean).slice(0, 4),
+			fields: [
+				{ label: 'Writer', value: (meta?.writers || []).map((w) => w?.name).filter(Boolean).join(', ') },
+				{ label: 'Publisher', value: (meta?.publishers || []).map((w) => w?.name).filter(Boolean).join(', ') }
+			].filter((f) => f.value),
+			html: meta?.summary || ''
+		};
 	},
 
 	proxy: {
