@@ -20,7 +20,14 @@
 //           column) or event (a day tile beside the title, when and where
 //           under it)
 //   states  optional: a glyph per `meta.status` that replaces `icon` for a
-//           result in that state
+//           result in that state, kept on a list row in place of the app's icon
+//   name    what the result is: the word a list row shows at its right, and
+//           the detail view's breadcrumb ("Gitea / Repository")
+//   plain   how a section that isn't the user's own shows in a search across
+//           every app: row (one row, or a line when no title holds a word
+//           typed), few (up to three title matches, the rest a line) or line
+//           (always one line that shows them in place). Scoped to the app it
+//           shows in full
 //
 // Every result with a link gets the three link buttons; it brings the rest
 // itself (details, play, its `action`, search inside a `filter`), and all of
@@ -58,8 +65,7 @@ export const DEFAULTS = {
 	view: 'reading'
 };
 
-/** @type {Record<string, { name?: string, icon?: string, states?: Record<string, string>, layout?: string, order?: number, detail?: 'poster'|'compact'|'icon'|'hero', view?: 'task'|'cover'|'viewer'|'reading'|'event' }>} */
-// `name` is one of the kind, for the detail view's breadcrumb ("Gitea / Repository").
+/** @type {Record<string, { name?: string, icon?: string, states?: Record<string, string>, layout?: string, order?: number, detail?: 'poster'|'compact'|'icon'|'hero', view?: 'task'|'cover'|'viewer'|'reading'|'event', plain?: 'row'|'few'|'line' }>} */
 export const RESULT_TYPES = {
 	document: { name: 'Document',
 		icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>',
@@ -105,10 +111,10 @@ export const RESULT_TYPES = {
 		layout: 'tracks', order: 8, view: 'cover'
 	},
 	// No glyph of its own today: a video without a thumbnail shows the file icon.
-	video: { name: 'Video', layout: 'video', order: 9 },
+	video: { name: 'Video', layout: 'video', order: 9, plain: 'row' },
 	photo: { name: 'Photo',
 		icon: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
-		layout: 'grid', order: 10, view: 'viewer'
+		layout: 'grid', order: 10, view: 'viewer', plain: 'line'
 	},
 	recipe: { name: 'Recipe',
 		icon: '<path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/>',
@@ -116,7 +122,7 @@ export const RESULT_TYPES = {
 	},
 	article: { name: 'Article',
 		icon: '<path d="M15 18h-5"/><path d="M18 14h-8"/><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="10" y="6" rx="1"/>',
-		detail: 'icon'
+		detail: 'icon', plain: 'few'
 	},
 	// GitHub and Gitea rows: the glyph says what it is and its state, `meta.color` the state too.
 	repo: { name: 'Repository',

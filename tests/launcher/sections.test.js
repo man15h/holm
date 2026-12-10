@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { arrangeProviderSections, topHit } from '../../src/lib/launcher/sections.js';
+import { arrangePlainSearch, arrangeProviderSections, holdsEvery, holdsPhrase, topHit } from '../../src/lib/launcher/sections.js';
 
 const section = (id, kind, items, extra = {}) => ({ id, label: id, layout: 'poster', kind, loading: false, error: '', items, ...extra });
 const title = (key, tmdb, extra = {}) => ({ key, tmdb, showDetail: () => {}, ...extra });
@@ -37,14 +37,80 @@ test('documents and files come before media and photos', () => {
 	assert.deepEqual(out.map((s) => s.id), ['doc', 'file', 'media', 'photo']);
 });
 
-test('the top hit is a title equal to the query or starting with it, never a looser match', () => {
-	const docs = section('docs', 'document', [{ key: 'a', title: 'Tax return 2025' }, { key: 'b', title: 'Invoice March' }]);
-	const media = section('media', 'media', [{ key: 'c', title: 'Invoice March' }, { key: 'd', title: 'The March' }]);
-	assert.equal(topHit('invoice march', [docs, media]).item.key, 'b');
-	assert.equal(topHit('invoice', [docs, media]).item.key, 'b');
-	assert.equal(topHit('march', [docs, media]), null);
-	assert.equal(topHit('in', [docs, media]), null);
+test('the top hit is the one title of your own that holds every word typed', () => {
+	const docs = section('docs', 'document', [{ key: 'a', title: 'Tax return 2025' }, { key: 'b', title: 'Book the plumber' }]);
+	const videos = section('yt', 'video', [{ key: 'v', title: 'Plumber' }], { layout: 'video' });
+	assert.equal(topHit('plumber', [docs, videos]).item.key, 'b');
+	assert.equal(topHit('the plum', [docs, videos]).item.key, 'b');
+	assert.equal(topHit('in', [docs]), null);
 	assert.equal(topHit('more', [section('x', 'file', [{ key: 'm', title: 'More in Files', more: true }])]), null);
+});
+
+test('no top hit when two of your own tie', () => {
+	const docs = section('docs', 'document', [{ key: 'a', title: 'Home insurance policy' }, { key: 'b', title: 'Car insurance renewal' }]);
+	assert.equal(topHit('insurance', [docs]), null);
+});
+
+test('from elsewhere only an exact title, and only when nothing of yours came back', () => {
+	const seerr = section('p-seerr', 'media', [title('s1', 'tv:1', { title: 'Breaking Bad' }), title('s2', 'movie:2', { title: 'El Camino: A Breaking Bad Movie' })], { shelf: 'video' });
+	const videos = section('yt', 'video', [{ key: 'v', title: 'Rivian R2 review' }], { layout: 'video' });
+	assert.equal(topHit('breaking bad', [seerr]).item.key, 's1');
+	assert.equal(topHit('rivian', [videos]), null);
+	const docs = section('docs', 'document', [{ key: 'd', title: 'Notes on a show' }]);
+	assert.equal(topHit('breaking bad', [docs, seerr]), null);
+	// A film you can play is your own.
+	const library = section('p-jf', 'media', [title('j', 'tv:1', { title: 'Breaking Bad (2008)', play: {} })], { shelf: 'video' });
+	assert.equal(topHit('breaking bad', [library]).item.key, 'j');
+});
+
+test('words in order: side by side, the last one maybe unfinished', () => {
+	assert.equal(holdsPhrase('breaking bad', 'El Camino: A Breaking Bad Movie'), true);
+	assert.equal(holdsPhrase('breaking ba', 'Breaking Bad'), true);
+	assert.equal(holdsPhrase('breaking bad', 'Bad News Bears'), false);
+	assert.equal(holdsPhrase('breaking bad', 'Breaking Really Bad'), false);
+	assert.equal(holdsEvery('rivian', 'I Tested Rivian’s New Self-Driving'), true);
+});
+
+test('plain search: photos become a line, failed apps leave the order', () => {
+	const out = arrangePlainSearch('rivian', [
+		section('p-photos', 'photo', [{ key: 'p1', title: 'IMG_1' }], { layout: 'grid', integrationId: 'immich' }),
+		section('p-plane', 'card', [], { layout: 'list', error: 'Plane rejected the API key.' }),
+		section('p-docs', 'document', [{ key: 'd', title: 'Rivian lease' }], { layout: 'list' })
+	]);
+	assert.deepEqual(out.sections.map((s) => s.id), ['p-docs']);
+	assert.deepEqual(out.lines.map((l) => [l.section.id, l.reason, l.count]), [['p-photos', 'show', 1]]);
+	assert.deepEqual(out.failed.map((s) => s.id), ['p-plane']);
+	// Opened in place, the photos are a section again.
+	const shown = arrangePlainSearch('rivian', [section('p-photos', 'photo', [{ key: 'p1' }], { layout: 'grid' })], new Set(['p-photos']));
+	assert.deepEqual(shown.sections.map((s) => s.id), ['p-photos']);
+});
+
+test('plain search: YouTube keeps its row only when a title holds a word typed', () => {
+	const yt = (items) => section('p-yt', 'video', items, { layout: 'video' });
+	assert.deepEqual(arrangePlainSearch('rivian', [yt([{ key: 'v', title: 'Rivian R2' }])]).sections.map((s) => s.id), ['p-yt']);
+	const none = arrangePlainSearch('qwxzv', [yt([{ key: 'v', title: 'Something else' }, { key: 'w', title: 'Other' }])]);
+	assert.deepEqual(none.sections, []);
+	assert.deepEqual(none.lines.map((l) => [l.reason, l.count]), [['none', 2]]);
+});
+
+test('plain search: up to three articles with the words in the title, the rest a line', () => {
+	const art = (n, t) => ({ key: `a${n}`, title: t });
+	const titled = arrangePlainSearch('rivian', [section('p-rss', 'article', [art(1, 'Rivian R2'), art(2, 'Rivian D2'), art(3, 'Rivian AI'), art(4, 'Rivian FSD')], { layout: 'list' })]);
+	assert.deepEqual(titled.sections[0].items.map((i) => i.key), ['a1', 'a2', 'a3']);
+	assert.deepEqual(titled.lines.map((l) => [l.reason, l.count]), [['more', 1]]);
+	const inText = arrangePlainSearch('groceries', [section('p-rss', 'article', [art(1, 'Rivian R2')], { layout: 'list' })]);
+	assert.deepEqual(inText.sections, []);
+	assert.deepEqual(inText.lines.map((l) => [l.reason, l.count]), [['text', 1]]);
+});
+
+test('plain search: Movies & TV keeps your library and only Seerr titles with the words side by side', () => {
+	const out = arrangePlainSearch('breaking bad', [
+		section('p-seerr', 'media', [title('s1', 'movie:1', { title: 'El Camino: A Breaking Bad Movie', integrationId: 'seerr' }), title('s2', 'movie:2', { title: 'Bad News Bears', integrationId: 'seerr' })], { shelf: 'video' }),
+		section('p-jf', 'media', [title('j', 'tv:3', { title: 'Bad Boys', play: {} })], { shelf: 'video' })
+	]);
+	assert.deepEqual(out.sections.map((s) => s.id), ['p-media']);
+	assert.deepEqual(out.sections[0].items.map((i) => i.key), ['j', 's1']);
+	assert.deepEqual(out.lines.map((l) => [l.reason, l.count, l.integrationId]), [['apart', 1, 'seerr']]);
 });
 
 test('Thingport rows sit after bookmarks and before media: models, collections, tags', () => {
