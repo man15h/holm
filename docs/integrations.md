@@ -335,9 +335,10 @@ What changed from step 3: each result carries `detail: { id }`, and the file has
 
 Restart Holm, search, and click a bookmark. **You should see:**
 
-- At the top, "Linkding / Bookmark" with Linkding's icon, then the title.
+- A click or Enter on a row now opens the detail view in place of a new tab. In the row's ⌘K menu, **Show details** comes first; Open is still there.
+- At the top, "Linkding / Bookmark" after a small monochrome Linkding mark (the rows keep the colour logo), then the title.
 - Under it the facts line ("links.example.com · Added 3 days ago"), then the tags as plain words with a dot between them, six at most and then "+N".
-- The notes (or description) as text, with a pane on the right: Status, Changed, Shared.
+- The notes (or description) rendered as Markdown (bold, links, `- [ ]` as a checkbox), with a pane on the right: Status, Changed, Shared.
 - **Open** beside the title, which opens the result's `href`. Esc or ← goes back to the results.
 
 #### Optional: a button that writes
@@ -365,7 +366,7 @@ and an `actions` map after `details`. In the step 4 file, `details` ends with a 
 
 `params` come from the browser too, so check them.
 
-**You should see:** on a row, **Archive** in its **Actions** menu (⌘K). Running it from there puts a small grey chip with `message` on the row ("Archived", or the failure's message), and once it worked the entry leaves the menu. In the detail view, **Archive** is a filled button before **Open**; once `run` returns `ok` it shows `message`, greyed out, and a failure shows `message` in red.
+**You should see:** on a row, **Archive** in its **Actions** menu (⌘K). Running it from there puts a small grey chip with `message` on the row ("Archived", or the failure's message), and once it worked the entry leaves the menu. In the detail view, **Archive** is a filled button before **Open**; once `run` returns `ok` it shows `message` greyed out, with a clock glyph. The rest of the view isn't reloaded, so the pane's Status still reads Unread until the bookmark is opened again. A failure shows `message` in red.
 
 ### Result types and detail shapes
 
