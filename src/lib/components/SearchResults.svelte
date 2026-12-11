@@ -178,6 +178,9 @@
 	// A film or show's backdrop, wide behind the breadcrumb and the head,
 	// with the poster over its foot (a recipe's is its dish photo instead).
 	const backdrop = $derived(view === 'cover' && look === 'poster' ? detail?.data?.backdrop || null : null);
+	// Its buttons sit under its chips, beside the poster; a recipe's or a
+	// model's at the head's right, as every other view's.
+	const posterButtons = $derived(view === 'cover' && look === 'poster');
 
 	// ⌘K in the detail view lists the shown result's actions, less the one
 	// that opened it. A detail opened from the top hit finds its row under
@@ -538,8 +541,8 @@
 			<div class="launcher-detail-facts"><span>{detail.r.subtitle}</span></div>
 		{/if}
 		{#if detail.badge}<div class="launcher-error launcher-detail-error">{detail.badge}</div>{/if}
-		<!-- A cover without a pane keeps its actions with its art, under the chips. -->
-		{#if view === 'cover' && !side}{@render actionButtons(detail)}{/if}
+		<!-- A film or show without a pane keeps its actions with its poster, under the chips. -->
+		{#if posterButtons && !side}{@render actionButtons(detail)}{/if}
 	</div>
 {/snippet}
 
@@ -574,7 +577,7 @@
 			     rows follow the chips. Under it the body:
 			     the art and the text, with a task's, a cover's or a viewer's pane of
 			     rows and actions on the right. Without a pane, the actions sit
-			     at the head's right, centred on it, or under a cover's chips. Only the body's left side scrolls. -->
+			     at the head's right, centred on it, or under a poster's chips. Only the body's left side scrolls. -->
 			{#if view !== 'viewer'}
 				<div class="launcher-detail-head" class:is-beside={view === 'cover' && art || view === 'event' && detail.data?.day} class:has-pane={side}>
 					{#if view === 'cover'}{@render stage()}{/if}
@@ -582,7 +585,7 @@
 						<div class="launcher-detail-day surface-1 rounded-lg" aria-hidden="true"><span>{detail.data.day.month}</span><b>{detail.data.day.date}</b><span>{detail.data.day.weekday}</span></div>
 					{/if}
 					{@render lead(blocks, rows, side)}
-					{#if !side && view !== 'cover'}{@render actionButtons(detail)}{/if}
+					{#if !side && !posterButtons}{@render actionButtons(detail)}{/if}
 				</div>
 			{/if}
 			<div class="launcher-detail-split" class:is-solo={!side}>

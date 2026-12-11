@@ -1992,7 +1992,7 @@ body.search-active .launcher-host { z-index: 40; }
    right, a cover's art beside the head and the same pane, a viewer's picture large with a slim
    pane, one reading column, or an event's day tile beside the head. A view
    with one row or none has no pane: the rows follow the chips and the
-   actions sit at the head's right, or under a cover's chips. The view doesn't scroll as a whole: the
+   actions sit at the head's right, or under a poster's chips. The view doesn't scroll as a whole: the
    breadcrumb, head and pane stay put, and only the body's left side scrolls. */
 .launcher-detail { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 12px; mask-image: none; }
 /* A film or show: its backdrop across the top, fading into the panel, the
@@ -2054,7 +2054,7 @@ body.search-active .launcher-host { z-index: 40; }
 :is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-toggle.is-on { box-shadow: none; }
 :is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-primary { margin: 0 0 6px; padding: 8px 14px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
 /* With no pane, the same actions sit at the head's right, centred on the
-   title, facts and chips, or under a cover's chips beside its art, Open as
+   title, facts and chips, or under a poster's chips beside it, Open as
    the filled button unless a request comes first. */
 .launcher-detail-head > .launcher-detail-buttons { align-self: center; margin-left: auto; }
 .launcher-detail-head .launcher-detail-buttons { flex: none; gap: 8px; margin: 0; }
