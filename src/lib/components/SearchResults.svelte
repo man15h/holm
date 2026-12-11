@@ -541,7 +541,7 @@
 			{@render blocks.facts(detail.data)}
 			<div class="launcher-detail-chips">{@render blocks.genres(detail.data)}</div>
 			{@render blocks.stats(detail.data)}
-			{#if !side}{@render blocks.fields({ fields: rows })}{/if}
+			{#if !side && look !== 'poster'}{@render blocks.fields({ fields: rows })}{/if}
 		{:else if detail.r?.subtitle}
 			<div class="launcher-detail-facts"><span>{detail.r.subtitle}</span></div>
 		{/if}
@@ -560,8 +560,9 @@
 		<!-- A task, a cover or a repository has a pane with two rows or more, and
 		     keeps it while it loads so Open doesn't jump; a viewer always has one,
 		     with its title on top, so the picture gets the view's full height.
-		     Anywhere else the rows sit under the title. -->
-		{@const side = view === 'viewer' || (view === 'task' || view === 'cover' || detail.r?.meta?.kind === 'repo') && (!detail.data || rows.length > 1)}
+		     A poster needs three rows for a pane; with fewer they follow its
+		     text. Anywhere else the rows sit under the title. -->
+		{@const side = view === 'viewer' || (view === 'task' || view === 'cover' || detail.r?.meta?.kind === 'repo') && (!detail.data || rows.length > (look === 'poster' ? 2 : 1))}
 		<!-- Detail view, in place of the list: the breadcrumb line, then a
 		     shape that says what was opened (resultTypes.js `view`). -->
 		<div class="launcher-scroll launcher-detail is-{view}" class:is-reader={reader} class:has-backdrop={backdrop} role="region" aria-label="Details for {detail.title}" bind:this={detailEl}>
@@ -609,6 +610,8 @@
 							<!-- Your own note on a bookmark reads with the text, not the rows. -->
 							{@render blocks.fields({ fields: detail.data.fields?.filter(isNote) })}
 							{#each DETAIL_BLOCKS.body.filter((name) => name !== 'fields') as name}{@render blocks[name](detail.data)}{/each}
+							<!-- A poster's few rows follow its text, as a film's cast does. -->
+							{#if !side && look === 'poster'}{@render blocks.fields({ fields: rows })}{/if}
 						{/if}
 					</div>
 				</div>
