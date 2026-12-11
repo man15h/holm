@@ -79,7 +79,7 @@ export default ({ auth, fields, image }) => ({
 				{ label: 'Total', value: recipe.totalTime || '' },
 				{ label: 'Prep', value: recipe.prepTime || '' },
 				{ label: 'Cook', value: recipe.performTime || recipe.cookTime || '' },
-				servingsOf(recipe)
+				makesOf(recipe)
 			].filter((s) => s?.value),
 			// A tag the title already says ("Palak Paneer" on Palak Paneer) is left out.
 			genres: [...(recipe.recipeCategory || []), ...(recipe.tags || [])].map((t) => t?.name)
@@ -124,9 +124,10 @@ function sourceOf(url) {
 	}
 }
 
-// Serves 4, or what it makes (Makes 6 cups) when it isn't counted in servings.
-function servingsOf(recipe) {
-	if (recipe.recipeServings > 0) return { label: 'Serves', value: String(recipe.recipeServings) };
+// What it makes (Makes 6 cups) when it isn't counted in servings. Servings
+// aren't a stat: the ingredients heading says them ("for 4").
+function makesOf(recipe) {
+	if (recipe.recipeServings > 0) return null;
 	const makes = [recipe.recipeYieldQuantity > 0 ? recipe.recipeYieldQuantity : '', recipe.recipeYield || ''].join(' ').trim();
 	return makes ? { label: 'Makes', value: makes } : null;
 }

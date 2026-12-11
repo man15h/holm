@@ -68,7 +68,7 @@ test('details: photo, source, times, chips, and ingredients with their amounts a
 	assert.equal(d.title, 'Paneer butter masala');
 	assert.match(d.backdrop, /\/proxy\/photo\//);
 	assert.deepEqual(d.facts, [{ text: 'From vegrecipes.example.com', href: 'https://www.vegrecipes.example.com/paneer' }]);
-	assert.deepEqual(d.stats, [{ label: 'Total', value: '45 min' }, { label: 'Prep', value: '15 min' }, { label: 'Cook', value: '30 min' }, { label: 'Serves', value: '4' }]);
+	assert.deepEqual(d.stats, [{ label: 'Total', value: '45 min' }, { label: 'Prep', value: '15 min' }, { label: 'Cook', value: '30 min' }]);
 	assert.equal(d.rating, 4.5);
 	// "Butter masala" is in the title already.
 	assert.deepEqual(d.genres, ['Dinner', 'Indian']);
