@@ -127,7 +127,7 @@ An integration is one JavaScript file. Holm loads it at start, checks it, and fr
 You need:
 
 - A Holm you can restart, and access to its `config.yml`.
-- A Linkding, and its API token: **Settings → Integrations → REST API**. For a throwaway one, `docker run -d -p 9090:9090 sissbruecker/linkding:latest`, then create a user with `docker exec -it <container> python manage.py createsuperuser`, sign in at `http://localhost:9090` and add a bookmark or two.
+- A Linkding, and its API token: **Settings → Integrations → REST API**. For a throwaway one, `docker run -d -p 9090:9090 sissbruecker/linkding:latest`, then create a user with `docker exec -it <container> python manage.py createsuperuser`, sign in at `http://localhost:9090` and add three bookmarks, two of them with a word in common in their titles ("Sourdough starter" and "Sourdough loaf", say).
 
 ### Step 1: a folder Holm reads
 
@@ -185,7 +185,7 @@ What each part does:
 
 - The file **default-exports a function**. Holm calls it once with the toolkit (`auth`, `fields`, `image`, `download`, `HttpError`) and checks what it returns.
 - **`contract: 1`** is the version of the contract the file is written to. Holm refuses a file written to another one.
-- **`id`** must match the key under `integrations:` in `config.yml`: lowercase letters, digits and dashes. **`shortcut`** is what users type after `!` to search this app alone (`!ld`).
+- **`id`** must match the key under `integrations:` in `config.yml`: lowercase letters, digits and dashes, starting with a letter, 32 at most. **`shortcut`** is what users type after `!` to search this app alone (`!ld`).
 - **`auth`** says how requests sign in. `auth.token('token')` sends `Authorization: Token <the token field>`, which is what Linkding wants. The others: `auth.bearer(key)`, `auth.header('x-api-key', key)`, `auth.basic(userKey, passwordKey)`, `auth.cookie(key)`.
 - **`configSchema`** is the connect form. `fields.url('Linkding')` is the URL field, pre-filled from `default_url`; `fields.secret(key, label)` a key the browser never gets back.
 - **`test`** runs when the user presses **Test** and before **Connect**: Holm checks the required fields are filled, calls `path` with the user's key and shows `ok(reply)`, or `rejected` for a 401 or 403.
@@ -193,7 +193,7 @@ What each part does:
 Restart Holm. **You should see:**
 
 - In Holm's log: `[integrations] loaded linkding from linkding.js`. A file that doesn't fit the contract logs `[integrations] skipped linkding.js:` and the reason, such as `search section bookmarks sets kinds, which is not a search option`, and the rest of Holm runs on.
-- Under **Configure → Integrations**, a **Linkding** card with a **Custom** pill. Open it, paste the token and press **Connect**: it reads "Connected — 2 bookmarks". The search bar doesn't ask Linkding anything yet.
+- Under **Configure → Integrations**, a **Linkding** card with a **Custom** pill. Open it, paste the token and press **Test**: it reads "✓ Connected — 3 bookmarks" (your count). Press **Connect**: Holm saves the connection, closes the card, and the card shows a green **Connected** pill. The search bar doesn't ask Linkding anything yet.
 
 ### Step 3: a search result row
 
@@ -245,18 +245,19 @@ export default ({ auth, fields }) => ({
 });
 ```
 
-- **`searchProviders`** holds one section of the search bar per key. `query` gets what was typed (`query`), how many results to send (`limit`, 24 from the search bar) and `api`, the app's API at the user's URL with their key: `api.get(path, { query })` returns the parsed JSON and throws for a reply that isn't 2xx. Paths start with `/`, so the key only ever goes to the app.
-- **`kind: 'bookmark'`** is the section's [result type](#result-types-and-detail-shapes): its icon, its layout (a list), its place among the sections and the word at the right of each row. Pick the closest of the types in the table below; a kind that isn't one fails the check at start.
-- Each **result** needs `id`, `title` and `href`, where a click goes. `subtitle` is the grey second line and `tags` up to three small chips on the row (strings).
+- **`searchProviders`** holds one section of the search bar per key. `query` gets what was typed (`query`), how many results to send (`limit`, 24 from the search bar) and `api`, the app's API at the user's URL with their key: `api.get(path, { query })` returns the parsed JSON and throws for a reply that isn't 2xx. Paths start with `/`, so the key only ever goes to the app. Holm asks only once three characters are typed, and gives `query` 8 seconds to answer.
+- **`kind: 'bookmark'`** is the section's [result type](#result-types-and-detail-shapes): its layout (a list), its place among the sections, the word at the right of each row and, in step 4, the shape of the detail view. A section is laid out and placed by its first result's type, so a result with a different `meta.kind` at the top changes the section. Pick the closest of the types in the table below; a kind that isn't one fails the check at start.
+- Each **result** needs `id`, `title` and `href`, where a click goes. `subtitle` is a quieter line beside the title (under it on a phone) and `tags` up to three small tags on the row (strings).
 - **`more`** is where "More in Linkding" goes when there are more results than the section shows.
 
-Restart Holm, open the search bar and type a word from one of your bookmark titles. **You should see:**
+Restart Holm, open the search bar and type the word two of your bookmark titles share. **You should see:**
 
-- A **Bookmarks** section among your own apps' results, under documents, files, events and cards and above Movies & TV, YouTube, photos and articles. Each row has Linkding's icon, the title, the URL under it, the tags, and "Bookmark" at its right.
-- When the query is three letters or more and exactly one of your own results has every word in its title, that result is the **Top hit**, first in the list.
-- Clicking a row, or Enter on it, opens the bookmark. ⌘K on a row lists its other buttons (open in another tab, copy link).
-- `!ld` plus a word searches Linkding alone, with the chip in the box naming it.
-- If Linkding is down, a grey line at the bottom says the search failed; if the token was revoked, the line has **Configure**.
+- A **Bookmarks** section among your own apps' results, under documents, files, events and cards and above Movies & TV, YouTube, photos and articles. A plain search shows six of a section's results; the rest are one keypress away under "More in Linkding". If another connected app also has a section named Bookmarks (Karakeep), the heading reads "Linkding · Bookmarks".
+- Each row has Linkding's icon, the title with the URL beside it, up to three tags, and "Bookmark" at its right. On a screen under 768 px wide the URL sits under the title, and the tags and "Bookmark" are hidden.
+- Clicking a row, or Enter on it, opens the bookmark in a new tab. ⌘K on a row lists its buttons: Open, Open in this tab (⌘↵) and Copy link (⌘⇧C).
+- Now type a word only one bookmark has in its title. That bookmark is the **Top hit**, first in the list, and leaves the Bookmarks section; with no other match, the section isn't drawn. The rule: the query is three letters or more, and exactly one of your own results has a title in which every typed word starts a word ("sour" counts for "Sourdough", "dough" doesn't). There is no Top hit when an app on the dashboard matches the query that well, and a calculator or conversion answer stays above it.
+- `!ld` plus a word searches Linkding alone, with the chip in the box naming it, and shows up to 24 results.
+- If Linkding is down, a plain search shows a grey line at the bottom saying the search failed; if the token was refused, the line has **Configure**. Under `!ld` the same error is red, under the Bookmarks heading.
 
 ### Step 4: a detail view
 
@@ -335,7 +336,7 @@ What changed from step 3: each result carries `detail: { id }`, and the file has
 Restart Holm, search, and click a bookmark. **You should see:**
 
 - At the top, "Linkding / Bookmark" with Linkding's icon, then the title.
-- Under it the facts line ("links.example.com · Added 3 days ago") and the tags as chips.
+- Under it the facts line ("links.example.com · Added 3 days ago"), then the tags as plain words with a dot between them, six at most and then "+N".
 - The notes (or description) as text, with a pane on the right: Status, Changed, Shared.
 - **Open** beside the title, which opens the result's `href`. Esc or ← goes back to the results.
 
@@ -348,7 +349,7 @@ A result can carry one action, which shows in its row's **Actions** menu (⌘K) 
 						action: { key: 'archive', label: 'Archive', params: { id: String(b.id) } }
 ```
 
-and an `actions` map next to `details`:
+and an `actions` map after `details`. In the step 4 file, `details` ends with a `}` and nothing after it: put a comma after that brace, then paste:
 
 ```js
 	actions: {
@@ -362,18 +363,20 @@ and an `actions` map next to `details`:
 	}
 ```
 
-`params` come from the browser too, so check them. Once `run` returns `ok`, the button shows `message`, greyed out; a failure shows `message` in red.
+`params` come from the browser too, so check them.
+
+**You should see:** on a row, **Archive** in its **Actions** menu (⌘K). Running it from there puts a small grey chip with `message` on the row ("Archived", or the failure's message), and once it worked the entry leaves the menu. In the detail view, **Archive** is a filled button before **Open**; once `run` returns `ok` it shows `message`, greyed out, and a failure shows `message` in red.
 
 ### Result types and detail shapes
 
-A result's type is its section's `kind`, or its own `meta.kind` where that differs. The type sets the row's icon, the section's layout and place, and the shape of the detail view. The types are one table, [`resultTypes.js`](../src/lib/integrations/resultTypes.js); a new type is a change to Holm, not to an integration.
+A result's type is its section's `kind`, or its own `meta.kind` where that differs. The type sets the section's layout and place, the word at a row's right, the glyph where a row has no app icon (and the state glyphs of `issue` and `pr`), and the shape of the detail view. A list row otherwise shows the app's icon. The types are one table, [`resultTypes.js`](../src/lib/integrations/resultTypes.js); a new type is a change to Holm, not to an integration.
 
 | `kind` | Row in search | Detail shape | What the user sees in the detail view |
 |---|---|---|---|
-| `document` | list row, "Document"; first section | viewer | The file large in the middle, a slim pane on the right with the title, facts, chips, `fields` and the buttons at its foot. A field with `icon: 'page'` names the file type ("PDF") on the stage |
+| `document` | list row, "Document"; first section | viewer | A drawn page naming the file type, from the field with `icon: 'page'` ("PDF"); never the file itself, and `photo` and `thumbnail` are ignored. A slim pane on the right with the title, facts, chips, `fields` and the buttons at its foot |
 | `note` | list row, "Note"; first section | reading | One readable column: title, facts, chips, then the text |
-| `file` | list row, "File" | viewer | As `document` |
-| `image` | a picture tile above the file rows, with a `thumbnail` | viewer | As `document`, the picture whole |
+| `file` | list row, "File" | viewer | `photo` whole if sent, else the `thumbnail`, else no picture; the same slim pane. An `icon: 'page'` field is only a row here: for the drawn page, give the result `meta.kind: 'document'`, as Nextcloud does |
+| `image` | a picture tile above the file rows, with a `thumbnail` | viewer | As `file`, the picture whole |
 | `folder` | list row, "Folder" | reading | One column |
 | `event` | list row, "Event" | event | A day tile (`day`) beside the title, when and where under it |
 | `card` | list row, "Card" | task | Text on the left, a pane of `fields` on the right |
@@ -384,7 +387,7 @@ A result's type is its section's `kind`, or its own `meta.kind` where that diffe
 | `music` | compact cover-and-title cards | cover, poster art | As `media` |
 | `video` | 16:9 tiles, `meta.duration` on the art and `meta.info` under the title | reading | One column; `video` plays a stream proxy in place of `photo` |
 | `photo` | picture grid | viewer | The photo whole (`photo`), the pane beside it |
-| `recipe` | list row, "Recipe" | cover, dish photo | The dish photo, `stats` (times), `recipe` (ingredients beside the steps) |
+| `recipe` | list row, "Recipe" | cover, dish photo | The dish photo (`backdrop`; `thumbnail` isn't shown), `stats` (times), `recipe` (ingredients beside the steps) |
 | `article` | list row, "Article" | reading, the feed's icon as art | A reader: one column, the article's `html`, `toggles` such as Star and Read |
 | `repo` | list row, "Repository" | reading with a pane | One column, with a pane of `fields` as a task's |
 | `issue`, `pr` | list row, with a glyph per `meta.status` (`Closed`; `Merged`) | task | As `card` |
@@ -396,18 +399,18 @@ What `details` can return, by where it shows. Every key is optional but `title`;
 
 | Key | What it is | Where it shows |
 |---|---|---|
-| `title` | The view's title | Top |
-| `thumbnail` | Art beside the title (cover), or the title's icon (article) | Head |
-| `backdrop` | A wide image | Across the top of a poster cover |
-| `photo`, `video` | A whole photo; a video (a `stream` proxy URL) with `photo` as its poster | In place of the art |
+| `title` | The view's title; left out, the result's | Top |
+| `thumbnail` | Art beside the title (cover, but not a recipe), or the title's icon (article); left out, the result's | Head |
+| `backdrop` | A wide image | Across the top of a poster cover; a recipe's dish photo |
+| `photo`, `video` | A whole photo; a video (a `stream` proxy URL) with `photo` as its poster. The video plays only with a `photo` or a thumbnail for it to sit in | In place of the art |
 | `facts` | Strings, or `{ text, color, warn, href, progress }`, or `{ label, at }` for a time ("Added 3 days ago") | One quiet line under the title. A fact that repeats a field's value, or the type's name, is left out |
 | `genres`, `people`, `chips` | Tag chips; names with initials; `{ text, color, initials, label }` chips | Under the facts |
 | `stats` | `{ label, value }` figures | A row under the chips (a recipe's times) |
-| `fields` | `{ label, value }`, or `at` for a date; `note`, `title`, `chips`, `icon` | The pane, or under the title without one. `icon: 'note'` reads with the text instead |
+| `fields` | `{ label, value }`, or `at` for a date; `note`, `title`, `chips`, `icon` | The pane, or under the title without one. `icon: 'note'` reads with the text instead. An `article` shows only the `icon: 'note'` ones |
 | `markdown` or `html` | The body, sanitized in the browser | Text block |
 | `checklist` | `{ key, params }`: the text's task boxes become live and run `actions[key]` | Text block |
 | `recipe` | Ingredients and steps, with `servings` or `makes` | Body |
-| `comments` | `{ author, at, html }` | Under the text, newest first |
+| `comments` | `{ author, at, html }` | Under the text, in the order sent: sort them yourself |
 | `tagline`, `overview`, `cast` | A film's about block | Body |
 | `day` | `{ month, date, weekday }` | The day tile of an event |
 | `link` | `{ label, href }`, `https:` only | An extra button after Open, with a video-call icon, labelled "<label> · <host>" (an event's **Join call**) |
@@ -422,16 +425,16 @@ The steps above use the parts most integrations need. The rest, in the same file
 
 - **Every top-level key** is checked at start: `contract`, `id`, `name`, `icon`, `shortcut`, `description`, `auth`, `baseUrl`, `configSchema`, `test`, `signIn`, `signOut`, `linked`, `actions`, `details`, `queue`, `prepareConfig`, `searchProviders`, `proxy`, `widgets`, `shared`, `multiAccount`, `widgetsOnConnect`, `reminders`, `upcoming`. The same goes for the keys inside a field, its `helpUrl` and `options`, `test`, `signIn`, each search section, action, proxy and widget, and the argument of `image({ … })` and `download({ … })`. Any other key, a typo such as `searchProvider` or `rejectd` included, fails the check with the place and the key named. What `query`, `details` and the other calls return isn't checked: a misspelled key on a result or a detail is ignored.
 - **`icon`** — left out, the [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) entry named like the `id` (`di:linkding`), or the name's first letter if it has none. Set it for another icon (`di:paperless-ngx`, a path), or to `null` for none. An app in `apps:` with the same id gives its own icon instead.
-- **`fields`** — `fields.url(name)`, `fields.secret(key, label)`, `fields.apiKey()` (a secret named `apiKey`), `fields.text(key, label)`. Each takes extra keys: `help` (Markdown), `helpUrl: { path, label }` (a link to that page on the app), `advanced` (folded under Advanced), `placeholder`, `default`. Write a field out in full for anything else (`type: 'color'` with `options`, say).
+- **`fields`** — `fields.url(name)`, `fields.secret(key, label)`, `fields.apiKey()` (a secret named `apiKey`), `fields.text(key, label)`. All four make a required field; add `required: false` for an optional one. Each takes extra keys: `help` (Markdown), `helpUrl: { path, label }` (a link to that page on the app), `advanced` (folded under Advanced), `placeholder`, `default`, `required`, `hidden` (stored but never shown, filled by `signIn`) and `trim` (`false` where spaces matter, a password). Write a field out in full for anything else (`type: 'color'` with `options`, say).
 - **`test`** — as an object, `{ path, ok, rejected, check, method, body }`: `{field}` in `path` is that field's value, and `check(config)` returns a message for a malformed value. A 200 that isn't JSON fails, since it is usually a sign-in page in front of the app. Write `async test(ctx)` returning `{ ok, message }` when the app needs more.
-- **`ctx`** — every call into the file gets `config` (the user's stored config), `api`, `fetch` (for any other host, with no auth, bounded by the request's deadline) and `proxyUrl(key, id)`. `api.get`, `post`, `put`, `patch` and `delete` return parsed JSON and throw `HttpError` (with `status`) for a reply that isn't 2xx; `api.fetch(path, init)` returns the Response as it is; `api.base` is the app's URL, for links. For a fixed host instead of the `url` field, set `baseUrl` (GitHub: `'https://api.github.com'`).
+- **`ctx`** — every call into the file but `prepareConfig` (which gets `{ config }` only) gets `config` (the user's stored config), `api`, `fetch` (for any other host, with no auth, bounded by the request's deadline) and `proxyUrl(key, id)`. `api.get`, `post`, `put`, `patch` and `delete` return parsed JSON and throw `HttpError` (with `status`) for a reply that isn't 2xx; `api.fetch(path, init)` returns the Response as it is; `api.base` is the app's URL, for links. For a fixed host instead of the `url` field, set `baseUrl` (GitHub: `'https://api.github.com'`).
 - **Search section options** — a section sets only these; anything else fails the check:
 
   | Option | |
   |---|---|
   | `label` | The section's title |
   | `query(ctx)` | Returns `{ results, more? }`; `ctx` adds `query`, `limit`, `timeZone`, and `filter` inside a picked filter |
-  | `kind` | A result type: the section's layout, its place before results arrive, and the type of each result that sets no `meta.kind` |
+  | `kind` | A result type: the section's layout, its place before results arrive, and the type of each result that sets no `meta.kind`. Once results arrive, the first one's type lays the section out |
   | `shelf: 'video'` | Joins the shared Movies & TV row |
   | `only: 'scoped'` | Asked only once the user scopes the bar to this app (`!ld`) |
   | `only: 'plain'` | Asked only in an everyday search. Left out, the section is asked in both |
@@ -439,10 +442,10 @@ The steps above use the parts most integrations need. The rest, in the same file
   | `delay` | Ms to wait after typing stops, for an API with a tight rate limit |
   | `failMessage(config)` | Shown instead of "Search failed: …" |
 
-- **Results** — `{ id, title, href }`, and optionally `subtitle`, `thumbnail`, `tags` (strings), `openLabel`, `detail`, `action`, `filter` and `meta`. `meta.kind` overrides the section's kind, `meta.status` is a short badge (and picks an `issue` or `pr` glyph), `meta.type` names the item in the detail view's breadcrumb where its kind doesn't (`Podcast`), `meta.square` makes a cover square, `meta.color` tints the row's icon, `meta.progress` (`{ done, total }`) shows "2/5 done". The rest of `meta` is for media and music; see `SearchResultItem` in `_types.js`.
+- **Results** — a plain search shows six of a section's results (eight posters), a scoped one up to 24. Each is `{ id, title, href }`, and optionally `subtitle`, `thumbnail`, `tags` (strings), `openLabel`, `detail`, `action`, `filter` and `meta`. `meta.kind` overrides the section's kind, `meta.status` is a short badge (and picks an `issue` or `pr` glyph), `meta.type` names the item in the detail view's breadcrumb where its kind doesn't (`Podcast`), `meta.square` makes a cover square, `meta.color` tints the type's glyph where a row shows one, and the detail view's art, `meta.progress` (`{ done, total }`) shows "2/5 done". The rest of `meta` is for media and music; see `SearchResultItem` in `_types.js`.
 - **`image`** — a proxy for the app's images, so the browser never sees the key: `proxy: { thumbnail: image({ match: /^\d+$/, path: (id) => `/api/items/${id}/thumb` }) }`. Results point at it with `ctx.proxyUrl('thumbnail', id)`. `match` checks the id; `url` instead of `path` fetches from a fixed public host, without auth. The proxy passes images, audio and video.
 - **`download`** — the same for a file to save, of any type: `proxy: { file: download({ match: /^\d+$/, path: (id, query, config) => `/api/items/${id}/file` }) }`. Holm always sends it as an attachment, and a 401 or 403 from the app reaches the browser as a 403 with no body. A `details` reply's `download: { href: ctx.proxyUrl('file', id), name, label, refused }` adds the **Download** button; `refused` is the line shown when the app refuses the key.
-- **Filters** — to let people search inside a tag, list or folder once they've scoped to the app, add an `only: 'scoped'` section whose results carry a `filter`, and mark the section that searches inside it `filters: true`:
+- **Filters** — to let people search inside a tag, list or folder once they've scoped to the app, add a section whose results carry a `filter`, and mark the section that searches inside it `filters: true`:
 
   ```js
   	tags: {
@@ -463,16 +466,16 @@ The steps above use the parts most integrations need. The rest, in the same file
   	}
   ```
 
-  Picking `#recipes` turns the chip into `Linkding › #recipes` and asks only the `filters` sections again, with the filter. Typing narrows inside it; Backspace on an empty box or Escape steps back to the app's scope. The row's `href` stays one keypress away as "Open in Linkding" (⌘↵).
+  The section that returns filters must be `only: 'scoped'`: a `filter` result works only inside the app's scope. Picking `#recipes` turns the chip into `Linkding › #recipes` and asks only the `filters` sections again, with the filter. Typing narrows inside it; Backspace on an empty box or Escape steps back to the app's scope. The row's `href` stays one keypress away as "Open in Linkding" (⌘↵).
 - **The rest** — `signIn` for code sign-ins like Quick Connect, `signOut`, `linked` for signing in through another integration, `shared`, `multiAccount`, `widgets`, `reminders`, `upcoming`, `queue`, `prepareConfig` — is in [`_types.js`](../src/lib/server/integrations/_types.js). [`papra.js`](../src/lib/server/integrations/papra.js) is a short built-in; [`seerr.js`](../src/lib/server/integrations/seerr.js) uses most of the contract.
 
 ### Limits of a folder file today
 
 What a file in `integrations_dir` can't do yet, as Holm stands:
 
-- **Own or not by kind.** Plain search keeps `video`, `article` and `photo` results small and never makes them the top hit, as it does for YouTube, feeds and Immich. A file with the user's own videos, saved articles or photos gets the same treatment, and can't say otherwise.
-- **Some looks are tied to exact values.** A toggle keyed `star` gets a star icon; `openLabel: 'Play'` gets a play icon and puts a movie or show among the user's own on the Movies & TV shelf; an `openLabel` starting `Open in ` is reworded to name the app; `meta.status: 'Available'` is hidden next to Play.
-- **No shared helpers.** Built-ins share helpers (file icons and sizes, checklists, a video proxy with seeking, a per-server cache with the operator's `cache_ttl`) that a folder file can't import. It can import Node's own modules, and nothing from Holm but what the toolkit hands it.
+- **Own or not by kind.** Plain search keeps `video`, `article` and `photo` results small, as it does for YouTube, feeds and Immich. One of them is the Top hit only when nothing of the user's own came back and its title is exactly the query, and a `photo` never is. A file with the user's own videos, saved articles or photos gets the same treatment, and can't say otherwise.
+- **Some looks are tied to exact values.** A toggle keyed `star` gets a star icon; `openLabel: 'Play'` gets a play icon and puts a movie or show among the user's own on the Movies & TV shelf; an `openLabel` starting `Open in ` is reworded to name the app; `meta.status: 'Available'` is hidden next to Play. Toggles keyed `star` and `read` get ⌘S and ⌘⇧R. With `checklist`, a fact reading "N of M done" is rewritten on each tick. `meta.requested` shows a disabled "Requested" in place of the action.
+- **No shared helpers, no operator settings.** A folder file can import Node's own modules and nothing from Holm but what the toolkit hands it: not the checklist helpers Memos and Vikunja share, nor the file-type names and sizes in `files.js`. It can't read the operator's `integrations.<id>` block either, so a setting like Planka's `cache_ttl` can't come from `config.yml`. A video proxy that seeks, as Immich's, can be written in the file itself: `stream` is an allowed proxy key.
 
 ### From a folder (operator)
 

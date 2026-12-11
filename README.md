@@ -20,12 +20,12 @@ Most self-hosted dashboards are built by one admin, for one admin. Holm is for t
   <img src="docs/screenshots/configure.jpg" alt="Configure: theme, glass, icon style and wallpaper" width="69%">
 </p>
 
-Search reaches inside the apps people have connected, with their own login: one query for "summer" finds a calendar event, a film in Jellyfin, music and photos.
+Search reaches inside the apps people have connected, with their own login: one query for "summer" finds a calendar event, a film in Jellyfin, music and photos. Their own apps' results come first, with a **Top hit** when one title clearly wins. YouTube, articles and photos stay small: a row, a few titles or one line, and what's cut waits under **More for …**.
 
 ![Launcher searching a calendar, Jellyfin, music and photos at once](docs/screenshots/integrations.jpg)
 <sub>Mock data. The photos are CC0 from StockSnap.</sub>
 
-Open a result for its details, laid out for what it is: a film to play, a document to download, a task with its checklist, an article to read.
+Open a result for its details, laid out for what it is: a film to play, a document to download (⌘D), a task with its checklist, an article to read.
 
 ![A film's details in the launcher, with Play on Jellyfin](docs/screenshots/film-detail.jpg)
 <sub>Mock data. The poster, album covers and titles are made up for the demo.</sub>
@@ -90,7 +90,7 @@ What Holm deliberately leaves out: server stats, container health, uptime widget
 - 326 wallpapers or your own (a folder or a URL pattern, with an optional self-hosted resizer), picked or rotated daily
 - Brand tiles, Dashboard Icons and Simple Icons, custom mono icons
 - Launcher: frecency ranking, `!photos`-style scopes, `!settings` / `!theme` / `!wall` commands, instant answers for maths (`12*(3+4)`), unit conversions (`5 km in mi`, or just `72f`) and time zones (`3pm ist in london`), `/?q=` and OpenSearch so it can be your browser's search engine
-- Search inside your apps with per-user encrypted credentials ([supported apps](#supported-apps))
+- Search inside your apps with per-user encrypted credentials ([supported apps](#supported-apps)), your own results first; a refused key says so, with a way to Configure
 - Weather (Open-Meteo) and a configurable fallback search engine
 - Onboarding slides, setup guides, Markdown privacy policy
 - A "What's new" dialog after each upgrade, and a notice in Configure when a newer release is out
@@ -105,7 +105,7 @@ What Holm deliberately leaves out: server stats, container health, uptime widget
 
 | App | Search |
 |---|---|
-| Immich | Photos, opened whole with **Download original** |
+| Immich | Photos and videos, opened whole (a video plays) with **Download original**, for a key with `asset.download` |
 | Paperless-ngx | Documents, opened with their details and **Download** |
 | Nextcloud | Files, pictures as tiles; opened with **Download** |
 | Jellyfin | Movies, shows and music (Quick Connect sign-in) |
@@ -117,8 +117,8 @@ What Holm deliberately leaves out: server stats, container health, uptime widget
 | Planka | Cards, by name, opened with people, labels, task lists and comments |
 | Karakeep | Bookmarks, opened with summary and tags; under `!b`, tags and lists to search inside |
 | Linkwarden | Links, opened with screenshot and description |
-| Calendar (CalDAV) | Events, opened with time, place and **Join call**, with optional reminders and upcoming events on the page |
-| Miniflux | Articles from your feeds, read in full with **Star** and **Read** |
+| Calendar (CalDAV) | Events: an event opens the calendar's web page where there is one (Nextcloud, iCloud, Fastmail, or a web address you set), otherwise its time, place and **Join call** in Holm. Optional reminders and upcoming events on the page, which say when the calendar is unreachable |
+| Miniflux | Articles from your feeds, read in full with **Star** and **Read**; opening one marks it read in Miniflux |
 | Komga | Comics, manga and book series, opened with cover and summary |
 | Kavita | Manga, comics and book series, opened with cover and summary |
 | Papra | Documents, by name and content, opened with **Download** |
@@ -132,7 +132,7 @@ What Holm deliberately leaves out: server stats, container health, uptime widget
 
 **App health** is a health check built into each app tile, supporting Kener, Uptime Kuma, Gatus and Cachet, or a plain URL check; see [App health](docs/configuration.md#app-health).
 
-An integration is one file. A built-in one is that file plus one import line; your own goes in a folder Holm reads at start (`integrations_dir`), with no rebuild, and shows as **Custom** in Configure. [docs/integrations.md](docs/integrations.md) walks through writing one, from a search result to a detail view, and covers enabling, connecting and the security model.
+An integration is one file. A built-in one is that file, imported in `index.js` and added to its `BUILT_IN` list; your own goes in a folder Holm reads at start (`integrations_dir`), with no rebuild, and shows as **Custom** in Configure. [docs/integrations.md](docs/integrations.md) walks through writing one, from a search result to a detail view, and covers enabling, connecting and the security model.
 
 ## What leaves the box
 
@@ -148,7 +148,7 @@ Holm has no telemetry. These features do talk to public services:
 | Weather | `api.open-meteo.com`; place search `geocoding-api.open-meteo.com`; "use my location" names the place with `nominatim.openstreetmap.org` | The visitor's browser, with the coordinates or the typed place |
 | GitHub integration | `api.github.com`, with the user's own token and the typed query | Holm's server, only for users who connect GitHub |
 | Fallback search | Google by default (`search.url`) | The visitor's browser, only when they send a query there |
-| Images inside a detail view's text (a memo, a Miniflux article, a GitHub or Gitea README, issue or PR) | Wherever the text points them, without a referrer | The visitor's browser, when the detail view opens |
+| Images inside a detail view's text or comments, from any integration, your own included | Wherever the text points them, without a referrer | The visitor's browser, when the detail view opens |
 | Custom font, icon URLs, logo | Whatever URL `config.yml` names | The visitor's browser |
 
 Turn off `weather`, point `wallpapers.path` at a local folder (or turn wallpapers off), use `di:` / `si:` icons or local files, and point `search.url` at your own engine to keep everything in-house.

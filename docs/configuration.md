@@ -449,7 +449,7 @@ Every key Holm reads. "Reload" means a save takes effect without a restart.
 | `integrations.<id>.default_url` | URL | none | yes | Pins the server URL for every user. Set it for every integration |
 | `integrations.<id>.surfaces.search` / `widgets` | bool | `true` / `false` | yes | Widgets so far: Navidrome's player, the Calendar's reminders and upcoming events |
 | `integrations_dir` | path | none | restart | A folder of your own integration files, relative to `config.yml`; off without the database. See [Integration credentials](#integration-credentials) and [integrations.md](integrations.md#adding-an-integration) |
-| `integrations.plane.default_workspace` | string | none | yes | Pre-fills the workspace on every user's Plane form |
+| `integrations.plane.default_workspace` | string | none | yes | Pins the workspace for every user: their Plane form shows it as "Set by your administrator" |
 | `integrations.invidious.open_url` / `region` / `language` | URL / string / string | none | yes | Where videos open, the two-letter country and the language YouTube answers for. See [integrations.md](integrations.md#enabling-an-integration-operator) |
 | `integrations.planka.cache_ttl` | seconds | `300` | yes | How long Planka cards are cached per user |
 | `integrations.vikunja.cache_ttl` | seconds | `300` | yes | How long the Inbox and project names are cached per user |
