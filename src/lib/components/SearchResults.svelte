@@ -185,9 +185,10 @@
 	// with the poster over its foot (a recipe's is its dish photo instead).
 	const backdrop = $derived(view === 'cover' && look === 'poster' ? detail?.data?.backdrop || null : null);
 	// Its buttons sit under its chips, beside the poster, and a recipe's
-	// under its source, beside the dish; a model's at the head's right, as
-	// every other view's.
-	const posterButtons = $derived(view === 'cover' && (look === 'poster' || look === 'hero'));
+	// under its source, beside the dish, and an article's on their own row
+	// under its source, clear of a long title; a model's at the head's
+	// right, as every other view's.
+	const posterButtons = $derived(view === 'cover' && (look === 'poster' || look === 'hero') || look === 'icon');
 	// A poster cover needs three rows for a pane; fewer sit under its chips.
 	const posterRows = $derived(view === 'cover' && look === 'poster');
 	// A recipe's head scrolls away with its steps, so a short window keeps
