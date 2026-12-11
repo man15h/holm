@@ -59,7 +59,7 @@ function loadConfig() {
 
 function getDefaults() {
 	return {
-		branding: { name: 'Holm', short_name: 'holm', description: 'Self-hosted dashboard', logo: null, favicon: null, font: { family: 'JetBrains Mono', url: null }, theme_color: '#09090b', accent_color: '#f5b942', show_footer: true },
+		branding: { name: 'Holm', short_name: 'holm', description: 'Self-hosted dashboard', logo: null, favicon: null, font: { family: null, url: null }, theme_color: '#09090b', accent_color: '#f5b942', show_footer: true },
 		auth: { enabled: false, oidc: {}, password_change_url: null, registration: { enabled: false, url: null } },
 		apps: [],
 		customization: { enabled: false },

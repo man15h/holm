@@ -26,8 +26,8 @@ branding:
   logo: "/icons/logo.svg"
   favicon: "/icons/favicon.svg"
   font:
-    family: "JetBrains Mono"
-    url: null   # JetBrains Mono is bundled; set a stylesheet URL only for another font
+    family: null   # null = the device's own font; or a name, e.g. "JetBrains Mono"
+    url: null      # JetBrains Mono is bundled; set a stylesheet URL only for another font
   theme_color: "#09090b"
 ```
 
@@ -424,7 +424,7 @@ Every key Holm reads. "Reload" means a save takes effect without a restart.
 |---|---|---|---|---|
 | `branding.name` / `short_name` / `description` | string | `Holm` / `holm` / `Self-hosted dashboard` | yes | Header, footer, PWA manifest, meta description |
 | `branding.logo` / `favicon` | path or URL | built-in | yes | Favicon falls back to the logo |
-| `branding.font.family` / `font.url` | string / URL | `JetBrains Mono` / none | yes | The default font is bundled; a URL is only for another font |
+| `branding.font.family` / `font.url` | string / URL | none / none | yes | No family: the device's own font (San Francisco, Segoe UI, Roboto). JetBrains Mono is bundled; a URL is only for another font |
 | `branding.theme_color` | hex | `#09090b` | yes | PWA theme color |
 | `branding.accent_color` | hex | `#f5b942` | yes | Focus rings, selected states, hover halos |
 | `branding.background.dark` / `background.light` | `#rrggbb` | `#09090b` / `#ffffff` | yes | Page colour on the Dark and Light themes; Dynamic without a wallpaper uses `dark`. Rejected unless the theme's dim text reaches 4.5:1 on it |
