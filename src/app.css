@@ -2197,7 +2197,9 @@ body.search-active .launcher-host { z-index: 40; }
 	.launcher-detail-head.is-beside { flex-wrap: wrap; }
 	/* A cover on a phone: the title, facts and chips, then the art centred
 	   on its own line, Open centred under it, then the rows and the text. */
-	.launcher-detail.is-cover .launcher-detail-head.is-beside { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+	.launcher-detail.is-cover .launcher-detail-head.is-beside { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; }
+	/* The lead's own spacing between the title, facts and chips; the art and Open stand a little apart. */
+	.launcher-detail.is-cover .launcher-detail-head.is-beside .launcher-detail-art { margin-top: 8px; }
 	.launcher-detail.is-cover .launcher-detail-head.is-beside > .launcher-detail-lead { display: contents; }
 	.launcher-detail.is-cover .launcher-detail-head.is-beside .launcher-detail-art { order: 1; align-self: center; }
 	.launcher-detail.is-cover .launcher-detail-head.is-beside .launcher-detail-buttons { order: 2; align-self: center; justify-content: center; }
