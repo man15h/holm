@@ -390,7 +390,7 @@ A result's type is its section's `kind`, or its own `meta.kind` where that diffe
 | `issue`, `pr` | list row, with a glyph per `meta.status` (`Closed`; `Merged`) | task | As `card` |
 | anything else | list row, file glyph, after the user's other apps | reading, poster art | One column |
 
-Two rules hold in every shape. A task, a cover or a `repo` gets its pane only with two `fields` or more (three for a `media` or `music` poster); with fewer, the rows sit under the title. A viewer always has its pane.
+Two rules hold in every shape. A task, a cover or a `repo` gets its pane only with two `fields` or more (three for a `media` or `music` poster); with fewer, the rows sit under the title, or under the chips on a poster. A viewer always has its pane.
 
 What `details` can return, by where it shows. Every key is optional but `title`; the full list is `Details` in [`_types.js`](../src/lib/server/integrations/_types.js). A block with none of its keys isn't shown.
 
