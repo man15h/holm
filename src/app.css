@@ -2213,6 +2213,14 @@ body.search-active .launcher-host { z-index: 40; }
 	.launcher-detail.is-cover .launcher-detail-head.is-beside .launcher-detail-facts > span:first-child::before { display: none; }
 	.launcher-detail.is-cover .launcher-detail-head.is-beside .launcher-detail-buttons { order: 2; align-self: center; justify-content: center; margin-top: 8px; }
 	.launcher-detail.is-cover .launcher-detail-head.is-beside .launcher-detail-fields { order: 3; }
+	/* A photo, document or video the same way: its picture on top, the
+	   title, facts and Open centred under it, then the rows on the left. */
+	.launcher-detail.is-viewer .launcher-detail-side :is(.launcher-detail-title, .launcher-detail-facts, .launcher-detail-chips) { justify-content: center; text-align: center; }
+	.launcher-detail.is-viewer .launcher-detail-side .launcher-detail-facts { margin-left: 0; clip-path: none; }
+	.launcher-detail.is-viewer .launcher-detail-side .launcher-detail-facts > span:first-child { padding-left: 0; }
+	.launcher-detail.is-viewer .launcher-detail-side .launcher-detail-facts > span:first-child::before { display: none; }
+	.launcher-detail.is-viewer .launcher-detail-side > .launcher-detail-buttons { order: 1; justify-content: center; margin-top: 0; }
+	.launcher-detail.is-viewer .launcher-detail-side > .launcher-detail-fields { order: 2; }
 	.launcher-detail-art { order: 2; margin-top: 0; }
 	.launcher-detail-art.is-poster { width: 108px; }
 	.launcher-detail-art.is-page { width: 150px; }
@@ -2603,16 +2611,10 @@ body.search-active .launcher-host { z-index: 40; }
 	}
 	.launcher-footer-hint { display: none; }
 }
-/* A phone: the results run the screen's full width, square at the sides,
-   a thin overlay-like scroll bar, and no key hints on the footer. */
+/* A phone: the search and its results run the screen's width, 8px in
+   from each edge, a thin overlay-like scroll bar, and no key hints on the footer. */
 @media (max-width: 640px) {
-	.hero-search .launcher-panel,
-	.hero-search.is-open .launcher-panel {
-		left: calc(50% - 50vw);
-		right: calc(50% - 50vw);
-		border-inline: 0 !important;
-		border-radius: 0 !important;
-	}
+	.hero-search { margin-inline: calc(50% - 50vw + 8px); }
 	.launcher-scroll { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.22) transparent; }
 	.launcher-footer kbd { display: none; }
 }
