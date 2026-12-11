@@ -178,9 +178,13 @@
 	// A film or show's backdrop, wide behind the breadcrumb and the head,
 	// with the poster over its foot (a recipe's is its dish photo instead).
 	const backdrop = $derived(view === 'cover' && look === 'poster' ? detail?.data?.backdrop || null : null);
-	// Its buttons sit under its chips, beside the poster; a recipe's or a
-	// model's at the head's right, as every other view's.
-	const posterButtons = $derived(view === 'cover' && look === 'poster');
+	// Its buttons sit under its chips, beside the poster, and a recipe's
+	// under its source, beside the dish; a model's at the head's right, as
+	// every other view's.
+	const posterButtons = $derived(view === 'cover' && (look === 'poster' || look === 'hero'));
+	// A recipe's head scrolls away with its steps, so a short window keeps
+	// its height for the text.
+	const headScrolls = $derived(look === 'hero');
 
 	// ⌘K in the detail view lists the shown result's actions, less the one
 	// that opened it. A detail opened from the top hit finds its row under
@@ -578,8 +582,9 @@
 			     rows follow the chips. Under it the body:
 			     the art and the text, with a task's, a cover's or a viewer's pane of
 			     rows and actions on the right. Without a pane, the actions sit
-			     at the head's right, centred on it, or under a poster's chips. Only the body's left side scrolls. -->
-			{#if view !== 'viewer'}
+			     at the head's right, centred on it, or under a poster's or a recipe's chips. Only the body's left side scrolls,
+			     with a recipe's head in it. -->
+			{#snippet head()}
 				<div class="launcher-detail-head" class:is-beside={view === 'cover' && art || view === 'event' && detail.data?.day} class:has-pane={side}>
 					{#if view === 'cover'}{@render stage()}{/if}
 					{#if view === 'event' && detail.data?.day}
@@ -589,9 +594,11 @@
 					<!-- A cover's pane holds only its rows; its buttons stay here. -->
 					{#if side ? view === 'cover' : !posterButtons}{@render actionButtons(detail)}{/if}
 				</div>
-			{/if}
+			{/snippet}
+			{#if view !== 'viewer' && !headScrolls}{@render head()}{/if}
 			<div class="launcher-detail-split" class:is-solo={!side}>
 				<div class="launcher-detail-main" bind:this={mainEl}>
+					{#if headScrolls}{@render head()}{/if}
 					{#if view !== 'cover'}{@render stage()}{/if}
 					<div class="launcher-detail-prose">
 						{#if detail.loading}

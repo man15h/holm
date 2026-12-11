@@ -2101,7 +2101,9 @@ body.search-active .launcher-host { z-index: 40; }
 /* An audiobook's cover is square. */
 .launcher-detail-art.is-square { width: 168px; aspect-ratio: 1; }
 .launcher-detail-art.is-page img { object-fit: contain; object-position: top; }
-.launcher-detail-art.is-dish { width: clamp(160px, 30%, 240px); aspect-ratio: 4 / 3; }
+.launcher-detail-art.is-dish { width: 160px; aspect-ratio: 4 / 3; }
+/* A recipe's head rides in the scrolling body, already inside its margins. */
+.launcher-detail-main > .launcher-detail-head { margin: 0 0 18px; }
 /* A photo or video sits whole, as Google and Apple Photos show one: a wide
    one fills the column's width, an upright one the stage's height. It holds
    a 4:3 frame while it loads. */
