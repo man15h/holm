@@ -4,13 +4,9 @@
 @import "@fontsource/jetbrains-mono/500.css";
 @import "@fontsource/jetbrains-mono/600.css";
 @import "@fontsource/jetbrains-mono/700.css";
-/* Long text only (recipes, the article reader); the browser fetches it on first use. */
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/600.css";
 
 @theme {
 	--font-mono: var(--font-family, 'JetBrains Mono'), monospace;
-	--font-reading: 'Inter', ui-sans-serif, system-ui, sans-serif;
 	--color-green-custom: #67ab95;
 	--breakpoint-xs: 480px;
 
@@ -2385,7 +2381,7 @@ body.search-active .launcher-host { z-index: 40; }
 /* A recipe: ingredients beside the steps on a wide panel, above them on a phone.
    The facts line's text size (0.75rem), and plain rows: no hairlines between
    the ingredients, the gap alone sets them apart. */
-.launcher-detail-recipe { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 32px; margin: 0 0 4px; font-family: var(--font-reading); font-size: var(--text-label); line-height: 1.6; color: var(--color-content-muted); }
+.launcher-detail-recipe { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 32px; margin: 0 0 4px; font-size: var(--text-label); line-height: 1.6; color: var(--color-content-muted); }
 /* Each heading has its count on the right ("for 4", "5 steps"). */
 .launcher-detail-recipe:has(> section:only-child) { grid-template-columns: minmax(0, 1fr); }
 .launcher-detail-recipe h4 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 8px; font-size: var(--text-micro); font-weight: 700; letter-spacing: var(--tracking-widest, 0.1em); text-transform: uppercase; color: var(--color-content-dim); }
@@ -2651,5 +2647,5 @@ body.search-active .launcher-host { z-index: 40; }
 .header-trigger:focus-visible { outline: 2px solid var(--text-muted); outline-offset: 2px; }
 
 /* The reader: an article in one readable column. */
-.launcher-detail.is-reader .launcher-detail-md { max-width: 68ch; margin: 0; font-family: var(--font-reading); font-size: 0.95rem; line-height: 1.7; }
+.launcher-detail.is-reader .launcher-detail-md { max-width: 68ch; margin: 0; font-size: 0.95rem; line-height: 1.7; }
 .launcher-detail.is-reader .launcher-detail-md img { max-width: 100%; height: auto; border-radius: var(--radius-md); }
