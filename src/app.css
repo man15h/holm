@@ -2020,6 +2020,9 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-prose > :first-child { margin-top: 0; }
 .launcher-detail-prose > :empty { display: none; }
 .launcher-detail-prose :is(.launcher-detail-md, .launcher-detail-text, .launcher-detail-fields) { margin: 0 0 12px; }
+/* The pane's own padding ends the text: a last block's margin would only
+   overflow a view that fits, and show a scrollbar with nothing to scroll. */
+.launcher-detail-prose > :last-child { margin-bottom: 0; }
 .launcher-detail-side {
 	align-self: start;
 	max-height: 100%;

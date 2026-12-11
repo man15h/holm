@@ -431,13 +431,16 @@
 {/snippet}
 
 {#snippet aboutBlock(d)}
-	<div class="launcher-detail-text">
-		{#if d.tagline}<p class="launcher-detail-tagline">{d.tagline}</p>{/if}
-		{#if d.overview}<p>{#each linkParts(d.overview) as part}{#if part.href}<a href={part.href} target="_blank" rel="noopener noreferrer">{part.href}</a>{:else}{part.text}{/if}{/each}</p>{/if}
-		{#if d.cast?.length}
-			<p class="launcher-detail-cast"><span>Cast</span> {d.cast.join(' · ')}</p>
-		{/if}
-	</div>
+	<!-- Nothing to say, no block: its margin alone would push a viewer's picture into a scrollbar. -->
+	{#if d.tagline || d.overview || d.cast?.length}
+		<div class="launcher-detail-text">
+			{#if d.tagline}<p class="launcher-detail-tagline">{d.tagline}</p>{/if}
+			{#if d.overview}<p>{#each linkParts(d.overview) as part}{#if part.href}<a href={part.href} target="_blank" rel="noopener noreferrer">{part.href}</a>{:else}{part.text}{/if}{/each}</p>{/if}
+			{#if d.cast?.length}
+				<p class="launcher-detail-cast"><span>Cast</span> {d.cast.join(' · ')}</p>
+			{/if}
+		</div>
+	{/if}
 {/snippet}
 
 {#snippet actionButtons(v)}
