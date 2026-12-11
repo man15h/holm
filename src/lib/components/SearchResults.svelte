@@ -433,7 +433,7 @@
 		{@const count = (d.recipe.steps || []).filter((s) => !s.section).length}
 		<div class="launcher-detail-recipe">
 			{#if d.recipe.ingredients?.length}<section>
-				<h4>Ingredients{#if d.recipe.servings}<span>for {d.recipe.servings}</span>{/if}</h4>
+				<h4>Ingredients{#if d.recipe.servings || d.recipe.makes}<span class="launcher-detail-serves" aria-label={d.recipe.servings ? `Serves ${d.recipe.servings}` : `Makes ${d.recipe.makes}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>{d.recipe.servings || d.recipe.makes}</span>{/if}</h4>
 				<ul>{#each d.recipe.ingredients as ing}<li class:is-section={ing.section}>{#if ing.section}{ing.section}{:else}{#if ing.qty}<b>{ing.qty}</b>{' '}{/if}{ing.text}{/if}</li>{/each}</ul>
 			</section>{/if}
 			{#if count}<section>

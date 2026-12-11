@@ -2398,6 +2398,9 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-recipe:has(> section:only-child) { grid-template-columns: minmax(0, 1fr); }
 .launcher-detail-recipe h4 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 8px; font-size: var(--text-micro); font-weight: 700; letter-spacing: var(--tracking-widest, 0.1em); text-transform: uppercase; color: var(--color-content-dim); }
 .launcher-detail-recipe h4 span { font-size: var(--text-label); text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--color-content-dim); }
+/* Who the ingredients serve, or what they make, after a person glyph. */
+.launcher-detail-serves { display: inline-flex; align-items: center; gap: 5px; align-self: center; }
+.launcher-detail-serves svg { width: 13px; height: 13px; flex: none; }
 .launcher-detail-recipe ul, .launcher-detail-recipe ol { margin: 0; padding: 0; }
 .launcher-detail-recipe li { list-style: none; }
 /* A wrapped ingredient's second line hangs under its first word, and the amount leads in bold. */

@@ -98,14 +98,14 @@
  * @property {boolean} [pinned]                  facts block
  * @property {number|null} [rating]              facts block
  * @property {{ month: string, date: string, weekday: string }} [day]  an event's day tile beside its title ("Dec", "9", "Tue")
- * @property {{ label: string, value: string }[]} [stats]  stats block: a row of labelled figures under the chips (a recipe's times and servings)
+ * @property {{ label: string, value: string }[]} [stats]  stats block: a row of labelled figures under the chips (a recipe's times)
  * @property {{ text: string, color?: string, initials?: string, label?: string }[]} [chips]  genres block: chips under the facts, each with a dot in `color` (a label), `initials` (a person) or a dim `label` before the text ('Parent')
  * @property {string[]} [genres]                 genres block: chips
  * @property {string[]} [people]                 genres block: names, as chips with initials (a photo's people)
  * @property {{ label: string, value?: string, at?: string, note?: string | string[], icon?: string, title?: string, color?: string, warn?: boolean, chips?: { text: string, color?: string, initials?: string }[] }[]} [fields]  fields block: a label and value grid (a work item's state, assignees); a date gives `at` (an ISO time, or a day as 'YYYY-MM-DD') in place of `value`, and the browser writes it as the facts line does; `title` shows on hover, `note` as a quieter line under the value (a list wraps between its parts); `icon` marks a row's role: `note` (your own note) reads with the text, `page` names a document's file type for its stage
  * @property {string} [markdown]                 text block: a body the browser sanitizes
  * @property {string} [html]                     text block, likewise
- * @property {{ servings?: number, ingredients: ({ qty?: string, text: string } | { section: string })[], steps: ({ title?: string, text: string } | { section: string })[] }} [recipe]  recipe block: `servings` heads the ingredients ("for 4"); an ingredient's `qty` ("2 tbsp") leads it in bold; a `section` entry is a heading inside the list
+ * @property {{ servings?: number, makes?: string, ingredients: ({ qty?: string, text: string } | { section: string })[], steps: ({ title?: string, text: string } | { section: string })[] }} [recipe]  recipe block: `servings` (4) or, without it, `makes` ("12 cookies") sits at the right of the ingredients' heading; an ingredient's `qty` ("2 tbsp") leads it in bold; a `section` entry is a heading inside the list
  * @property {{ author: string, at?: string, html: string }[]} [comments]  comments block: a thread under the text, newest first; `html` is sanitized in the browser
  * @property {{ key: string, params: object }} [checklist]  text block: its task boxes are live, and a tick runs `actions[key]` with `params` plus `{ index, checked, text }`
  * @property {string} [tagline]                  about block

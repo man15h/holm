@@ -83,7 +83,8 @@ test('details: what a recipe makes when it has no servings, and a bad id', async
 	const { fetch } = fakeMealie();
 	Object.assign(recipe, { recipeServings: 0, recipeYieldQuantity: 6, recipeYield: 'cups', orgURL: 'javascript:alert(1)' });
 	const d = await mealie.details({ config, params: { id: ID }, fetch });
-	assert.deepEqual(d.stats.at(-1), { label: 'Makes', value: '6 cups' });
+	assert.equal(d.recipe.makes, '6 cups');
+	assert.deepEqual(d.stats.map((s) => s.label), ['Total', 'Prep', 'Cook']);
 	assert.deepEqual(d.facts, []);
 
 	assert.equal(await mealie.details({ config, params: { id: '../users' }, fetch }), null);

@@ -78,14 +78,14 @@ export default ({ auth, fields, image }) => ({
 			stats: [
 				{ label: 'Total', value: recipe.totalTime || '' },
 				{ label: 'Prep', value: recipe.prepTime || '' },
-				{ label: 'Cook', value: recipe.performTime || recipe.cookTime || '' },
-				makesOf(recipe)
-			].filter((s) => s?.value),
+				{ label: 'Cook', value: recipe.performTime || recipe.cookTime || '' }
+			].filter((s) => s.value),
 			// A tag the title already says ("Palak Paneer" on Palak Paneer) is left out.
 			genres: [...(recipe.recipeCategory || []), ...(recipe.tags || [])].map((t) => t?.name)
 				.filter((name) => name && !title.toLowerCase().includes(name.toLowerCase())),
 			recipe: {
 				servings: recipe.recipeServings > 0 ? recipe.recipeServings : undefined,
+				...makesOf(recipe),
 				ingredients: (recipe.recipeIngredient || []).flatMap((ing) => {
 					const text = plainFractions(tidyBrackets(ing.display || ing.note || ing.originalText || ''));
 					return [ing.title && { section: ing.title }, text && amountOf(text)].filter(Boolean);
@@ -124,12 +124,12 @@ function sourceOf(url) {
 	}
 }
 
-// What it makes (Makes 6 cups) when it isn't counted in servings. Servings
-// aren't a stat: the ingredients heading says them ("for 4").
+// What it makes ("6 cups") when it isn't counted in servings, for the
+// ingredients heading, as servings are.
 function makesOf(recipe) {
-	if (recipe.recipeServings > 0) return null;
+	if (recipe.recipeServings > 0) return {};
 	const makes = [recipe.recipeYieldQuantity > 0 ? recipe.recipeYieldQuantity : '', recipe.recipeYield || ''].join(' ').trim();
-	return makes ? { label: 'Makes', value: makes } : null;
+	return makes ? { makes } : {};
 }
 
 // Mealie wraps a note that already has its own brackets in another pair:
