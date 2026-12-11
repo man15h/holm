@@ -665,8 +665,9 @@
 			     beside them, an event its day tile, and without a pane the
 			     rows follow the chips. Under it the body:
 			     the art and the text, with a pane of rows on the right. The actions
-			     sit at the head's right, centred on it, or, without a pane, under
-			     a poster's or a recipe's chips; only a viewer's sit in its pane.
+			     sit at the head's right, level with the title's first line, or,
+			     without a pane, under a poster's or a recipe's chips, and over a
+			     backdrop under the chips even with one; only a viewer's sit in its pane.
 			     Only the body's left side scrolls, with a recipe's head in it. -->
 			{#snippet head()}
 				<div class="launcher-detail-head" class:is-beside={view === 'cover' && art || view === 'event' && detail.data?.day} class:has-pane={side}>
