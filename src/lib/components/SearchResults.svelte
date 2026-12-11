@@ -202,6 +202,9 @@
 	// under its source, clear of a long title; a model's at the head's
 	// right, as every other view's.
 	const posterButtons = $derived(view === 'cover' && (look === 'poster' || look === 'hero') || look === 'icon');
+	// Over a backdrop the title sits at the head's foot, so they stay under
+	// the chips there even with a pane.
+	const overBackdrop = $derived(!!(backdrop || guess?.backdrop));
 	// A poster cover needs three rows for a pane; fewer sit under its chips.
 	const posterRows = $derived(view === 'cover' && look === 'poster');
 	// A recipe's head scrolls away with its steps, so a short window keeps
@@ -617,7 +620,7 @@
 		{/if}
 		{#if detail.badge}<div class="launcher-error launcher-detail-error">{detail.badge}</div>{/if}
 		<!-- A film or show without a pane keeps its actions with its poster, under the chips. -->
-		{#if posterButtons && !side}{@render actionButtons(detail)}{/if}
+		{#if posterButtons && (!side || overBackdrop)}{@render actionButtons(detail)}{/if}
 	</div>
 {/snippet}
 
@@ -669,7 +672,7 @@
 					{/if}
 					{@render lead(blocks, rows, side)}
 					<!-- A pane holds only rows: with one, the buttons sit here too. -->
-					{#if side || !posterButtons}{@render actionButtons(detail)}{/if}
+					{#if !posterButtons || side && !overBackdrop}{@render actionButtons(detail)}{/if}
 				</div>
 			{/snippet}
 			{#if view !== 'viewer' && !headScrolls}{@render head()}{/if}
