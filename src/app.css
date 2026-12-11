@@ -1580,8 +1580,10 @@ body.search-active .launcher-host { z-index: 40; }
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	flex-shrink: 1;
-	min-width: 3rem;
+	/* The title keeps its width, cut only when it is longer than the row;
+	   the description takes what is left. */
+	flex-shrink: 0;
+	max-width: 100%;
 }
 .launcher-subtitle {
 	font-size: 0.72rem;
@@ -1589,7 +1591,7 @@ body.search-active .launcher-host { z-index: 40; }
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	flex-shrink: 2;
+	flex-shrink: 1;
 	min-width: 0;
 }
 .launcher-tags { display: flex; gap: 4px; flex-shrink: 0; }
