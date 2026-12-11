@@ -2197,14 +2197,21 @@ body.search-active .launcher-host { z-index: 40; }
 	.launcher-detail-main { display: contents; }
 	.launcher-detail-head { margin: 0 14px 18px; }
 	.launcher-detail-head.is-beside { flex-wrap: wrap; }
-	/* A cover on a phone: the title, facts and chips, then the art centred
-	   on its own line, Open centred under it, then the rows and the text. */
+	/* A cover on a phone, as Books and Play Books show one: the art on top
+	   at half the width, then the title, facts, chips and Open centred
+	   under it, then the rows and the text on the left. */
 	.launcher-detail.is-cover .launcher-detail-head.is-beside { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; }
-	/* The lead's own spacing between the title, facts and chips; the art and Open stand a little apart. */
-	.launcher-detail.is-cover .launcher-detail-head.is-beside .launcher-detail-art { margin-top: 8px; }
 	.launcher-detail.is-cover .launcher-detail-head.is-beside > .launcher-detail-lead { display: contents; }
-	.launcher-detail.is-cover .launcher-detail-head.is-beside .launcher-detail-art { order: 1; align-self: center; }
-	.launcher-detail.is-cover .launcher-detail-head.is-beside .launcher-detail-buttons { order: 2; align-self: center; justify-content: center; }
+	/* The lead's own spacing between the title, facts and chips; the art and Open stand a little apart. */
+	.launcher-detail.is-cover .launcher-detail-head.is-beside .launcher-detail-art { order: -1; align-self: center; margin: 0 0 8px; }
+	.launcher-detail.is-cover .launcher-detail-head.is-beside .launcher-detail-art:is(.is-poster, .is-page) { width: 50%; }
+	.launcher-detail.is-cover .launcher-detail-head.is-beside :is(.launcher-detail-title, .launcher-detail-facts, .launcher-detail-chips) { justify-content: center; text-align: center; }
+	.launcher-detail.is-cover .launcher-detail-head.is-beside .launcher-detail-stats { align-self: center; }
+	/* Centred, the first fact has no edge to hide its dot behind. */
+	.launcher-detail.is-cover .launcher-detail-head.is-beside .launcher-detail-facts { margin-left: 0; clip-path: none; }
+	.launcher-detail.is-cover .launcher-detail-head.is-beside .launcher-detail-facts > span:first-child { padding-left: 0; }
+	.launcher-detail.is-cover .launcher-detail-head.is-beside .launcher-detail-facts > span:first-child::before { display: none; }
+	.launcher-detail.is-cover .launcher-detail-head.is-beside .launcher-detail-buttons { order: 2; align-self: center; justify-content: center; margin-top: 8px; }
 	.launcher-detail.is-cover .launcher-detail-head.is-beside .launcher-detail-fields { order: 3; }
 	.launcher-detail-art { order: 2; margin-top: 0; }
 	.launcher-detail-art.is-poster { width: 108px; }
