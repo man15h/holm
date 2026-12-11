@@ -113,6 +113,6 @@
 	.notes :global(li::marker) { color: var(--color-content-dim); }
 	.notes :global(p) { margin: 0.5rem 0; }
 	.notes :global(strong) { color: var(--color-content); font-weight: 600; }
-	.notes :global(code) { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.95em; }
+	.notes :global(code) { font-size: 0.95em; }
 	.notes :global(a) { color: var(--color-content-muted); text-decoration: underline; }
 </style>

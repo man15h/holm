@@ -7,8 +7,10 @@
 
 @theme {
 	/* The app's text font, despite the name (Holm was all mono once): the device's own
-	   font unless branding.font.family sets one. Code keeps the device's mono. */
+	   font unless branding.font.family sets one. */
 	--font-mono: var(--font-family, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+	/* code, pre, kbd and samp (Tailwind's base style): the device's mono, not the text font. */
+	--default-mono-font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 	--color-green-custom: #67ab95;
 	--breakpoint-xs: 480px;
 
@@ -2358,7 +2360,7 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-md input[type='checkbox']:disabled { cursor: default; }
 .launcher-detail-md a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .launcher-detail-md img { max-width: 100%; border-radius: var(--radius-md); }
-.launcher-detail-md code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--text-label); padding: 1px 4px; border-radius: var(--radius-sm); background: var(--hero-search-chip-border); }
+.launcher-detail-md code { font-size: var(--text-label); padding: 1px 4px; border-radius: var(--radius-sm); background: var(--hero-search-chip-border); }
 .launcher-detail-md pre { padding: 10px 12px; border-radius: var(--radius-md); background: var(--hero-search-chip-bg); overflow-x: auto; }
 .launcher-detail-md pre code { padding: 0; background: none; }
 .launcher-detail-md blockquote { padding-left: 12px; border-left: 3px solid var(--hero-search-chip-border); color: var(--color-content-dim); }
