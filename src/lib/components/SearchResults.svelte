@@ -366,7 +366,8 @@
 		<div class="launcher-detail-people">{#each d.people as name}<span class="launcher-field-chip" title={name}><b aria-hidden="true">{initialsOf(name)}</b><span>{name}</span></span>{/each}</div>
 	{/if}
 	{#if d.genres?.length}
-		<div class="launcher-tags">{#each d.genres as g}<span class="launcher-field-chip" title={g}><span>{g}</span></span>{/each}</div>
+		<!-- Six at most, so a recipe's dozen tags don't push it down; the rest named on hover. -->
+		<div class="launcher-tags">{#each d.genres.slice(0, 6) as g}<span class="launcher-field-chip" title={g}><span>{g}</span></span>{/each}{#if d.genres.length > 6}<span class="launcher-field-chip" title={d.genres.slice(6).join(', ')}><span>+{d.genres.length - 6}</span></span>{/if}</div>
 	{/if}
 {/snippet}
 
