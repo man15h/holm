@@ -2050,15 +2050,17 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-side .launcher-detail-fields { margin: 0; row-gap: 12px; }
 .launcher-detail-side .launcher-detail-buttons { margin-top: 4px; }
 .launcher-detail-side .launcher-detail-buttons:empty { display: none; }
-/* Outside a viewer, the actions sit at the head's right, centred on the
-   title, facts and chips, or under a poster's chips beside it; a viewer's
-   sit at its pane's foot. */
-.launcher-detail-head > .launcher-detail-buttons { align-self: center; margin-left: auto; }
+/* Outside a viewer, the actions sit at the head's right, level with the
+   title's first line, or under a poster's chips beside it; a viewer's sit at
+   its pane's foot. */
 .launcher-detail-head .launcher-detail-buttons { flex: none; gap: 8px; margin: 0; }
+/* A button is about 8px taller than a title line: half of that above the
+   head's top keeps the two on one centre line. */
+.launcher-detail-head > .launcher-detail-buttons { align-self: flex-start; margin-top: -4px; }
 /* One size and shape for every button there, each with its icon, in a quiet
    chip. The first is filled: Request when there is one, else Open. */
 :is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn { gap: 6px; margin: 0; padding: 7px 14px; border-radius: var(--radius-md); background: var(--hero-search-chip-bg); box-shadow: inset 0 0 0 1px var(--hero-search-chip-border); color: var(--color-content-muted); font-size: var(--text-label); font-weight: 500; text-align: left; }
-:is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn:not(.is-primary):not(:disabled):hover { filter: none; background: var(--color-surface-card-hover); }
+:is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn:not(.is-primary):not(:disabled):hover { filter: none; background: color-mix(in srgb, var(--hero-search-text) 6%, var(--hero-search-chip-bg)); }
 :is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn:not(.is-primary):not(.is-open):not(:disabled):hover { color: var(--color-content); }
 :is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-open { color: var(--accent-text); font-weight: 600; }
 :is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-toggle.is-on { box-shadow: none; }
@@ -2113,8 +2115,8 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-art.is-photo { --stage: min(60vh, 540px); display: flex; justify-content: flex-start; align-items: flex-start; width: 100%; max-height: var(--stage); aspect-ratio: auto; background: none; box-shadow: none; overflow: visible; }
 .launcher-detail-art.is-photo::after { content: none; }
 .launcher-detail-art.is-photo:has(img.is-loading) { aspect-ratio: 4 / 3; }
-/* While a photo loads its thumbnail stands in, at the photo's height. */
-.launcher-detail-art.is-photo.is-thumb img { height: var(--stage); object-fit: contain; }
+/* While a photo loads its thumbnail stands in, in a viewer at the photo's height. */
+.launcher-detail.is-viewer .launcher-detail-art.is-photo.is-thumb img { height: var(--stage); object-fit: contain; }
 .launcher-detail-art.is-thumb .launcher-thumb-fallback { display: none; }
 .launcher-detail-art.is-photo img,
 .launcher-detail-art.is-photo video { position: static; display: block; width: auto; height: auto; max-width: 100%; max-height: var(--stage); border-radius: var(--radius-lg); }
@@ -2201,9 +2203,11 @@ body.search-active .launcher-host { z-index: 40; }
 	.launcher-detail-main { display: contents; }
 	.launcher-detail-head { margin: 0 14px 18px; }
 	.launcher-detail-head.is-beside { flex-wrap: wrap; }
-	/* An event's day tile stays beside its title, however long, as on a wide screen. */
-	.launcher-detail.is-event .launcher-detail-head.is-beside { flex-wrap: nowrap; gap: 16px; }
+	/* An event's day tile stays beside its title, however long, as on a wide
+	   screen; Join call takes its own row under them. */
+	.launcher-detail.is-event .launcher-detail-head.is-beside { gap: 16px; }
 	.launcher-detail.is-event .launcher-detail-head.is-beside > .launcher-detail-lead { flex-basis: 0; }
+	.launcher-detail.is-event .launcher-detail-head.is-beside > .launcher-detail-buttons { flex-basis: 100%; }
 	/* A cover on a phone, as Books and Play Books show one: the art on top
 	   at half the width, then the title, facts, chips and Open centred
 	   under it, then the rows and the text on the left. */
@@ -2227,6 +2231,7 @@ body.search-active .launcher-host { z-index: 40; }
 	.launcher-detail.is-viewer .launcher-detail-side .launcher-detail-facts > span:first-child { padding-left: 0; }
 	.launcher-detail.is-viewer .launcher-detail-side .launcher-detail-facts > span:first-child::before { display: none; }
 	.launcher-detail.is-viewer .launcher-detail-side > .launcher-detail-buttons { order: 1; justify-content: center; margin-top: 0; }
+	.launcher-detail.is-viewer .launcher-detail-side > .launcher-detail-refused { order: 1; align-self: center; text-align: center; }
 	.launcher-detail.is-viewer .launcher-detail-side > .launcher-detail-fields { order: 2; }
 	.launcher-detail-art { order: 2; margin-top: 0; }
 	.launcher-detail-art.is-poster { width: 108px; }

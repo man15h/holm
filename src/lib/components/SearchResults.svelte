@@ -1,3 +1,10 @@
+<script module>
+	// The shape each app's kind of detail view had last (see `guess`). Kept
+	// for the page's life, not the search's: the search mounts this anew
+	// each time it opens.
+	const shapes = new Map();
+</script>
+
 <script>
 	import { marked } from 'marked';
 	import AppIcon from './AppIcon.svelte';
@@ -177,6 +184,9 @@
 			: doc ? { file: detail.data?.fields?.find((f) => f.icon === 'page')?.value || '', cls: 'is-photo', alt: '' }
 			: page ? { src: detail.data.photo, cls: 'is-photo', alt: detail.title }
 			: view === 'viewer' && pending && detail.thumbnail ? { src: detail.thumbnail, cls: 'is-photo is-thumb', alt: detail.title }
+			// A bookmark's or a model's thumbnail is most often its photo
+			// small: it stands in as one, unless this app's last had none.
+			: look === 'compact' && pending && detail.thumbnail && guess?.photo ? { src: detail.thumbnail, cls: 'is-photo is-thumb', alt: detail.title }
 			: look === 'hero' ? (detail.data?.backdrop ? { src: detail.data.backdrop, cls: 'is-dish', alt: '' } : guess?.dish ? { cls: 'is-dish is-pending', alt: '' } : null)
 			: iconOnly || !detail.thumbnail ? null
 			: { src: detail.thumbnail, cls: compact ? 'is-page' : detail.r?.meta?.square ? 'is-poster is-square' : 'is-poster', alt: '' }
@@ -184,7 +194,9 @@
 
 	// A film or show's backdrop, wide behind the breadcrumb and the head,
 	// with the poster over its foot (a recipe's is its dish photo instead).
-	const backdrop = $derived(view === 'cover' && look === 'poster' ? detail?.data?.backdrop || null : null);
+	// One that fails to load takes its band with it.
+	let backdropFailed = $state('');
+	const backdrop = $derived(view === 'cover' && look === 'poster' && detail?.data?.backdrop !== backdropFailed ? detail?.data?.backdrop || null : null);
 	// Its buttons sit under its chips, beside the poster, and a recipe's
 	// under its source, beside the dish, and an article's on their own row
 	// under its source, clear of a long title; a model's at the head's
@@ -203,8 +215,8 @@
 	// same app and kind had: its pane and rows, chips, backdrop or dish, and
 	// whether it had text. So nothing moves when they land. The first of
 	// each guesses from its type: a task's pane of rows (a square cover's or a model's too), a cover's
-	// chips, no text under a photo, and a photo's height.
-	const shapes = new Map();
+	// chips, no text under a photo, a photo's height, and a thumbnail that
+	// becomes a photo.
 	const shapeKey = $derived(detail ? `${detail.crumb?.app}|${detail.r?.meta?.kind}` : '');
 	const pending = $derived(!!detail && !detail.data && !detail.error);
 	const guess = $derived(
@@ -214,6 +226,7 @@
 				chips: view === 'cover',
 				backdrop: false,
 				dish: look === 'hero',
+				photo: true,
 				body: view !== 'viewer'
 			}
 	);
@@ -225,6 +238,7 @@
 			chips: !!(d.genres?.length || d.people?.length),
 			backdrop: view === 'cover' && look === 'poster' && !!d.backdrop,
 			dish: look === 'hero' && !!d.backdrop,
+			photo: !!d.photo,
 			body: hasBody(d),
 			// A viewer's picture fills the height its pane gives it.
 			height: view === 'viewer' ? mainEl?.offsetHeight || 0 : 0
@@ -623,7 +637,7 @@
 		<!-- Detail view, in place of the list: the breadcrumb line, then a
 		     shape that says what was opened (resultTypes.js `view`). -->
 		<div class="launcher-scroll launcher-detail is-{view}" class:is-reader={reader} class:has-backdrop={backdrop || guess?.backdrop} role="region" aria-label="Details for {detail.title}" bind:this={detailEl}>
-			{#if backdrop}<img class="launcher-detail-backdrop is-loading" use:thumbLoading src={backdrop} alt="" referrerpolicy="no-referrer" onerror={thumbFailed} />
+			{#if backdrop}<img class="launcher-detail-backdrop is-loading" use:thumbLoading src={backdrop} alt="" referrerpolicy="no-referrer" onerror={() => (backdropFailed = backdrop)} />
 			{:else if guess?.backdrop}<div class="launcher-detail-backdrop launcher-skeleton-line" aria-hidden="true"></div>{/if}
 			<div class="launcher-detail-bar">
 				<button type="button" class="launcher-detail-back" aria-label="Back to results" onmousedown={(e) => e.preventDefault()} onclick={ondetailclose}>
