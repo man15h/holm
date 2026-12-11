@@ -2406,8 +2406,12 @@ body.search-active .launcher-host { z-index: 40; }
 /* A two-column recipe takes the panel's full height, so the body has a height of its own to scroll in. */
 .launcher-panel:has(.launcher-detail-recipe > section + section) { height: var(--results-max-h, 60vh); }
 .launcher-detail-main:has(.launcher-detail-recipe > section + section) { container-type: size; }
-.launcher-detail-recipe > section:first-child { position: sticky; top: 0; align-self: start; max-height: calc(100cqh - 20px); overflow-y: auto; overscroll-behavior: contain; mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent); }
+/* One scroll for the recipe, its bar at the panel's edge clear of the text; the ingredients scroll under the pointer with no bar, the fade at their foot shows there is more. */
+.launcher-detail-split:has(.launcher-detail-recipe > section + section) { margin-right: -8px; }
+.launcher-detail-main:has(.launcher-detail-recipe > section + section) { padding-right: 28px; }
+.launcher-detail-recipe > section:first-child { position: sticky; top: 0; align-self: start; max-height: calc(100cqh - 20px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent); }
 @media (max-width: 640px) {
+	.launcher-detail-split:has(.launcher-detail-recipe > section + section) { margin-right: 14px; }
 	.launcher-detail-recipe { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 	.launcher-detail-recipe > section:first-child { position: static; max-height: none; overflow: visible; mask-image: none; }
 }
