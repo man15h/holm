@@ -72,16 +72,15 @@ export default ({ auth, fields, image }) => ({
 		const title = recipe.name || 'Untitled';
 		return {
 			title,
-			backdrop: recipe.image ? proxyUrl('photo', params.id) : undefined,
-			facts: [sourceOf(recipe.orgURL)].filter(Boolean),
-			rating: recipe.rating || null,
+			photo: recipe.image ? proxyUrl('photo', params.id) : undefined,
+			facts: [sourceOf(recipe.orgURL), recipe.rating && { rating: recipe.rating, outOf: 5 }].filter(Boolean),
 			stats: [
 				{ label: 'Total', value: recipe.totalTime || '' },
 				{ label: 'Prep', value: recipe.prepTime || '' },
 				{ label: 'Cook', value: recipe.performTime || recipe.cookTime || '' }
 			].filter((s) => s.value),
 			// A tag the title already says ("Palak Paneer" on Palak Paneer) is left out.
-			genres: [...(recipe.recipeCategory || []), ...(recipe.tags || [])].map((t) => t?.name)
+			chips: [...(recipe.recipeCategory || []), ...(recipe.tags || [])].map((t) => t?.name)
 				.filter((name) => name && !title.toLowerCase().includes(name.toLowerCase())),
 			recipe: {
 				servings: recipe.recipeServings > 0 ? recipe.recipeServings : undefined,

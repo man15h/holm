@@ -80,12 +80,12 @@ export default ({ auth, fields, image }) => ({
 				STATUS[meta.status] || '',
 				!count || !read ? '' : read === count ? 'Read' : `${read} of ${count} read`
 			].filter(Boolean),
-			genres: (meta.genres || []).slice(0, 4),
+			chips: (meta.genres || []).slice(0, 4),
 			fields: [
 				{ label: 'Writer', value: [...new Set(writers.filter(Boolean))].join(', ') },
 				{ label: 'Publisher', value: meta.publisher || '' }
 			].filter((f) => f.value),
-			overview: meta.summary || series.booksMetadata?.summary || ''
+			text: meta.summary || series.booksMetadata?.summary || ''
 		};
 	},
 

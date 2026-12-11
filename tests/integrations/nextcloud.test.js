@@ -53,7 +53,7 @@ test('a file opens with its day, type, size and folder, and a download by its pa
 	assert.equal(d.photo, undefined);
 	assert.deepEqual(d.fields, [
 		{ label: 'Modified', at: '2026-06-01T09:00:00.000Z' },
-		{ icon: 'page', label: 'File', value: 'PDF', note: '248 KB' },
+		{ role: 'file', label: 'File', value: 'PDF', note: '248 KB' },
 		{ label: 'Folder', value: '/Documents' }
 	]);
 	const id = Buffer.from('/Documents/Trek list.pdf').toString('base64url');

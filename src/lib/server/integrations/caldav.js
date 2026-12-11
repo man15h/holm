@@ -146,8 +146,8 @@ export default ({ fields }) => ({
 				{ label: 'Place', value: onlyLink(e.location, e.call) ? '' : e.location || '' },
 				{ label: 'Calendar', value: server || '' }
 			].filter((f) => f.value),
-			overview: e.description,
-			link: e.call ? { label: 'Join call', href: e.call } : null
+			text: e.description,
+			call: e.call || null
 		};
 	},
 

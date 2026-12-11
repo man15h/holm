@@ -102,7 +102,7 @@ export default ({ auth, fields, HttpError }) => {
 				...(image ? { photo: proxyUrl('preview', params.id) } : {}),
 				fields: [
 					{ label: 'Modified', at: modified ? new Date(modified).toISOString() : '' },
-					{ icon: 'page', label: 'File', value: fileType(mime, name), ...(formatSize(size) ? { note: formatSize(size) } : {}) },
+					{ role: 'file', label: 'File', value: fileType(mime, name), ...(formatSize(size) ? { note: formatSize(size) } : {}) },
 					{ label: 'Folder', value: folder || 'Home' }
 				].filter((f) => f.value || f.at),
 				download: { href: proxyUrl('file', Buffer.from(path).toString('base64url')), name }

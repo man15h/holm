@@ -91,7 +91,7 @@ export default ({ auth, fields, download }) => ({
 			fields: [
 				{ label: 'Dated', at: String(doc?.documentDate || '').slice(0, 10) },
 				{ label: 'Added', at: doc?.createdAt || '' },
-				{ icon: 'page', label: 'File', value: fileType(doc?.mimeType, doc?.name), ...(doc?.originalSize ? { note: formatSize(doc.originalSize) } : {}) }
+				{ role: 'file', label: 'File', value: fileType(doc?.mimeType, doc?.name), ...(doc?.originalSize ? { note: formatSize(doc.originalSize) } : {}) }
 			].filter((f) => f.value || f.at),
 			chips: (doc?.tags || []).filter((tag) => tag?.name).map((tag) => ({ text: tag.name, color: safeColor(tag.color) })),
 			markdown: doc?.notes || undefined,

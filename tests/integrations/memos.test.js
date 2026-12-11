@@ -78,10 +78,10 @@ test('details: the body without the title heading or the tag line', async () => 
 	assert.deepEqual(d.facts, [
 		{ label: 'Created', at: '2026-09-03T12:00:00Z' },
 		{ label: 'Edited', at: '2026-11-05T12:00:00Z' },
-		'1 of 2 done'
+		'1 of 2 done',
+		{ text: 'Pinned', icon: 'pin' }
 	]);
-	assert.equal(d.pinned, true);
-	assert.deepEqual(d.genres, ['todo']);
+	assert.deepEqual(d.chips, ['todo']);
 	assert.equal(d.markdown, '- [ ] milk\n- [x] eggs');
 	assert.deepEqual(d.checklist, { key: 'check', params: { uid: 'abc123' } });
 

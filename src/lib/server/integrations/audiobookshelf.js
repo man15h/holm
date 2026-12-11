@@ -106,7 +106,7 @@ export default ({ auth, fields, image }) => ({
 				isPodcast ? (episodes ? `${episodes} episode${episodes === 1 ? '' : 's'}` : '') : formatHours(item.media?.duration),
 				progress?.isFinished ? 'Finished' : progress?.progress > 0 ? { text: `${Math.round(progress.progress * 100)}% listened`, progress: progress.progress } : ''
 			].filter(Boolean),
-			genres: (meta.genres || []).slice(0, 4),
+			chips: (meta.genres || []).slice(0, 4),
 			fields: [
 				{ label: 'Author', value: isPodcast ? meta.author || '' : (meta.authors || []).map((a) => a?.name).filter(Boolean).join(', ') || meta.authorName || '' },
 				{ label: 'Narrated by', value: (meta.narrators || []).filter(Boolean).join(', ') || meta.narratorName || '' },

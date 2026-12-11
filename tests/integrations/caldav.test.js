@@ -282,8 +282,8 @@ test('search: matches the title, falls back when text-match fails', async () => 
 	assert.equal(details.title, 'Dentist');
 	assert.deepEqual(details.fields.map((f) => f.label), ['When', 'Place']);
 	assert.equal(details.fields[1].value, 'High St');
-	assert.equal(details.overview, 'Bring the forms\nand the card');
-	assert.equal(details.link, null);
+	assert.equal(details.text, 'Bring the forms\nand the card');
+	assert.equal(details.call, null);
 	assert.equal(await caldav.details({ config, fetch, params: { ...results[0].detail, href: 'https://elsewhere.example.org/x.ics' } }), null);
 
 	const withWeb = await caldav.searchProviders.events.query({ config: { ...config, webUrl: 'https://cal.example.net/web' }, fetch, query: 'dent', limit: 10, timeZone: 'UTC' });

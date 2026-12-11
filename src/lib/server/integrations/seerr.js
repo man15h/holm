@@ -252,13 +252,13 @@ export default ({ auth, fields, image, HttpError }) => ({
 		const year = (movie ? d.releaseDate : d.firstAirDate)?.slice(0, 4);
 		const minutes = movie ? d.runtime : d.episodeRunTime?.[0];
 		const seasons = !movie && d.numberOfSeasons ? `${d.numberOfSeasons} season${d.numberOfSeasons === 1 ? '' : 's'}` : '';
+		const rating = d.voteAverage ? Math.round(d.voteAverage * 10) / 10 : 0;
 		return {
 			title: (movie ? d.title : d.name) || 'Untitled',
-			facts: [MEDIA_LABEL[mediaType], year, seasons, formatRuntime(minutes)].filter(Boolean),
-			rating: d.voteAverage ? Math.round(d.voteAverage * 10) / 10 : null,
-			genres: (d.genres || []).map((g) => g?.name).filter(Boolean).slice(0, 4),
+			facts: [MEDIA_LABEL[mediaType], year, seasons, formatRuntime(minutes), rating && { rating }].filter(Boolean),
+			chips: (d.genres || []).map((g) => g?.name).filter(Boolean).slice(0, 4),
 			tagline: d.tagline || '',
-			overview: d.overview || '',
+			text: d.overview || '',
 			cast: (d.credits?.cast || []).map((c) => c?.name).filter(Boolean).slice(0, 8),
 			thumbnail: POSTER_PATH.test(d.posterPath || '') ? ctx.proxyUrl('poster', d.posterPath.slice(1)) : undefined,
 			backdrop: POSTER_PATH.test(d.backdropPath || '') ? ctx.proxyUrl('backdrop', d.backdropPath.slice(1)) : undefined

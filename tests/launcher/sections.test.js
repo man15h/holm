@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { arrangePlainSearch, arrangeProviderSections, capSection, holdsEvery, holdsPhrase, selectionStops, showsAsTile, stepAlong, topHit, topHitItem } from '../../src/lib/launcher/sections.js';
+import { arrangePlainSearch, arrangeProviderSections, capSection, holdsEvery, holdsPhrase, sectionKind, selectionStops, showsAsTile, stepAlong, topHit, topHitItem } from '../../src/lib/launcher/sections.js';
 
 const section = (id, kind, items, extra = {}) => ({ id, label: id, layout: 'poster', kind, loading: false, error: '', items, ...extra });
 const title = (key, tmdb, extra = {}) => ({ key, tmdb, showDetail: () => {}, ...extra });
@@ -28,7 +28,7 @@ test('video providers share one shelf: playable first, then requestable, then re
 });
 
 test('sections without a shelf are only ordered by kind', () => {
-	const out = arrangeProviderSections([section('photo', 'photo', []), section('nav', 'music', [], { layout: 'tracks' }), section('x', 'other', [])]);
+	const out = arrangeProviderSections([section('photo', 'image', []), section('nav', 'music', [], { layout: 'tracks' }), section('x', 'other', [])]);
 	assert.deepEqual(out.map((s) => s.id), ['x', 'nav', 'photo']);
 });
 
@@ -68,7 +68,7 @@ test('plain search: an app still searching with nothing yet keeps it loading', (
 });
 
 test('documents and files come before media and photos', () => {
-	const out = arrangeProviderSections([section('photo', 'photo', []), section('media', 'media', []), section('file', 'file', []), section('doc', 'document', [])]);
+	const out = arrangeProviderSections([section('photo', 'image', []), section('media', 'media', []), section('file', 'file', []), section('doc', 'document', [])]);
 	assert.deepEqual(out.map((s) => s.id), ['doc', 'file', 'media', 'photo']);
 });
 
@@ -108,7 +108,7 @@ test('words in order: side by side, the last one maybe unfinished', () => {
 
 test('plain search: photos become a line, failed apps leave the order', () => {
 	const out = arrangePlainSearch('rivian', [
-		section('p-photos', 'photo', [{ key: 'p1', title: 'IMG_1' }], { layout: 'grid', integrationId: 'immich' }),
+		section('p-photos', 'image', [{ key: 'p1', title: 'IMG_1' }], { layout: 'grid', integrationId: 'immich' }),
 		section('p-plane', 'card', [], { layout: 'list', error: 'Plane rejected the API key.' }),
 		section('p-docs', 'document', [{ key: 'd', title: 'Rivian lease' }], { layout: 'list' })
 	]);
@@ -116,7 +116,7 @@ test('plain search: photos become a line, failed apps leave the order', () => {
 	assert.deepEqual(out.lines.map((l) => [l.section.id, l.reason, l.count]), [['p-photos', 'show', 1]]);
 	assert.deepEqual(out.failed.map((s) => s.id), ['p-plane']);
 	// Opened in place, the photos are a section again.
-	const shown = arrangePlainSearch('rivian', [section('p-photos', 'photo', [{ key: 'p1' }], { layout: 'grid' })], new Set(['p-photos']));
+	const shown = arrangePlainSearch('rivian', [section('p-photos', 'image', [{ key: 'p1' }], { layout: 'grid' })], new Set(['p-photos']));
 	assert.deepEqual(shown.sections.map((s) => s.id), ['p-photos']);
 });
 
@@ -150,7 +150,7 @@ test('plain search: Movies & TV keeps your library and only Seerr titles with th
 
 test('Thingport rows sit after bookmarks and before media: models, collections, tags', () => {
 	const out = arrangeProviderSections([
-		section('p-photos', 'photo', [{ key: 'p' }]),
+		section('p-photos', 'image', [{ key: 'p' }]),
 		section('p-tags', 'tag', [{ key: 't' }]),
 		section('p-media', 'media', [{ key: 'v' }]),
 		section('p-collections', 'collection', [{ key: 'c' }]),
@@ -183,7 +183,7 @@ test('↑↓ take a row of tiles as one stop, entered at its first; ←→ move 
 	const sections = [
 		section('docs', 'document', [{ key: 'd1' }], { layout: 'list' }),
 		section('files', 'file', [{ key: 'i1', tile: true }, { key: 'i2', tile: true }, { key: 'i3', tile: true }, { key: 'f1' }], { layout: 'list' }),
-		section('photos', 'photo', [{ key: 'p1' }, { key: 'p2' }], { layout: 'grid' })
+		section('photos', 'image', [{ key: 'p1' }, { key: 'p2' }], { layout: 'grid' })
 	];
 	assert.deepEqual(selectionStops(sections), [['d1'], ['i1', 'i2', 'i3'], ['f1'], ['p1'], ['p2']]);
 	assert.equal(stepAlong(sections, 'i1', 1), 'i2');
@@ -195,10 +195,19 @@ test('↑↓ take a row of tiles as one stop, entered at its first; ←→ move 
 	assert.equal(stepAlong(sections, 'p1', 1), null);
 });
 
+test('a picture first among files leaves the section a list of files; a section of pictures is one', () => {
+	assert.equal(sectionKind('file', 'image'), 'file');
+	assert.equal(sectionKind('image', 'image'), 'image');
+	assert.equal(sectionKind(undefined, 'image'), 'image');
+	assert.equal(sectionKind('file', 'document'), 'document');
+	assert.equal(sectionKind('media', undefined), 'media');
+	assert.equal(sectionKind(undefined, undefined), 'other');
+});
+
 test('a picture and a folder sort with the files, above bookmarks', () => {
 	const out = arrangeProviderSections([
 		section('p-links', 'bookmark', [{ key: 'b' }]),
-		section('p-cloud', 'image', [{ key: 'i' }]),
+		section('p-cloud', sectionKind('file', 'image'), [{ key: 'i' }]),
 		section('p-share', 'folder', [{ key: 'f' }]),
 		section('p-docs', 'document', [{ key: 'd' }])
 	]);

@@ -88,29 +88,25 @@
  * belongs to one of them, and a block with none of its keys isn't shown.
  * @property {string} title
  * @property {string} [thumbnail]                The art beside the head blocks
- * @property {string} [backdrop]                 The wide image across the top
- * @property {string} [photo]                    A photo across the top, whole and uncropped, in place of `backdrop` and the art (Immich)
+ * @property {string} [backdrop]                 A film's or show's wide band across the top, behind the title, the poster over its foot
+ * @property {string} [photo]                    The item's own picture, large: whole in place of the art (Immich, a bookmark's page), or cropped across the head as a recipe's dish (a type with `art: 'hero'`)
  * @property {string} [video]                    A video that plays in place of `photo`, which becomes its poster: one of this integration's `stream` proxy handlers (Immich)
  * @property {{ href: string, name?: string, label?: string, refused?: string }} [download]  The view's Download button, first: `href` is one of this integration's `download` proxy handlers (`ctx.proxyUrl`), `name` the file name to save as when the app sends none, `label` defaults to 'Download', `refused` the line shown in its place when the app refuses the key (a 401 or 403)
- * @property {{ label: string, href: string } | null} [link]  The view's open button
+ * @property {string|null} [call]                An event's video call link (https), for a Join call button after Open that names its host; as `call` on a Reminder
  * @property {{ key: string, label: string, on: boolean, params: object }[]} [toggles]  Buttons after the open buttons that switch something on or off (an article's Star and Read): a press runs `actions[key]` with `params` plus `{ on }`, the new state; the button shows as pressed while on
- * @property {(string | { text: string, color?: string, warn?: boolean, href?: string, progress?: number } | { label?: string, at: string })[]} [facts]  facts block: short facts on one line (year, runtime); an object gets a dot in `color`, red with `warn`, a link to `href` or a short bar before it at `progress` (0 to 1, how far you are), or is a time: `at` (ISO) shows as "Edited 2 days ago", `label` first
- * @property {boolean} [pinned]                  facts block
- * @property {number|null} [rating]              facts block
+ * @property {(string | { text: string, color?: string, warn?: boolean, href?: string, progress?: number, icon?: 'pin' } | { label?: string, at: string } | { rating: number, outOf?: number })[]} [facts]  facts block: short facts on one line (year, runtime); an object gets a dot in `color`, red with `warn`, a link to `href`, a short bar before it at `progress` (0 to 1, how far you are) or a pin glyph with `icon: 'pin'` (a pinned memo), or is a time: `at` (ISO) shows as "Edited 2 days ago", `label` first, or a rating: a star and the number, or with `outOf: 5` five stars, its own filled (a recipe's)
  * @property {{ month: string, date: string, weekday: string }} [day]  an event's day tile beside its title ("Dec", "9", "Tue")
- * @property {{ label: string, value: string }[]} [stats]  stats block: a row of labelled figures under the chips (a recipe's times)
- * @property {{ text: string, color?: string, initials?: string, label?: string }[]} [chips]  genres block: chips under the facts, each with a dot in `color` (a label), `initials` (a person) or a dim `label` before the text ('Parent')
- * @property {string[]} [genres]                 genres block: chips
- * @property {string[]} [people]                 genres block: names, as chips with initials (a photo's people)
- * @property {{ label: string, value?: string, at?: string, note?: string | string[], icon?: string, title?: string, color?: string, warn?: boolean, chips?: { text: string, color?: string, initials?: string }[] }[]} [fields]  fields block: a label and value grid (a work item's state, assignees); a date gives `at` (an ISO time, or a day as 'YYYY-MM-DD') in place of `value`, and the browser writes it as the facts line does; `title` shows on hover, `note` as a quieter line under the value (a list wraps between its parts); `icon` marks a row's role: `note` (your own note) reads with the text, `page` names a document's file type for its stage
- * @property {string} [markdown]                 text block: a body the browser sanitizes
- * @property {string} [html]                     text block, likewise
+ * @property {{ label: string, value: string }[]} [stats]  stats block: a row of labelled figures under the chips (a recipe's times); a field is a row in the pane instead
+ * @property {(string | { text: string, color?: string, initials?: string, label?: string })[]} [chips]  chips block, under the facts: a string is a plain chip (a genre, a tag), six at most with the rest folded into "+N"; an object has a dot in `color` (a label) or a dim `label` before the text ('Parent'), and one with `initials` is a person's (a photo's people), on a line of its own
+ * @property {{ label: string, value?: string, at?: string, note?: string | string[], role?: 'file'|'body', title?: string, color?: string, warn?: boolean, chips?: { text: string, color?: string, initials?: string }[] }[]} [fields]  fields block: a label and value grid (a work item's state, assignees); a date gives `at` (an ISO time, or a day as 'YYYY-MM-DD') in place of `value`, and the browser writes it as the facts line does; `title` shows on hover, `note` as a quieter line under the value (a list wraps between its parts); `role: 'body'` moves a row out of the grid to read with the text (your own note on a bookmark), `role: 'file'` names a document's file type, printed on its page as well (a type with `art: 'file'`)
+ * @property {string} [markdown]                 rich block: formatted body text the browser sanitizes
+ * @property {string} [html]                     rich block, likewise
  * @property {{ servings?: number, makes?: string, ingredients: ({ qty?: string, text: string } | { section: string })[], steps: ({ title?: string, text: string } | { section: string })[] }} [recipe]  recipe block: `servings` (4) or, without it, `makes` ("12 cookies") sits at the right of the ingredients' heading; an ingredient's `qty` ("2 tbsp") leads it in bold; a `section` entry is a heading inside the list
  * @property {{ author: string, at?: string, html: string }[]} [comments]  comments block: a thread under the text, newest first; `html` is sanitized in the browser
- * @property {{ key: string, params: object }} [checklist]  text block: its task boxes are live, and a tick runs `actions[key]` with `params` plus `{ index, checked, text }`
+ * @property {{ key: string, params: object }} [checklist]  rich block: its task boxes are live, and a tick runs `actions[key]` with `params` plus `{ index, checked, text }`
  * @property {string} [tagline]                  about block
- * @property {string} [overview]                 about block; its links are clickable
- * @property {string[]} [cast]                   about block
+ * @property {string} [text]                     about block: plain body text, shown as sent with its links clickable; `markdown` or `html` for formatted text
+ * @property {string[]} [cast]                   about block: a film's credits, one line of names after the text; people as chips are `chips` with `initials`
  */
 
 /**

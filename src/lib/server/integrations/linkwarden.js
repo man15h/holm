@@ -82,12 +82,12 @@ export default ({ auth, fields, image }) => ({
 			title: link.name || site || 'Untitled',
 			...(photo ? { photo } : {}),
 			fields: [
-				{ icon: 'page', label: 'Site', value: site },
+				{ label: 'Site', value: site },
 				{ label: 'Collection', value: link.collection?.name || '' },
 				{ label: 'Added', at: link.importDate || link.createdAt || '' }
 			].filter((f) => f.value || f.at),
 			chips: (link.tags || []).filter((t) => t?.name).map((t) => ({ text: t.name })),
-			overview: link.description || undefined
+			text: link.description || undefined
 		};
 	},
 

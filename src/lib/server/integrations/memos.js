@@ -120,10 +120,10 @@ export default ({ auth, fields }) => ({
 			facts: [
 				memo.createTime && { label: 'Created', at: memo.createTime },
 				edited && { label: 'Edited', at: memo.updateTime },
-				progress ? `${progress.done} of ${progress.total} done` : ''
+				progress ? `${progress.done} of ${progress.total} done` : '',
+				memo.pinned && { text: 'Pinned', icon: 'pin' }
 			].filter(Boolean),
-			pinned: !!memo.pinned,
-			genres: memo.tags || [],
+			chips: memo.tags || [],
 			markdown: bodyOf(memo.content || '', title),
 			checklist: { key: 'check', params: { uid: params.uid } }
 		};

@@ -49,7 +49,7 @@ export default ({ auth, fields, image, download }) => ({
 	searchProviders: {
 		photos: {
 			label: 'Photos',
-			kind: 'photo',
+			kind: 'image',
 			async query({ api, proxyUrl, query, limit }) {
 				const trimmed = (query || '').trim();
 				if (!trimmed) return { results: [] };
@@ -63,7 +63,7 @@ export default ({ auth, fields, image, download }) => ({
 						href: `${api.base}/photos/${asset.id}`,
 						openLabel: 'Open in Immich',
 						...(ASSET_ID.test(asset.id || '') ? { detail: { id: asset.id } } : {}),
-						meta: { takenAt: asset.fileCreatedAt || asset.localDateTime || null }
+						meta: { type: 'Photo', takenAt: asset.fileCreatedAt || asset.localDateTime || null }
 					})),
 					more: `${api.base}/search?${new URLSearchParams({ query: JSON.stringify({ query: trimmed }) })}`
 				};
@@ -112,7 +112,7 @@ export default ({ auth, fields, image, download }) => ({
 					note: [width && height ? `${Math.round((width * height) / 1e6) || '<1'} MP` : '', width && height ? `${width} × ${height}` : '', formatSize(exif.fileSizeInByte)].filter(Boolean)
 				}
 			].filter((f) => f.value),
-			people: (asset?.people || []).map((person) => person?.name).filter(Boolean),
+			chips: (asset?.people || []).map((person) => person?.name).filter(Boolean).map((text) => ({ text, initials: initialsOf(text) })),
 			download: {
 				href: proxyUrl('original', id),
 				name: asset?.originalFileName || undefined,
@@ -182,4 +182,9 @@ async function readImmichError(res) {
 	} catch {
 		return '';
 	}
+}
+
+// A person's chip: "Maya Rao" → "MR".
+function initialsOf(name) {
+	return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 }

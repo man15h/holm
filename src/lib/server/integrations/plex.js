@@ -170,14 +170,13 @@ export default ({ fields, image, HttpError }) => ({
 		const seasons = item.type === 'show' && item.childCount ? `${item.childCount} season${item.childCount === 1 ? '' : 's'}` : '';
 		const thumb = THUMB.exec(item.thumb || '');
 		const art = ART.exec(item.art || '');
-		const rating = item.audienceRating || item.rating;
+		const rating = Math.round((item.audienceRating || item.rating || 0) * 10) / 10;
 		return {
 			title: item.title || 'Untitled',
-			facts: [ITEM_TYPES[item.type], item.year && String(item.year), seasons, formatRuntime(minutes)].filter(Boolean),
-			rating: rating ? Math.round(rating * 10) / 10 : null,
-			genres: (item.Genre || []).map((g) => g?.tag).filter(Boolean).slice(0, 4),
+			facts: [ITEM_TYPES[item.type], item.year && String(item.year), seasons, formatRuntime(minutes), rating && { rating }].filter(Boolean),
+			chips: (item.Genre || []).map((g) => g?.tag).filter(Boolean).slice(0, 4),
 			tagline: item.tagline || '',
-			overview: item.summary || '',
+			text: item.summary || '',
 			cast: (item.Role || []).map((r) => r?.tag).filter(Boolean).slice(0, 8),
 			thumbnail: thumb ? proxyUrl('image', `${thumb[1]}-${thumb[2]}`) : undefined,
 			backdrop: art ? proxyUrl('art', `${art[1]}-${art[2]}`) : undefined

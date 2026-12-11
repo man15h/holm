@@ -2092,11 +2092,10 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-day b { font-size: 2rem; line-height: 1.1; font-weight: 600; color: var(--color-content); }
 .launcher-detail.is-event .launcher-detail-lead .launcher-detail-fields { gap: 10px 18px; }
 .launcher-detail.is-event .launcher-detail-lead .launcher-field-value { color: var(--color-content); }
-/* Reading: one column at a readable measure. */
-.launcher-detail.is-reading .launcher-detail-main,
-.launcher-detail.is-reading .launcher-detail-lead { max-width: 72ch; }
+/* A column: one column at a readable measure. */
+.launcher-detail.is-column .launcher-detail-main,
+:is(.launcher-detail.is-column, .launcher-detail.is-reader) .launcher-detail-lead { max-width: 72ch; }
 /* An article's measure sits on the text, not the pane, so the pane's bar stays at the panel's edge. */
-.launcher-detail.is-reader .launcher-detail-main { max-width: none; }
 .launcher-detail.is-reader .launcher-detail-main > * { max-width: 72ch; }
 /* A viewer, as macOS Photos and Preview show one: the picture or file
    centred both ways in a stage the view's full height, and the title, facts
