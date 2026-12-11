@@ -9,7 +9,7 @@ Holm has two kinds of app support.
 
 | App | What you can search | How users connect | Default scope |
 |---|---|---|---|
-| Immich | Photos (smart search); a photo opens whole, with when and where it was taken and who is in it, and **Download original** | URL + API key (`user.read`, `asset.read`, `asset.view`, `asset.download`; a key without `asset.download` searches but can't download) | `!photos` |
+| Immich | Photos and videos (smart search); a photo opens whole and a video plays, with when and where it was taken and who is in it, and **Download original** | URL + API key (`user.read`, `asset.read`, `asset.view`, `asset.download`; a key without `asset.download` searches but can't download) | `!photos` |
 | Paperless-ngx | Documents (full text); a document opens with its correspondent, type, date, pages, tags and notes, and **Download** | URL + API token | `!d` |
 | Nextcloud | Files, pictures as tiles; a file opens with its type, size, day, folder and **Download**, and an image whole | URL + username + app password | `!f` |
 | Jellyfin | Movies, shows and music | Quick Connect sign-in, no key to copy | `!jf` |
@@ -21,7 +21,7 @@ Holm has two kinds of app support.
 | Audiobookshelf | Audiobooks and podcasts; one opens with its cover, progress, genres, author, narrator, series and description | URL + API key (before 2.26, the account's API token) | `!abs` |
 | Mealie | Recipes; a recipe opens in full, with its photo, ingredients and steps | URL + API token | `!r` |
 | Seerr | Movies and shows: play what's there, request what isn't | Automatic through Jellyfin or Plex; otherwise a Quick Connect code | `!sr` |
-| Calendar (CalDAV) | Events, by title, a month back to a year ahead; optional reminders and upcoming events on the page | URL + username + app password | `!cal` |
+| Calendar (CalDAV) | Events, by title, a month back to a year ahead; an event opens the calendar's web page where there is one (Nextcloud, iCloud, Fastmail, or a web address you set), otherwise its time, place and **Join call** in Holm; optional reminders and upcoming events on the page, which say when the calendar is unreachable | URL + username + app password | `!cal` |
 | Miniflux | Articles from the user's feeds (full text); an article opens in full and is marked read, as in Miniflux, with **Star** and **Read** buttons | URL + API key | `!rss` |
 | Komga | Comics, manga and book series (full text); a series opens with its cover, genres, writer, publisher and summary | URL + API key (Komga 1.20 or later) | `!komga` |
 | Kavita | Manga, comics and book series; a series opens with its cover, genres, writer, publisher and summary | URL + Auth Key (Kavita 0.8.9 or later) | `!kavita` |
