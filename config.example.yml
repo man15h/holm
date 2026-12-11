@@ -378,7 +378,6 @@ integrations:
     name: "Plane"
     default_url: "https://plane.example.com"
     # default_workspace: "my-workspace"       # Pins the workspace slug for every user
-    # cache_ttl: 300                          # Seconds project names are cached per user (default 300)
     surfaces:
       search: true
       widgets: false
