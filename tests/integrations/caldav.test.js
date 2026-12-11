@@ -280,7 +280,7 @@ test('search: matches the title, falls back when text-match fails', async () => 
 	assert.equal(results[0].detail.href, 'https://cal.example.net/dav/alice/cals/home/dentist.ics');
 	const details = await caldav.details({ config, fetch, params: results[0].detail });
 	assert.equal(details.title, 'Dentist');
-	assert.deepEqual(details.fields.map((f) => [f.icon, f.label]), [['date', 'When'], ['place', 'Place']]);
+	assert.deepEqual(details.fields.map((f) => f.label), ['When', 'Place']);
 	assert.equal(details.fields[1].value, 'High St');
 	assert.equal(details.overview, 'Bring the forms\nand the card');
 	assert.equal(details.link, null);

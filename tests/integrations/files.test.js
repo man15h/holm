@@ -167,7 +167,7 @@ test('immich: a photo opens whole, with place, people and Download original', as
 		['Place', 'Lauterbrunnen', ['Switzerland']],
 		['File', 'IMG_4012.jpg', ['12 MP', '4032 × 3024', '4.1 MB']]
 	]);
-	assert.deepEqual(d.fields.map((f) => f.icon), ['place', 'file']);
+	assert.deepEqual(d.fields.map((f) => f.label), ['Place', 'File']);
 	assert.deepEqual(d.people, ['Maya Rao', 'Leo Rao']);
 	assert.equal(d.download.href, `/api/integrations/immich/proxy/original/${id}`);
 	assert.equal(d.download.label, 'Download original');

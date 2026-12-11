@@ -101,13 +101,12 @@ export default ({ auth, fields, image, download }) => ({
 			photo: proxyUrl('thumbnail', id, { size: 'preview' }),
 			...(video ? { video: proxyUrl('video', id) } : {}),
 			facts: [dated ? local.toLocaleTimeString('en-US', { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' }) : '', video ? formatDuration(asset.duration) : ''].filter(Boolean),
-			// Google Photos' Info rows: each led by its icon, with the detail
-			// under it. A note is a list, so it wraps between its parts.
+			// Google Photos' Info rows, each with its detail under it. A note
+			// is a list, so it wraps between its parts.
 			fields: [
 				{ label: 'Place', value: exif.city || exif.state || exif.country || '', note: [exif.city && exif.state !== exif.city ? exif.state : '', exif.city || exif.state ? exif.country : ''].filter(Boolean) },
-				{ icon: 'camera', label: 'Camera', value: [exif.make, exif.model].filter(Boolean).join(' '), note: exposure(exif) },
+				{ label: 'Camera', value: [exif.make, exif.model].filter(Boolean).join(' '), note: exposure(exif) },
 				{
-					icon: 'file',
 					label: 'File',
 					value: dated ? name : fileType(asset?.originalMimeType, asset?.originalFileName),
 					note: [width && height ? `${Math.round((width * height) / 1e6) || '<1'} MP` : '', width && height ? `${width} × ${height}` : '', formatSize(exif.fileSizeInByte)].filter(Boolean)
