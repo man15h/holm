@@ -2053,7 +2053,7 @@ body.search-active .launcher-host { z-index: 40; }
 :is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-open { color: var(--accent-text); font-weight: 600; }
 :is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-toggle.is-on { box-shadow: none; }
 :is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-primary { margin: 0 0 6px; padding: 8px 14px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
-/* With no pane, the same actions sit at the head's right, centred on the
+/* With no pane, or a cover's pane, the same actions sit at the head's right, centred on the
    title, facts and chips, or under a poster's chips beside it, Open as
    the filled button unless a request comes first. */
 .launcher-detail-head > .launcher-detail-buttons { align-self: center; margin-left: auto; }

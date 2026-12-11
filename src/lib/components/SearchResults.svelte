@@ -586,7 +586,8 @@
 						<div class="launcher-detail-day surface-1 rounded-lg" aria-hidden="true"><span>{detail.data.day.month}</span><b>{detail.data.day.date}</b><span>{detail.data.day.weekday}</span></div>
 					{/if}
 					{@render lead(blocks, rows, side)}
-					{#if !side && !posterButtons}{@render actionButtons(detail)}{/if}
+					<!-- A cover's pane holds only its rows; its buttons stay here. -->
+					{#if side ? view === 'cover' : !posterButtons}{@render actionButtons(detail)}{/if}
 				</div>
 			{/if}
 			<div class="launcher-detail-split" class:is-solo={!side}>
@@ -608,7 +609,7 @@
 					<aside class="launcher-detail-side surface-1 rounded-lg">
 						{#if view === 'viewer'}{@render lead(blocks, rows, side)}{/if}
 						{@render blocks.fields({ fields: rows })}
-						{@render actionButtons(detail)}
+						{#if view !== 'cover'}{@render actionButtons(detail)}{/if}
 					</aside>
 				{/if}
 			</div>
