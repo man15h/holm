@@ -567,15 +567,14 @@
 					<span>{detail.crumb?.app}</span>
 					{#if detail.crumb?.section && detail.crumb.section !== detail.crumb.app}<span aria-hidden="true">/</span><span>{detail.crumb.section}</span>{/if}
 				</span>
-				{#if !side && view !== 'cover'}{@render actionButtons(detail)}{/if}
 			</div>
 			<!-- The head: the title, its facts and chips, across the view (a
 			     viewer's sit on top of its pane instead). A cover has its art
 			     beside them, an event its day tile, and without a pane the
 			     rows follow the chips. Under it the body:
 			     the art and the text, with a task's, a cover's or a viewer's pane of
-			     rows and actions on the right. Without a pane, the actions end
-			     the breadcrumb line, or a cover's head. Only the body's left side scrolls. -->
+			     rows and actions on the right. Without a pane, the actions sit
+			     at the head's right, centred on it, or under a cover's chips. Only the body's left side scrolls. -->
 			{#if view !== 'viewer'}
 				<div class="launcher-detail-head" class:is-beside={view === 'cover' && art || view === 'event' && detail.data?.day} class:has-pane={side}>
 					{#if view === 'cover'}{@render stage()}{/if}
@@ -583,6 +582,7 @@
 						<div class="launcher-detail-day surface-1 rounded-lg" aria-hidden="true"><span>{detail.data.day.month}</span><b>{detail.data.day.date}</b><span>{detail.data.day.weekday}</span></div>
 					{/if}
 					{@render lead(blocks, rows, side)}
+					{#if !side && view !== 'cover'}{@render actionButtons(detail)}{/if}
 				</div>
 			{/if}
 			<div class="launcher-detail-split" class:is-solo={!side}>
