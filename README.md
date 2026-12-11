@@ -22,13 +22,21 @@ Most self-hosted dashboards are built by one admin, for one admin. Holm is for t
 
 Search reaches inside the apps people have connected, with their own login: one query for "summer" finds a calendar event, a film in Jellyfin, music and photos. Their own apps' results come first, with a **Top hit** when one title clearly wins. YouTube, articles and photos stay small: a row, a few titles or one line, and what's cut waits under **More for …**.
 
-![Launcher searching a calendar, Jellyfin, music and photos at once](docs/screenshots/integrations.jpg)
-<sub>Mock data. The photos are CC0 from StockSnap.</sub>
+![Launcher searching a calendar, Jellyfin, music, YouTube and articles at once, with photos one line under More for](docs/screenshots/integrations.jpg)
+<sub>Mock data. The posters, covers and video stills are made up over CC0 photos from StockSnap.</sub>
 
 Open a result for its details, laid out for what it is: a film to play, a document to download (⌘D), a task with its checklist, an article to read.
 
 ![A film's details in the launcher, with Play on Jellyfin](docs/screenshots/film-detail.jpg)
-<sub>Mock data. The poster, album covers and titles are made up for the demo.</sub>
+<sub>Mock data. The poster and title are made up for the demo, over a CC0 photo from StockSnap.</sub>
+
+A Vikunja task's checklist ticks from Holm and is saved back to Vikunja. A document shows a drawn page for its file type, never the file, with Download beside Open.
+
+<p>
+  <img src="docs/screenshots/task-detail.jpg" alt="A Vikunja task's details: its checklist, with project, priority, due date, assignees and labels beside it" width="49%">
+  <img src="docs/screenshots/document-viewer.jpg" alt="A Papra document in the viewer: a drawn PDF page, its tags and dates, Open in Papra and Download" width="49%">
+</p>
+<sub>Mock data.</sub>
 
 With Seerr connected, films and shows that aren't on the media server yet can be requested right from the results, as that person. Titles already there play in Jellyfin or Plex.
 
