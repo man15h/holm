@@ -2036,16 +2036,14 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-side .launcher-detail-fields { margin: 0; row-gap: 12px; }
 .launcher-detail-side > .launcher-detail-fields + .launcher-detail-buttons { padding-top: 4px; }
 /* The actions at the pane's foot, in one look: rows of icon and label that
-   start in line with the rows' labels. Open comes first, in the accent, with
-   the ↵ that runs it; only a request is a filled button. */
+   start in line with the rows' labels. Open comes first, in the accent; only
+   a request is a filled button. */
 .launcher-detail-side .launcher-detail-buttons { flex-direction: column; align-items: stretch; gap: 2px; margin-top: 0; }
 .launcher-detail-side .launcher-detail-buttons:empty { display: none; }
 :is(.launcher-detail-side, .launcher-detail-bar) .launcher-detail-btn { justify-content: flex-start; gap: 10px; margin: 0 -10px; padding: 7px 10px; border-radius: var(--radius-md); background: none; box-shadow: none; color: var(--color-content-muted); font-size: var(--text-label); font-weight: 500; text-align: left; }
 :is(.launcher-detail-side, .launcher-detail-bar) .launcher-detail-btn:not(.is-primary):not(:disabled):hover { filter: none; background: var(--color-surface-card-hover); }
 :is(.launcher-detail-side, .launcher-detail-bar) .launcher-detail-btn:not(.is-primary):not(.is-open):not(:disabled):hover { color: var(--color-content); }
 :is(.launcher-detail-side, .launcher-detail-bar) .launcher-detail-btn.is-open { color: var(--accent-text); font-weight: 600; }
-:is(.launcher-detail-side, .launcher-detail-bar) .launcher-detail-btn.is-open > span { flex: 1; }
-:is(.launcher-detail-side, .launcher-detail-bar) .launcher-detail-btn kbd svg { width: 0.95em; height: 0.95em; }
 :is(.launcher-detail-side, .launcher-detail-bar) .launcher-detail-btn.is-toggle.is-on { box-shadow: none; }
 :is(.launcher-detail-side, .launcher-detail-bar) .launcher-detail-btn.is-primary { margin: 0 0 6px; padding: 8px 14px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
 /* With no pane, the same actions end the breadcrumb line, Open as the filled button. */
@@ -2540,7 +2538,7 @@ body.search-active .launcher-host { z-index: 40; }
 .kbd-glyph { width: 0.95em; height: 0.95em; flex-shrink: 0; }
 /* No keyboard on touch: keep the footer buttons, drop the key hints. */
 @media (pointer: coarse) {
-	.launcher-footer-hint, .launcher-footer kbd, .launcher-action-hint, .launcher-detail-btn kbd { display: none; }
+	.launcher-footer-hint, .launcher-footer kbd, .launcher-action-hint { display: none; }
 }
 
 /* ── Tile context menu ─────────────────────────────────────── */

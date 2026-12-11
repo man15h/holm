@@ -444,8 +444,8 @@
 {/snippet}
 
 {#snippet actionButtons(v)}
-	<!-- One block, one look, in one place: Open first, with the ↵ that runs
-	     it, then the rest. Only a request is a filled button. -->
+	<!-- One block, one look, in one place: Open first, then the rest. Only
+	     a request is a filled button. -->
 	<div class="launcher-detail-buttons">
 		{#if v.request}
 			<button
@@ -465,7 +465,6 @@
 			<button type="button" class="launcher-detail-btn is-open" onmousedown={(e) => e.preventDefault()} onclick={v.open.run}>
 				{#if v.open.label.startsWith('Play')}<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>{:else}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>{/if}
 				<span>{v.open.label}</span>
-				<Keys keys="↵" />
 			</button>
 		{/if}
 		{#if v.link}
@@ -832,7 +831,7 @@
 
 	<!-- Footer bar: what Enter does, and where the rest of the actions live. -->
 	<div class="launcher-footer">
-		<!-- The detail view's Open action carries the ↵, so the footer doesn't repeat it. -->
+		<!-- Enter still runs the detail view's Open; neither it nor the footer shows the ↵. -->
 		{#if detail}
 			<span class="launcher-footer-hint">
 				<Keys keys="esc" /> Back{#if scrolls}{' '}<Keys keys="↑ ↓" /> Scroll{/if}
