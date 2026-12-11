@@ -543,11 +543,11 @@
 	{#if detail}
 		{@const blocks = { facts: factsBlock, genres: genresBlock, stats: statsBlock, fields: fieldsBlock, recipe: recipeBlock, text: textBlock, comments: commentsBlock, about: aboutBlock }}
 		{@const rows = detail.data && !reader ? detail.data.fields?.filter((f) => !isNote(f)) || [] : []}
-		<!-- A task has a pane with two rows or more, and keeps it while it
-		     loads so Open doesn't jump; a viewer always has one, with its
-		     title on top, so the picture gets the view's full height.
+		<!-- A task or a cover has a pane with two rows or more, and keeps it
+		     while it loads so Open doesn't jump; a viewer always has one, with
+		     its title on top, so the picture gets the view's full height.
 		     Anywhere else the rows sit under the title. -->
-		{@const side = view === 'viewer' || view === 'task' && (!detail.data || rows.length > 1)}
+		{@const side = view === 'viewer' || (view === 'task' || view === 'cover') && (!detail.data || rows.length > 1)}
 		<!-- Detail view, in place of the list: the breadcrumb line, then a
 		     shape that says what was opened (resultTypes.js `view`). -->
 		<div class="launcher-scroll launcher-detail is-{view}" class:is-reader={reader} role="region" aria-label="Details for {detail.title}" bind:this={detailEl}>
@@ -566,7 +566,7 @@
 			     viewer's sit on top of its pane instead). A cover has its art
 			     beside them, an event its day tile, and without a pane the
 			     rows follow the chips. Under it the body:
-			     the art and the text, with a task's or a viewer's pane of
+			     the art and the text, with a task's, a cover's or a viewer's pane of
 			     rows and actions on the right. Without a pane, the actions end
 			     the breadcrumb line. Only the body's left side scrolls. -->
 			{#if view !== 'viewer'}

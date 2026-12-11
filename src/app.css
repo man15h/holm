@@ -1990,7 +1990,7 @@ body.search-active .launcher-host { z-index: 40; }
 /* Every detail view: the breadcrumb line, the head across the view (title,
    facts, chips), then the body. Its shape says what was opened (`view` in
    resultTypes.js): a task's text with a pane of rows and actions on the
-   right, a cover's art beside the head, a viewer's picture large with a slim
+   right, a cover's art beside the head and the same pane, a viewer's picture large with a slim
    pane, one reading column, or an event's day tile beside the head. A view
    with one row or none has no pane: the rows follow the chips and the
    actions end the breadcrumb line. The view doesn't scroll as a whole: the

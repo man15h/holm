@@ -17,7 +17,8 @@
 //           photo: a recipe)
 //   view    the detail view's shape, so it says what was opened: task (the
 //           text, with a pane of state, people and dates), cover (the art
-//           beside the title, the body under both), viewer (the picture or
+//           beside the title, the body under both, a pane of rows and
+//           actions beside the body), viewer (the picture or
 //           file large, a slim pane beside it), reading (one readable
 //           column) or event (a day tile beside the title, when and where
 //           under it)
