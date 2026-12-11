@@ -71,7 +71,7 @@ test('paperless: a document opens with its names, pages and Download', async () 
 		{ label: 'From', value: 'Northstar Insurance' },
 		{ label: 'Type', value: 'Invoice' },
 		{ label: 'Created', at: '2026-11-02' },
-		{ icon: 'page', label: 'File', value: 'PDF', note: '2 pages' }
+		{ role: 'file', label: 'File', value: 'PDF', note: '2 pages' }
 	]);
 	// A colour that isn't hex never reaches a style attribute.
 	assert.deepEqual(d.chips, [{ text: 'insurance', color: '#a6cee3' }, { text: 'car', color: '#b2df8a' }, { text: 'old', color: null }]);
@@ -96,7 +96,7 @@ test('paperless: no page count before 2.13, and a name it can’t read drops out
 	const d = await paperless.details({ config: { url: 'https://paper.example', token: 'paperless-test-2' }, params: { id: '8' }, fetch });
 	assert.deepEqual(d.fields, [
 		{ label: 'Created', at: '2026-01-05' },
-		{ icon: 'page', label: 'File', value: 'PNG' }
+		{ role: 'file', label: 'File', value: 'PNG' }
 	]);
 });
 
@@ -120,14 +120,14 @@ test('papra: a document opens with its dates, type, size and tags', async () => 
 	assert.deepEqual(d.fields, [
 		{ label: 'Dated', at: '2026-09-01' },
 		{ label: 'Added', at: '2026-09-18T10:00:00.000Z' },
-		{ icon: 'page', label: 'File', value: 'PDF', note: '312 KB' }
+		{ role: 'file', label: 'File', value: 'PDF', note: '312 KB' }
 	]);
 	assert.deepEqual(d.chips, [{ text: 'travel', color: '#2D9CDB' }, { text: 'insurance', color: '#EB5757' }, { text: 'old', color: null }]);
 	assert.equal(d.markdown, 'Covers **baggage**');
 	// Neither the file nor its text shows in Holm: a document may be private.
 	assert.equal(d.pdf, undefined);
 	assert.equal(d.photo, undefined);
-	assert.equal(d.overview, undefined);
+	assert.equal(d.text, undefined);
 
 	assert.equal(d.thumbnail, undefined);
 	assert.equal(d.download.href, '/api/integrations/papra/proxy/file/doc_xyz');
@@ -168,7 +168,7 @@ test('immich: a photo opens whole, with place, people and Download original', as
 		['File', 'IMG_4012.jpg', ['12 MP', '4032 × 3024', '4.1 MB']]
 	]);
 	assert.deepEqual(d.fields.map((f) => f.label), ['Place', 'File']);
-	assert.deepEqual(d.people, ['Maya Rao', 'Leo Rao']);
+	assert.deepEqual(d.chips, [{ text: 'Maya Rao', initials: 'MR' }, { text: 'Leo Rao', initials: 'LR' }]);
 	assert.equal(d.download.href, `/api/integrations/immich/proxy/original/${id}`);
 	assert.equal(d.download.label, 'Download original');
 	assert.match(d.download.refused, /asset\.download/);

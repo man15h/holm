@@ -48,7 +48,7 @@ test('Audiobookshelf: a book opens with its length, progress, people and descrip
 	assert.equal(calls[0].searchParams.get('include'), 'progress');
 	assert.equal(d.title, 'The Monsoon Ledger');
 	assert.deepEqual(d.facts, ['Audiobook', '2024', '12h 34m', { text: '42% listened', progress: 0.42 }]);
-	assert.deepEqual(d.genres, ['Mystery']);
+	assert.deepEqual(d.chips, ['Mystery']);
 	assert.deepEqual(d.fields, [
 		{ label: 'Author', value: 'Asha Kelkar' },
 		{ label: 'Narrated by', value: 'Rohan Dutt' },
@@ -75,7 +75,7 @@ test('Kavita: a series opens with its pages, status, progress, writers and summa
 	});
 	const d = await kavita.details({ config: { url: 'https://kavita.example.com', apiKey: 'k' }, fetch, params: { id: '1' } });
 	assert.deepEqual(d.facts, ['Comics', '2019', '1,240 pages', 'Completed', { text: '25% read', progress: 0.25 }]);
-	assert.deepEqual(d.genres, ['Adventure']);
+	assert.deepEqual(d.chips, ['Adventure']);
 	assert.deepEqual(d.fields, [{ label: 'Writer', value: 'Neel Apte' }]);
 	assert.equal(d.html, 'Six riders.');
 });
@@ -91,7 +91,7 @@ test('Komga: a series opens with its books, status, how many are read, writers a
 	const d = await komga.details({ config: { url: 'https://komga.example.com', apiKey: 'k' }, fetch, params: { id: 'A1B2' } });
 	assert.deepEqual(d.facts, ['7 books', '2021', 'Ongoing', '3 of 7 read']);
 	assert.deepEqual(d.fields, [{ label: 'Writer', value: 'Mira Joshi' }, { label: 'Publisher', value: 'Tidewater Press' }]);
-	assert.equal(d.overview, 'Salt pans.');
+	assert.equal(d.text, 'Salt pans.');
 });
 
 test('a bad id is refused before a request', async () => {

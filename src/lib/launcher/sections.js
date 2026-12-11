@@ -90,6 +90,13 @@ export function capSection(section) {
 	};
 }
 
+// A section is its first result's kind, but a picture tile (`tile`) leaves a
+// section that has a kind of its own as it is: a picture first among
+// Nextcloud's files keeps the section a list of files.
+export function sectionKind(kind, first) {
+	return (kind && resultType(first).tile ? kind : first) || kind || 'other';
+}
+
 // A result is a picture tile when its type is one (`tile`) in a list section
 // and its app sent a preview. Without one it stays a row, with its app's icon:
 // a grey tile would read as a picture that failed to load.

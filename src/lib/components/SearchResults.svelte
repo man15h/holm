@@ -159,41 +159,40 @@
 		node.addEventListener('animationend', done);
 	}
 
-	// The detail view's look (resultTypes.js). Compact shows the icon, not a
+	// The detail view's art (resultTypes.js). Compact shows the icon, not a
 	// poster, also while loading; icon does too, with the thumbnail in it (a
-	// feed's); hero wears the backdrop as a photo and has no poster.
-	const look = $derived(resultType(detail?.r?.meta?.kind).detail);
-	// An article's full view is the reader: one readable column.
-	const reader = $derived(detail?.r?.meta?.kind === 'article');
-
-	// The view's shape (resultTypes.js): task, cover, viewer, reading or event.
+	// feed's); hero wears the photo as a dish and has no poster.
+	const look = $derived(resultType(detail?.r?.meta?.kind).art);
+	// The view's shape (resultTypes.js): task, cover, viewer, column, reader or event.
 	const view = $derived(resultType(detail?.r?.meta?.kind).view);
+	// An article's full view is the reader: one readable column.
+	const reader = $derived(view === 'reader');
 	const compact = $derived(look === 'compact' || look === 'icon');
 	const iconOnly = $derived(look === 'icon' || (compact && !detail?.thumbnail));
 	// A photo, and a document, take the photo's look: whole, across the
 	// column. A document's stage shows its file type, never the file: it may
 	// be private.
-	const doc = $derived(detail?.r?.meta?.kind === 'document');
-	const page = $derived(doc || !!detail?.data?.photo);
-	const isNote = (f) => f.icon === 'note';
+	const doc = $derived(look === 'file');
+	const page = $derived(doc || (!!detail?.data?.photo && look !== 'hero'));
+	const inBody = (f) => f.role === 'body';
 	// The art under the title: a photo whole, a document's file type ("PDF"
 	// from its File row), a recipe's dish, or a poster. An icon-only view, or
 	// one without a picture, has none: the breadcrumb names the app.
 	const art = $derived(
 		!detail ? null
-			: doc ? { file: detail.data?.fields?.find((f) => f.icon === 'page')?.value || '', cls: 'is-photo', alt: '' }
+			: doc ? { file: detail.data?.fields?.find((f) => f.role === 'file')?.value || '', cls: 'is-photo', alt: '' }
 			: page ? { src: detail.data.photo, cls: 'is-photo', alt: detail.title }
 			: view === 'viewer' && pending && detail.thumbnail ? { src: detail.thumbnail, cls: 'is-photo is-thumb', alt: detail.title }
 			// A bookmark's or a model's thumbnail is most often its photo
 			// small: it stands in as one, unless this app's last had none.
 			: look === 'compact' && pending && detail.thumbnail && guess?.photo ? { src: detail.thumbnail, cls: 'is-photo is-thumb', alt: detail.title }
-			: look === 'hero' ? (detail.data?.backdrop ? { src: detail.data.backdrop, cls: 'is-dish', alt: '' } : guess?.dish ? { cls: 'is-dish is-pending', alt: '' } : null)
+			: look === 'hero' ? (detail.data?.photo ? { src: detail.data.photo, cls: 'is-dish', alt: '' } : guess?.dish ? { cls: 'is-dish is-pending', alt: '' } : null)
 			: iconOnly || !detail.thumbnail ? null
 			: { src: detail.thumbnail, cls: compact ? 'is-page' : detail.r?.meta?.square ? 'is-poster is-square' : 'is-poster', alt: '' }
 	);
 
 	// A film or show's backdrop, wide behind the breadcrumb and the head,
-	// with the poster over its foot (a recipe's is its dish photo instead).
+	// with the poster over its foot.
 	// One that fails to load takes its band with it.
 	let backdropFailed = $state('');
 	const backdrop = $derived(view === 'cover' && look === 'poster' && detail?.data?.backdrop !== backdropFailed ? detail?.data?.backdrop || null : null);
@@ -213,7 +212,7 @@
 
 	// Text under the title: a description, comments, a recipe, a film's
 	// overview or your own note.
-	const hasBody = (d) => !!(d.markdown || d.html || d.comments?.length || d.recipe?.ingredients?.length || d.recipe?.steps?.length || d.tagline || d.overview || d.cast?.length || d.fields?.some(isNote));
+	const hasBody = (d) => !!(d.markdown || d.html || d.comments?.length || d.recipe?.ingredients?.length || d.recipe?.steps?.length || d.tagline || d.text || d.cast?.length || d.fields?.some(inBody));
 	// While its details load, a view takes the shape the last one from the
 	// same app and kind had: its pane and rows, chips, backdrop or dish, and
 	// whether it had text. So nothing moves when they land. The first of
@@ -237,10 +236,10 @@
 		const d = detail?.data;
 		if (!d || !shapeKey || reader) return;
 		shapes.set(shapeKey, {
-			rows: (d.fields || []).filter((f) => !isNote(f)).length,
-			chips: !!(d.genres?.length || d.people?.length),
+			rows: (d.fields || []).filter((f) => !inBody(f)).length,
+			chips: !!d.chips?.some((c) => typeof c === 'string' || c?.initials),
 			backdrop: view === 'cover' && look === 'poster' && !!d.backdrop,
-			dish: look === 'hero' && !!d.backdrop,
+			dish: look === 'hero' && !!d.photo,
 			photo: !!d.photo,
 			body: hasBody(d),
 			// A viewer's picture fills the height its pane gives it.
@@ -406,34 +405,39 @@
 
 <!-- The detail view's blocks (DETAIL_BLOCKS in resultTypes.js), each given the details reply. -->
 {#snippet factsBlock(d)}
-	<div class="launcher-detail-facts" hidden={!d.facts?.length && !d.pinned && !d.rating}>
-		{#each (d.facts || []).map(factOf).filter((f) => !repeats(f, d)) as fact}<span class="launcher-fact" class:is-warn={fact.warn} title={fact.title}>{#if fact.color}<i style:background={fact.color}></i>{/if}{#if fact.progress != null}<span class="launcher-fact-bar" aria-hidden="true"><span style:width="{Math.round(Math.min(1, Math.max(0, fact.progress)) * 100)}%"></span></span>{/if}{#if fact.href}<a href={fact.href} target="_blank" rel="noopener noreferrer" onmousedown={(e) => e.preventDefault()}>{fact.text}</a>{:else}{fact.text}{/if}</span>{/each}
-		{#if d.pinned}<span class="launcher-detail-pinned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>Pinned</span>{/if}
-		{#if d.rating && look === 'hero'}
-			<!-- A recipe's rating is out of five: five stars, its own filled. -->
-			<span class="launcher-detail-rating is-stars" aria-label="{d.rating} of 5">
-				{#each [1, 2, 3, 4, 5] as n}<svg class:is-off={n > Math.round(d.rating)} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>{/each}
-				<span aria-hidden="true">{d.rating} of 5</span>
-			</span>
-		{:else if d.rating}
-			<span class="launcher-detail-rating">
-				<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
-				{d.rating}
-			</span>
-		{/if}
+	<div class="launcher-detail-facts" hidden={!d.facts?.length}>
+		{#each (d.facts || []).map(factOf).filter((f) => !repeats(f, d)) as fact}
+			{#if fact.rating && fact.outOf === 5}
+				<!-- Out of five: five stars, its own filled. -->
+				<span class="launcher-detail-rating is-stars" aria-label="{fact.rating} of 5">
+					{#each [1, 2, 3, 4, 5] as n}<svg class:is-off={n > Math.round(fact.rating)} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>{/each}
+					<span aria-hidden="true">{fact.rating} of 5</span>
+				</span>
+			{:else if fact.rating}
+				<span class="launcher-detail-rating">
+					<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
+					{fact.rating}
+				</span>
+			{:else if fact.icon === 'pin'}<span class="launcher-detail-pinned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>{fact.text}</span>
+			{:else}<span class="launcher-fact" class:is-warn={fact.warn} title={fact.title}>{#if fact.color}<i style:background={fact.color}></i>{/if}{#if fact.progress != null}<span class="launcher-fact-bar" aria-hidden="true"><span style:width="{Math.round(Math.min(1, Math.max(0, fact.progress)) * 100)}%"></span></span>{/if}{#if fact.href}<a href={fact.href} target="_blank" rel="noopener noreferrer" onmousedown={(e) => e.preventDefault()}>{fact.text}</a>{:else}{fact.text}{/if}</span>{/if}
+		{/each}
 	</div>
 {/snippet}
 
-{#snippet genresBlock(d)}
-	{#if d.chips?.length}
-		<div class="launcher-detail-chips">{#each d.chips as c}<span class="launcher-field-chip" title={c.label ? `${c.label} ${c.text}` : c.text}>{#if c.color}<i style:background={c.color}></i>{/if}{#if c.initials}<b>{c.initials}</b>{/if}<span>{#if c.label}<em>{c.label}</em>{/if}{c.text}</span></span>{/each}</div>
+{#snippet chipsBlock(d)}
+	{@const chips = (d.chips || []).filter(Boolean)}
+	{@const labels = chips.filter((c) => typeof c !== 'string' && !c.initials)}
+	{@const people = chips.filter((c) => typeof c !== 'string' && c.initials)}
+	{@const plain = chips.filter((c) => typeof c === 'string')}
+	{#if labels.length}
+		<div class="launcher-detail-chips">{#each labels as c}<span class="launcher-field-chip" title={c.label ? `${c.label} ${c.text}` : c.text}>{#if c.color}<i style:background={c.color}></i>{/if}<span>{#if c.label}<em>{c.label}</em>{/if}{c.text}</span></span>{/each}</div>
 	{/if}
-	{#if d.people?.length}
-		<div class="launcher-detail-people">{#each d.people as name}<span class="launcher-field-chip" title={name}><b aria-hidden="true">{initialsOf(name)}</b><span>{name}</span></span>{/each}</div>
+	{#if people.length}
+		<div class="launcher-detail-people">{#each people as c}<span class="launcher-field-chip" title={c.text}><b aria-hidden="true">{c.initials}</b><span>{c.text}</span></span>{/each}</div>
 	{/if}
-	{#if d.genres?.length}
+	{#if plain.length}
 		<!-- Six at most, so a recipe's dozen tags don't push it down; the rest named on hover. -->
-		<div class="launcher-tags">{#each d.genres.slice(0, 6) as g}<span class="launcher-field-chip" title={g}><span>{g}</span></span>{/each}{#if d.genres.length > 6}<span class="launcher-field-chip" title={d.genres.slice(6).join(', ')}><span>+{d.genres.length - 6}</span></span>{/if}</div>
+		<div class="launcher-tags">{#each plain.slice(0, 6) as g}<span class="launcher-field-chip" title={g}><span>{g}</span></span>{/each}{#if plain.length > 6}<span class="launcher-field-chip" title={plain.slice(6).join(', ')}><span>+{plain.length - 6}</span></span>{/if}</div>
 	{/if}
 {/snippet}
 
@@ -464,7 +468,7 @@
 	{/if}
 {/snippet}
 
-{#snippet textBlock(d)}
+{#snippet richBlock(d)}
 	{#if d.markdown || d.html}
 		<div
 			class="launcher-detail-md"
@@ -506,10 +510,10 @@
 
 {#snippet aboutBlock(d)}
 	<!-- Nothing to say, no block: its margin alone would push a viewer's picture into a scrollbar. -->
-	{#if d.tagline || d.overview || d.cast?.length}
+	{#if d.tagline || d.text || d.cast?.length}
 		<div class="launcher-detail-text">
 			{#if d.tagline}<p class="launcher-detail-tagline">{d.tagline}</p>{/if}
-			{#if d.overview}<p>{#each linkParts(d.overview) as part}{#if part.href}<a href={part.href} target="_blank" rel="noopener noreferrer">{part.href}</a>{:else}{part.text}{/if}{/each}</p>{/if}
+			{#if d.text}<p>{#each linkParts(d.text) as part}{#if part.href}<a href={part.href} target="_blank" rel="noopener noreferrer">{part.href}</a>{:else}{part.text}{/if}{/each}</p>{/if}
 			{#if d.cast?.length}
 				<p class="launcher-detail-cast"><span>Cast</span> {d.cast.join(' · ')}</p>
 			{/if}
@@ -541,10 +545,10 @@
 				<span>{v.open.label}</span>
 			</button>
 		{/if}
-		{#if v.link}
-			<button type="button" class="launcher-detail-btn" onmousedown={(e) => e.preventDefault()} onclick={v.link.run}>
+		{#if v.call}
+			<button type="button" class="launcher-detail-btn" onmousedown={(e) => e.preventDefault()} onclick={v.call.run}>
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg>
-				{v.link.label}
+				{v.call.label}
 			</button>
 		{/if}
 		<!-- A key the app refuses greys Download out where it is, with one quiet line under the row. -->
@@ -610,7 +614,7 @@
 		</h3>
 		{#if detail.data}
 			{@render blocks.facts(detail.data)}
-			<div class="launcher-detail-chips">{@render blocks.genres(detail.data)}</div>
+			<div class="launcher-detail-chips">{@render blocks.chips(detail.data)}</div>
 			{@render blocks.stats(detail.data)}
 			{#if !side}{@render blocks.fields({ fields: rows })}{/if}
 		{:else}
@@ -628,8 +632,8 @@
 
 <div class="launcher-panel hero-search-results" style:min-height={panelOpen && actionsHeight ? `${actionsHeight + 54}px` : null}>
 	{#if detail}
-		{@const blocks = { facts: factsBlock, genres: genresBlock, stats: statsBlock, fields: fieldsBlock, recipe: recipeBlock, text: textBlock, comments: commentsBlock, about: aboutBlock }}
-		{@const rows = detail.data && !reader ? detail.data.fields?.filter((f) => !isNote(f)) || [] : []}
+		{@const blocks = { facts: factsBlock, chips: chipsBlock, stats: statsBlock, fields: fieldsBlock, recipe: recipeBlock, rich: richBlock, comments: commentsBlock, about: aboutBlock }}
+		{@const rows = detail.data && !reader ? detail.data.fields?.filter((f) => !inBody(f)) || [] : []}
 		<!-- A viewer always has a pane, with its title on top, so the picture
 		     gets the view's full height. A task, a cover, or a kind whose type
 		     has a pane (a repository) has one once its rows are in, two or more
@@ -639,7 +643,7 @@
 		{@const side = view === 'viewer' || (view === 'task' || view === 'cover' || resultType(detail.r?.meta?.kind).pane) && (detail.data ? rows.length : guess?.rows || 0) > (posterRows ? 2 : 1)}
 		<!-- Detail view, in place of the list: the breadcrumb line, then a
 		     shape that says what was opened (resultTypes.js `view`). -->
-		<div class="launcher-scroll launcher-detail is-{view}" class:is-reader={reader} class:has-backdrop={backdrop || guess?.backdrop} role="region" aria-label="Details for {detail.title}" bind:this={detailEl}>
+		<div class="launcher-scroll launcher-detail is-{view}" class:has-backdrop={backdrop || guess?.backdrop} role="region" aria-label="Details for {detail.title}" bind:this={detailEl}>
 			{#if backdrop}<img class="launcher-detail-backdrop is-loading" use:thumbLoading src={backdrop} alt="" referrerpolicy="no-referrer" onerror={() => (backdropFailed = backdrop)} />
 			{:else if guess?.backdrop}<div class="launcher-detail-backdrop launcher-skeleton-line" aria-hidden="true"></div>{/if}
 			<div class="launcher-detail-bar">
@@ -691,7 +695,7 @@
 							<div class="launcher-error">{detail.error}</div>
 						{:else if detail.data}
 							<!-- Your own note on a bookmark reads with the text, not the rows. -->
-							{@render blocks.fields({ fields: detail.data.fields?.filter(isNote) })}
+							{@render blocks.fields({ fields: detail.data.fields?.filter(inBody) })}
 							{#each DETAIL_BLOCKS.body.filter((name) => name !== 'fields') as name}{@render blocks[name](detail.data)}{/each}
 							<!-- A card with rows on the right and no text would leave the left half blank. -->
 							{#if side && !(art && view !== 'cover') && !hasBody(detail.data)}

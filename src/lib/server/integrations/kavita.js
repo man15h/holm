@@ -101,7 +101,7 @@ export default ({ auth, fields, HttpError }) => ({
 				STATUS[meta?.publicationStatus] || '',
 				!pages || !read ? '' : read === pages ? 'Read' : { text: `${Math.round((read / pages) * 100)}% read`, progress: read / pages }
 			].filter(Boolean),
-			genres: (meta?.genres || []).map((g) => g?.title).filter(Boolean).slice(0, 4),
+			chips: (meta?.genres || []).map((g) => g?.title).filter(Boolean).slice(0, 4),
 			fields: [
 				{ label: 'Writer', value: (meta?.writers || []).map((w) => w?.name).filter(Boolean).join(', ') },
 				{ label: 'Publisher', value: (meta?.publishers || []).map((w) => w?.name).filter(Boolean).join(', ') }

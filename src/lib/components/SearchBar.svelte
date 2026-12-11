@@ -10,7 +10,7 @@
 	import { isMac } from './Keys.svelte';
 	import { bestScore } from '$lib/launcher/match.js';
 	import { buildActions, matchBang } from '$lib/launcher/actions.js';
-	import { arrangeProviderSections, arrangePlainSearch, capSection, selectionStops, showsAsTile, stepAlong, topHit, topHitItem } from '$lib/launcher/sections.js';
+	import { arrangeProviderSections, arrangePlainSearch, capSection, sectionKind, selectionStops, showsAsTile, stepAlong, topHit, topHitItem } from '$lib/launcher/sections.js';
 	import { providersFor } from '$lib/launcher/scope.js';
 	import { resultType, BUTTONS, SEARCH_OPTIONS } from '$lib/integrations/resultTypes.js';
 	import { cycleHints } from '$lib/launcher/typedHints.js';
@@ -634,10 +634,10 @@
 		open: detailView.r.href
 			? { ...openOn(detailView.p, detailView.r), run: () => openUrl(detailView.r.href, true) }
 			: null,
-		// A link the details bring (an event's video call). The label names
-		// the host, since anyone who sends an invite picks the link.
-		link: detailView.data?.link?.href && /^https:\/\//.test(detailView.data.link.href)
-			? { label: `${detailView.data.link.label || 'Open'} · ${new URL(detailView.data.link.href).host}`, run: () => openUrl(detailView.data.link.href, true) }
+		// An event's video call. The label names the host, since anyone who
+		// sends an invite picks the link.
+		call: detailView.data?.call && /^https:\/\//.test(detailView.data.call)
+			? { label: `Join call · ${new URL(detailView.data.call).host}`, run: () => openUrl(detailView.data.call, true) }
 			: null,
 		// Only ever this integration's own proxy, on Holm.
 		download: detailView.data?.download?.href?.startsWith(`/api/integrations/${detailView.p.integrationId}/proxy/`)
@@ -850,7 +850,7 @@
 			const results = (data.results || [])
 				.filter((r) => r.meta?.merge || !merged.has(r.meta?.tmdb))
 				.map(fromMediaServer);
-			const kind = results[0]?.meta?.kind || p.kind || 'other';
+			const kind = sectionKind(p.kind, results[0]?.meta?.kind);
 			const layout = resultType(kind).layout;
 			// The provider's own results page for this query, else the app itself.
 			const moreUrl = data.more || p.searchUrl;

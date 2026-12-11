@@ -86,7 +86,7 @@ test('a result type is its row over the defaults, and an unknown kind is the def
 	assert.deepEqual(resultType(undefined), DEFAULTS);
 	assert.deepEqual(resultType('file'), { ...DEFAULTS, name: 'File', order: 1, view: 'viewer' });
 	assert.equal(resultType('music').layout, 'tracks');
-	assert.equal(resultType('music').detail, 'poster');
+	assert.equal(resultType('music').art, 'poster');
 });
 
 test('another contract version is refused', () => {

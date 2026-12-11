@@ -61,17 +61,16 @@ test('a result opens in place by its id', async () => {
 	assert.equal(results[0].href, 'https://mealie.example.com/g/home/r/paneer-butter-masala');
 });
 
-test('details: photo, source, times, chips, and ingredients with their amounts and steps with their sections', async () => {
+test('details: photo, source, rating, times, chips, and ingredients with their amounts and steps with their sections', async () => {
 	const { fetch, calls } = fakeMealie();
 	const d = await mealie.details({ config, params: { id: ID }, fetch });
 	assert.equal(calls.at(-1), `/api/recipes/${ID}`);
 	assert.equal(d.title, 'Paneer butter masala');
-	assert.match(d.backdrop, /\/proxy\/photo\//);
-	assert.deepEqual(d.facts, [{ text: 'From vegrecipes.example.com', href: 'https://www.vegrecipes.example.com/paneer' }]);
+	assert.match(d.photo, /\/proxy\/photo\//);
+	assert.deepEqual(d.facts, [{ text: 'From vegrecipes.example.com', href: 'https://www.vegrecipes.example.com/paneer' }, { rating: 4.5, outOf: 5 }]);
 	assert.deepEqual(d.stats, [{ label: 'Total', value: '45 min' }, { label: 'Prep', value: '15 min' }, { label: 'Cook', value: '30 min' }]);
-	assert.equal(d.rating, 4.5);
 	// "Butter masala" is in the title already.
-	assert.deepEqual(d.genres, ['Dinner', 'Indian']);
+	assert.deepEqual(d.chips, ['Dinner', 'Indian']);
 	assert.deepEqual(d.recipe, {
 		servings: 4,
 		ingredients: [{ section: 'Gravy' }, { qty: '1 1/2 tbsp', text: 'butter' }, { qty: '1', text: 'onion, sliced' }, { section: 'To finish' }, { qty: '250 g', text: 'paneer, cubed' }],
@@ -85,7 +84,7 @@ test('details: what a recipe makes when it has no servings, and a bad id', async
 	const d = await mealie.details({ config, params: { id: ID }, fetch });
 	assert.equal(d.recipe.makes, '6 cups');
 	assert.deepEqual(d.stats.map((s) => s.label), ['Total', 'Prep', 'Cook']);
-	assert.deepEqual(d.facts, []);
+	assert.deepEqual(d.facts, [{ rating: 4.5, outOf: 5 }]);
 
 	assert.equal(await mealie.details({ config, params: { id: '../users' }, fetch }), null);
 });

@@ -143,14 +143,14 @@ export default ({ auth, fields, image }) => ({
 			title: (isLink ? content.title : null) || bm.title || site || 'Untitled',
 			...(photo ? { photo: proxyUrl('asset', photo) } : {}),
 			fields: [
-				{ icon: 'page', label: 'Site', value: site, ...(content.publisher && content.publisher !== site ? { note: content.publisher } : {}) },
+				{ label: 'Site', value: site, ...(content.publisher && content.publisher !== site ? { note: content.publisher } : {}) },
 				{ label: 'Author', value: isLink ? content.author || '' : '' },
 				{ label: 'Published', at: isLink ? String(content.datePublished || '').slice(0, 10) : '' },
 				{ label: 'Added', at: bm.createdAt || '' },
-				{ icon: 'note', label: 'Note', value: bm.note || '' }
+				{ role: 'body', label: 'Note', value: bm.note || '' }
 			].filter((f) => f.value || f.at),
 			chips: (bm.tags || []).filter((t) => t?.name).map((t) => ({ text: t.name })),
-			overview: bm.summary || (isLink ? content.description : '') || undefined,
+			text: bm.summary || (isLink ? content.description : '') || undefined,
 			markdown: (content.type === 'text' ? content.text : '') || undefined
 		};
 	},

@@ -179,13 +179,13 @@ export default ({ fields, image, HttpError }) => ({
 		const minutes = item.RunTimeTicks ? Math.round(item.RunTimeTicks / 600000000) : 0;
 		const seasons = item.Type === 'Series' && item.ChildCount ? `${item.ChildCount} season${item.ChildCount === 1 ? '' : 's'}` : '';
 		const imageId = primaryImageId(item);
+		const rating = item.CommunityRating ? Math.round(item.CommunityRating * 10) / 10 : 0;
 		return {
 			title: item.Name || 'Untitled',
-			facts: [ITEM_TYPES[item.Type], item.ProductionYear && String(item.ProductionYear), seasons, formatRuntime(minutes)].filter(Boolean),
-			rating: item.CommunityRating ? Math.round(item.CommunityRating * 10) / 10 : null,
-			genres: (item.Genres || []).slice(0, 4),
+			facts: [ITEM_TYPES[item.Type], item.ProductionYear && String(item.ProductionYear), seasons, formatRuntime(minutes), rating && { rating }].filter(Boolean),
+			chips: (item.Genres || []).slice(0, 4),
 			tagline: item.Taglines?.[0] || '',
-			overview: item.Overview || '',
+			text: item.Overview || '',
 			cast: (item.People || []).filter((p) => p?.Type === 'Actor').map((p) => p.Name).filter(Boolean).slice(0, 8),
 			thumbnail: imageId ? proxyUrl('image', imageId, { maxHeight: POSTER_HEIGHT }) : undefined,
 			backdrop: item.BackdropImageTags?.length ? proxyUrl('backdrop', item.Id) : undefined

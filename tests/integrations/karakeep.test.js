@@ -119,14 +119,14 @@ test('a bookmark opens with its banner, site, dates, note, tags and summary', as
 	assert.equal(d.title, 'Pasta aglio e olio');
 	assert.equal(d.photo, '/api/integrations/karakeep/proxy/asset/a_banner');
 	assert.deepEqual(d.fields, [
-		{ icon: 'page', label: 'Site', value: 'food.example.com', note: 'Food Weekly' },
+		{ label: 'Site', value: 'food.example.com', note: 'Food Weekly' },
 		{ label: 'Author', value: 'Sam' },
 		{ label: 'Published', at: '2026-10-30' },
 		{ label: 'Added', at: '2026-11-02T09:00:00.000Z' },
-		{ icon: 'note', label: 'Note', value: 'Try with less chilli' }
+		{ role: 'body', label: 'Note', value: 'Try with less chilli' }
 	]);
 	assert.deepEqual(d.chips, [{ text: 'recipes' }]);
-	assert.equal(d.overview, 'Garlic, oil, chilli.');
+	assert.equal(d.text, 'Garlic, oil, chilli.');
 	assert.equal(d.markdown, undefined);
 });
 
@@ -135,7 +135,7 @@ test('a bookmark without a banner shows its screenshot; a note bookmark its text
 	const d = await karakeep.details({ config, fetch: shot.fetch, params: { id: 'b2' } });
 	assert.equal(d.photo, '/api/integrations/karakeep/proxy/asset/a_shot');
 	assert.equal(d.title, 'x.example.org');
-	assert.equal(d.overview, 'From the page');
+	assert.equal(d.text, 'From the page');
 
 	const text = fakeFetch({ id: 'b3', title: 'Gate code', content: { type: 'text', text: 'Code is 4512' } });
 	const t = await karakeep.details({ config, fetch: text.fetch, params: { id: 'b3' } });

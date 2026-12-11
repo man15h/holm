@@ -98,7 +98,7 @@ export default ({ auth, fields, image, download }) => ({
 				{ label: 'From', value: correspondent },
 				{ label: 'Type', value: type },
 				{ label: 'Created', at: String(doc.created || '').slice(0, 10) },
-				{ icon: 'page', label: 'File', value: doc.archived_file_name ? 'PDF' : fileType(doc.mime_type, file), ...(pages ? { note: `${pages} ${pages === 1 ? 'page' : 'pages'}` } : {}) }
+				{ role: 'file', label: 'File', value: doc.archived_file_name ? 'PDF' : fileType(doc.mime_type, file), ...(pages ? { note: `${pages} ${pages === 1 ? 'page' : 'pages'}` } : {}) }
 			].filter((f) => f.value || f.at),
 			chips: tags.filter((tag) => tag.name).map((tag) => ({ text: tag.name, color: safeColor(tag.color) })),
 			comments: (Array.isArray(doc.notes) ? doc.notes : [])
