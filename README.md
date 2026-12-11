@@ -5,8 +5,6 @@
 <p>
   <a href="https://github.com/man15h/holm/releases/latest"><img src="https://img.shields.io/github/v/release/man15h/holm?color=f5b942&label=release" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/license-MIT-f5b942" alt="MIT licence">
-  <img src="https://img.shields.io/badge/image-amd64%20%7C%20arm64-f5b942" alt="Image for amd64 and arm64">
-  <img src="https://img.shields.io/badge/telemetry-none-f5b942" alt="No telemetry">
 </p>
 
 ![Holm dashboard](docs/screenshots/dashboard.jpg)
