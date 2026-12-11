@@ -1993,7 +1993,7 @@ body.search-active .launcher-host { z-index: 40; }
    right, a cover's art beside the head and the same pane, a viewer's picture large with a slim
    pane, one reading column, or an event's day tile beside the head. A view
    with one row or none has no pane: the rows follow the chips and the
-   actions end the breadcrumb line. The view doesn't scroll as a whole: the
+   actions end the breadcrumb line, or a cover's head. The view doesn't scroll as a whole: the
    breadcrumb, head and pane stay put, and only the body's left side scrolls. */
 .launcher-detail { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 12px; mask-image: none; }
 .launcher-detail-split {
@@ -2040,18 +2040,19 @@ body.search-active .launcher-host { z-index: 40; }
    a request is a filled button. */
 .launcher-detail-side .launcher-detail-buttons { flex-direction: column; align-items: stretch; gap: 2px; margin-top: 0; }
 .launcher-detail-side .launcher-detail-buttons:empty { display: none; }
-:is(.launcher-detail-side, .launcher-detail-bar) .launcher-detail-btn { justify-content: flex-start; gap: 10px; margin: 0 -10px; padding: 7px 10px; border-radius: var(--radius-md); background: none; box-shadow: none; color: var(--color-content-muted); font-size: var(--text-label); font-weight: 500; text-align: left; }
-:is(.launcher-detail-side, .launcher-detail-bar) .launcher-detail-btn:not(.is-primary):not(:disabled):hover { filter: none; background: var(--color-surface-card-hover); }
-:is(.launcher-detail-side, .launcher-detail-bar) .launcher-detail-btn:not(.is-primary):not(.is-open):not(:disabled):hover { color: var(--color-content); }
-:is(.launcher-detail-side, .launcher-detail-bar) .launcher-detail-btn.is-open { color: var(--accent-text); font-weight: 600; }
-:is(.launcher-detail-side, .launcher-detail-bar) .launcher-detail-btn.is-toggle.is-on { box-shadow: none; }
-:is(.launcher-detail-side, .launcher-detail-bar) .launcher-detail-btn.is-primary { margin: 0 0 6px; padding: 8px 14px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
-/* With no pane, the same actions end the breadcrumb line, Open as the filled button. */
-.launcher-detail-bar .launcher-detail-buttons { flex: none; gap: 2px 4px; margin: 0; }
-.launcher-detail-bar .launcher-detail-btn,
-.launcher-detail-bar .launcher-detail-btn.is-primary { margin: 0; }
-.launcher-detail-bar .launcher-detail-btn.is-open { gap: 8px; padding: 6px 8px 6px 12px; background: var(--accent); color: var(--on-accent); box-shadow: none; }
-.launcher-detail-bar .launcher-detail-btn.is-open > svg { display: none; }
+:is(.launcher-detail-side, .launcher-detail-bar, .launcher-detail-head) .launcher-detail-btn { justify-content: flex-start; gap: 10px; margin: 0 -10px; padding: 7px 10px; border-radius: var(--radius-md); background: none; box-shadow: none; color: var(--color-content-muted); font-size: var(--text-label); font-weight: 500; text-align: left; }
+:is(.launcher-detail-side, .launcher-detail-bar, .launcher-detail-head) .launcher-detail-btn:not(.is-primary):not(:disabled):hover { filter: none; background: var(--color-surface-card-hover); }
+:is(.launcher-detail-side, .launcher-detail-bar, .launcher-detail-head) .launcher-detail-btn:not(.is-primary):not(.is-open):not(:disabled):hover { color: var(--color-content); }
+:is(.launcher-detail-side, .launcher-detail-bar, .launcher-detail-head) .launcher-detail-btn.is-open { color: var(--accent-text); font-weight: 600; }
+:is(.launcher-detail-side, .launcher-detail-bar, .launcher-detail-head) .launcher-detail-btn.is-toggle.is-on { box-shadow: none; }
+:is(.launcher-detail-side, .launcher-detail-bar, .launcher-detail-head) .launcher-detail-btn.is-primary { margin: 0 0 6px; padding: 8px 14px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+/* With no pane, the same actions end the breadcrumb line, or sit under a
+   cover's chips beside its art, Open as the filled button. */
+:is(.launcher-detail-bar, .launcher-detail-head) .launcher-detail-buttons { flex: none; gap: 2px 4px; margin: 0; }
+:is(.launcher-detail-bar, .launcher-detail-head) .launcher-detail-btn,
+:is(.launcher-detail-bar, .launcher-detail-head) .launcher-detail-btn.is-primary { margin: 0; }
+:is(.launcher-detail-bar, .launcher-detail-head) .launcher-detail-btn.is-open { gap: 8px; padding: 6px 12px; background: var(--accent); color: var(--on-accent); box-shadow: none; }
+:is(.launcher-detail-bar, .launcher-detail-head) .launcher-detail-btn.is-open > svg { display: none; }
 /* A cover's art, or an event's day tile, beside the title, its facts, chips and rows. */
 .launcher-detail-head.is-beside { flex-wrap: nowrap; gap: 24px; }
 .launcher-detail-head.is-beside .launcher-detail-lead { flex: 1 1 auto; }

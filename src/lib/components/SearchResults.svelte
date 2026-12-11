@@ -534,6 +534,8 @@
 			<div class="launcher-detail-facts"><span>{detail.r.subtitle}</span></div>
 		{/if}
 		{#if detail.badge}<div class="launcher-error launcher-detail-error">{detail.badge}</div>{/if}
+		<!-- A cover without a pane keeps its actions with its art, under the chips. -->
+		{#if view === 'cover' && !side}{@render actionButtons(detail)}{/if}
 	</div>
 {/snippet}
 
@@ -560,7 +562,7 @@
 					<span>{detail.crumb?.app}</span>
 					{#if detail.crumb?.section && detail.crumb.section !== detail.crumb.app}<span aria-hidden="true">/</span><span>{detail.crumb.section}</span>{/if}
 				</span>
-				{#if !side}{@render actionButtons(detail)}{/if}
+				{#if !side && view !== 'cover'}{@render actionButtons(detail)}{/if}
 			</div>
 			<!-- The head: the title, its facts and chips, across the view (a
 			     viewer's sit on top of its pane instead). A cover has its art
@@ -568,7 +570,7 @@
 			     rows follow the chips. Under it the body:
 			     the art and the text, with a task's, a cover's or a viewer's pane of
 			     rows and actions on the right. Without a pane, the actions end
-			     the breadcrumb line. Only the body's left side scrolls. -->
+			     the breadcrumb line, or a cover's head. Only the body's left side scrolls. -->
 			{#if view !== 'viewer'}
 				<div class="launcher-detail-head" class:is-beside={view === 'cover' && art || view === 'event' && detail.data?.day}>
 					{#if view === 'cover'}{@render stage()}{/if}
