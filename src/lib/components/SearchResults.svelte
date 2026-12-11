@@ -182,6 +182,8 @@
 	// under its source, beside the dish; a model's at the head's right, as
 	// every other view's.
 	const posterButtons = $derived(view === 'cover' && (look === 'poster' || look === 'hero'));
+	// A poster cover's few rows follow its text, as a film's cast does.
+	const posterRows = $derived(view === 'cover' && look === 'poster');
 	// A recipe's head scrolls away with its steps, so a short window keeps
 	// its height for the text.
 	const headScrolls = $derived(look === 'hero');
@@ -541,7 +543,7 @@
 			{@render blocks.facts(detail.data)}
 			<div class="launcher-detail-chips">{@render blocks.genres(detail.data)}</div>
 			{@render blocks.stats(detail.data)}
-			{#if !side && look !== 'poster'}{@render blocks.fields({ fields: rows })}{/if}
+			{#if !side && !posterRows}{@render blocks.fields({ fields: rows })}{/if}
 		{:else if detail.r?.subtitle}
 			<div class="launcher-detail-facts"><span>{detail.r.subtitle}</span></div>
 		{/if}
@@ -557,12 +559,13 @@
 	{#if detail}
 		{@const blocks = { facts: factsBlock, genres: genresBlock, stats: statsBlock, fields: fieldsBlock, recipe: recipeBlock, text: textBlock, comments: commentsBlock, about: aboutBlock }}
 		{@const rows = detail.data && !reader ? detail.data.fields?.filter((f) => !isNote(f)) || [] : []}
-		<!-- A task, a cover or a repository has a pane with two rows or more, and
-		     keeps it while it loads so Open doesn't jump; a viewer always has one,
-		     with its title on top, so the picture gets the view's full height.
-		     A poster needs three rows for a pane; with fewer they follow its
-		     text. Anywhere else the rows sit under the title. -->
-		{@const side = view === 'viewer' || (view === 'task' || view === 'cover' || detail.r?.meta?.kind === 'repo') && (!detail.data || rows.length > (look === 'poster' ? 2 : 1))}
+		<!-- A viewer always has a pane, with its title on top, so the picture
+		     gets the view's full height. A task, a cover, or a kind whose type
+		     has a pane (a repository) has one once its rows are in, two or more
+		     (a poster needs three; with fewer they follow its text). The pane
+		     holds rows only, so nothing waits on an empty one while it loads.
+		     Anywhere else the rows sit under the title. -->
+		{@const side = view === 'viewer' || (view === 'task' || view === 'cover' || resultType(detail.r?.meta?.kind).pane) && !!detail.data && rows.length > (posterRows ? 2 : 1)}
 		<!-- Detail view, in place of the list: the breadcrumb line, then a
 		     shape that says what was opened (resultTypes.js `view`). -->
 		<div class="launcher-scroll launcher-detail is-{view}" class:is-reader={reader} class:has-backdrop={backdrop} role="region" aria-label="Details for {detail.title}" bind:this={detailEl}>
@@ -581,10 +584,10 @@
 			     viewer's sit on top of its pane instead). A cover has its art
 			     beside them, an event its day tile, and without a pane the
 			     rows follow the chips. Under it the body:
-			     the art and the text, with a task's, a cover's or a viewer's pane of
-			     rows and actions on the right. Without a pane, the actions sit
-			     at the head's right, centred on it, or under a poster's or a recipe's chips. Only the body's left side scrolls,
-			     with a recipe's head in it. -->
+			     the art and the text, with a pane of rows on the right. The actions
+			     sit at the head's right, centred on it, or, without a pane, under
+			     a poster's or a recipe's chips; only a viewer's sit in its pane.
+			     Only the body's left side scrolls, with a recipe's head in it. -->
 			{#snippet head()}
 				<div class="launcher-detail-head" class:is-beside={view === 'cover' && art || view === 'event' && detail.data?.day} class:has-pane={side}>
 					{#if view === 'cover'}{@render stage()}{/if}
@@ -592,8 +595,8 @@
 						<div class="launcher-detail-day surface-1 rounded-lg" aria-hidden="true"><span>{detail.data.day.month}</span><b>{detail.data.day.date}</b><span>{detail.data.day.weekday}</span></div>
 					{/if}
 					{@render lead(blocks, rows, side)}
-					<!-- A cover's pane holds only its rows; its buttons stay here. -->
-					{#if side ? view === 'cover' : !posterButtons}{@render actionButtons(detail)}{/if}
+					<!-- A pane holds only rows: with one, the buttons sit here too. -->
+					{#if side || !posterButtons}{@render actionButtons(detail)}{/if}
 				</div>
 			{/snippet}
 			{#if view !== 'viewer' && !headScrolls}{@render head()}{/if}
@@ -611,7 +614,7 @@
 							{@render blocks.fields({ fields: detail.data.fields?.filter(isNote) })}
 							{#each DETAIL_BLOCKS.body.filter((name) => name !== 'fields') as name}{@render blocks[name](detail.data)}{/each}
 							<!-- A poster's few rows follow its text, as a film's cast does. -->
-							{#if !side && look === 'poster'}{@render blocks.fields({ fields: rows })}{/if}
+							{#if !side && posterRows}{@render blocks.fields({ fields: rows })}{/if}
 						{/if}
 					</div>
 				</div>
@@ -619,7 +622,7 @@
 					<aside class="launcher-detail-side">
 						{#if view === 'viewer'}{@render lead(blocks, rows, side)}{/if}
 						{@render blocks.fields({ fields: rows })}
-						{#if view !== 'cover'}{@render actionButtons(detail)}{/if}
+						{#if view === 'viewer'}{@render actionButtons(detail)}{/if}
 					</aside>
 				{/if}
 			</div>

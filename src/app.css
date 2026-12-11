@@ -2043,6 +2043,8 @@ body.search-active .launcher-host { z-index: 40; }
 	padding: 0 0 16px;
 	min-width: 0;
 }
+/* A viewer's buttons stay in its pane: room at the sides for their hover. */
+.launcher-detail.is-viewer .launcher-detail-side { padding-inline: 10px; }
 .launcher-detail-side .launcher-detail-fields { margin: 0; row-gap: 12px; }
 .launcher-detail-side > .launcher-detail-fields + .launcher-detail-buttons { padding-top: 4px; }
 /* The actions at the pane's foot, in one look: rows of icon and label that
@@ -2056,7 +2058,7 @@ body.search-active .launcher-host { z-index: 40; }
 :is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-open { color: var(--accent-text); font-weight: 600; }
 :is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-toggle.is-on { box-shadow: none; }
 :is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-primary { margin: 0 0 6px; padding: 8px 14px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
-/* With no pane, or a cover's pane, the same actions sit at the head's right, centred on the
+/* Outside a viewer, the same actions sit at the head's right, centred on the
    title, facts and chips, or under a poster's chips beside it, Open as
    the filled button unless a request comes first. */
 .launcher-detail-head > .launcher-detail-buttons { align-self: center; margin-left: auto; }
@@ -2084,9 +2086,11 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail.is-event .launcher-detail-lead .launcher-detail-fields { gap: 10px 18px; }
 .launcher-detail.is-event .launcher-detail-lead .launcher-field-value { color: var(--color-content); }
 /* Reading: one column at a readable measure. */
-/* The measure sits on the text, not the pane, so the pane's bar stays at the panel's edge. */
-.launcher-detail.is-reading .launcher-detail-main > *,
+.launcher-detail.is-reading .launcher-detail-main,
 .launcher-detail.is-reading .launcher-detail-lead { max-width: 72ch; }
+/* An article's measure sits on the text, not the pane, so the pane's bar stays at the panel's edge. */
+.launcher-detail.is-reader .launcher-detail-main { max-width: none; }
+.launcher-detail.is-reader .launcher-detail-main > * { max-width: 72ch; }
 /* A viewer, as macOS Photos and Preview show one: the picture or file
    centred both ways in a stage the view's full height, and the title, facts
    and chips on top of the slim info pane beside it. */
@@ -2411,13 +2415,13 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-panel:has(.launcher-detail-recipe > section + section) { height: var(--results-max-h, 60vh); }
 .launcher-detail-main:has(.launcher-detail-recipe > section + section) { container-type: size; }
 /* One scroll for the recipe, its bar at the panel's edge clear of the text; the ingredients scroll under the pointer with no bar, the fade at their foot shows there is more. */
-.launcher-detail.is-reading .launcher-detail-split,
+.launcher-detail.is-reader .launcher-detail-split,
 .launcher-detail-split:has(.launcher-detail-recipe > section + section) { margin-right: -8px; }
-.launcher-detail.is-reading .launcher-detail-main,
+.launcher-detail.is-reader .launcher-detail-main,
 .launcher-detail-main:has(.launcher-detail-recipe > section + section) { padding-right: 28px; }
 .launcher-detail-recipe > section:first-child { position: sticky; top: 0; align-self: start; max-height: calc(100cqh - 20px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent); }
 @media (max-width: 640px) {
-	.launcher-detail.is-reading .launcher-detail-split,
+	.launcher-detail.is-reader .launcher-detail-split,
 	.launcher-detail-split:has(.launcher-detail-recipe > section + section) { margin-right: 14px; }
 	.launcher-detail-recipe { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 	.launcher-detail-recipe > section:first-child { position: static; max-height: none; overflow: visible; mask-image: none; }
