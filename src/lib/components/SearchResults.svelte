@@ -623,6 +623,10 @@
 							<!-- Your own note on a bookmark reads with the text, not the rows. -->
 							{@render blocks.fields({ fields: detail.data.fields?.filter(isNote) })}
 							{#each DETAIL_BLOCKS.body.filter((name) => name !== 'fields') as name}{@render blocks[name](detail.data)}{/each}
+							<!-- A card with rows on the right and no text would leave the left half blank. -->
+							{#if side && !(art && view !== 'cover') && !(detail.data.markdown || detail.data.html || detail.data.comments?.length || detail.data.recipe?.ingredients?.length || detail.data.recipe?.steps?.length || detail.data.tagline || detail.data.overview || detail.data.cast?.length || detail.data.fields?.some(isNote))}
+								<p class="launcher-detail-none">No description</p>
+							{/if}
 						{/if}
 					</div>
 				</div>
