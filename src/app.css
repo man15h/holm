@@ -2636,7 +2636,7 @@ body.search-active .launcher-host { z-index: 40; }
    from each edge, a thin overlay-like scroll bar, and no key hints on the footer. */
 @media (max-width: 640px) {
 	.hero-search { margin-inline: calc(50% - 50vw + 8px); }
-	.launcher-scroll { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.22) transparent; }
+	.launcher-scroll { scrollbar-width: thin; scrollbar-color: var(--pill-border) transparent; }
 	.launcher-footer kbd, .launcher-actions kbd { display: none; }
 }
 @keyframes launcher-spin { to { transform: rotate(360deg); } }

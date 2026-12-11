@@ -19,7 +19,7 @@
 //           text, with a pane of state, people and dates), cover (the art
 //           beside the title and its buttons, the body under both, a pane
 //           of rows beside the body when there are two, three for a
-//           poster; fewer follow a poster's text), viewer (the picture or
+//           poster; fewer sit under its chips), viewer (the picture or
 //           file large, a slim pane beside it), reading (one readable
 //           column) or event (a day tile beside the title, when and where
 //           under it)
