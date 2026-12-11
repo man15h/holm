@@ -12,7 +12,7 @@ Most self-hosted dashboards are built by one admin, for one admin. Holm is for t
 - **Uses the login you already have.** OIDC with Authelia, Authentik, Keycloak, Zitadel or any provider. Give an app `groups:` and only those groups see it.
 - **A launcher, not just a grid.** Type anywhere (or `⌘K` / `Ctrl+K`) to find apps, run commands, and search inside Immich, Paperless, Nextcloud, Jellyfin, Plex, Navidrome, Audiobookshelf, Mealie, Seerr, Planka, Karakeep, Linkwarden, Miniflux, Komga, Kavita, Papra, Thingport, Memos, Plane, GitHub, Gitea, Vikunja and any CalDAV calendar, each with the user's own login, plus YouTube through an Invidious server you choose.
 - **Onboarding for non-technical people.** Welcome slides and per-app setup guides with App Store / Play links.
-- **One YAML file.** No admin UI to keep in sync. Apps, branding and most settings reload on save; OIDC, database and key settings need a restart.
+- **One YAML file.** No admin UI to keep in sync. Apps, branding and most settings reload on save; OIDC, database and key settings, and the folder of custom integrations, need a restart.
 - **Small and private.** A single container (amd64 / arm64) with built-in SQLite, so there's no separate database to run. No telemetry. A few features reach public services; [what leaves the box](#what-leaves-the-box) lists them.
 
 <p>
@@ -25,7 +25,7 @@ Search reaches inside the apps people have connected, with their own login: one 
 ![Launcher searching a calendar, Jellyfin, music and photos at once](docs/screenshots/integrations.jpg)
 <sub>Mock data. The photos are CC0 from StockSnap.</sub>
 
-Open a result for its details and play it straight from the launcher.
+Open a result for its details, laid out for what it is: a film to play, a document to download, a task with its checklist, an article to read.
 
 ![A film's details in the launcher, with Play on Jellyfin](docs/screenshots/film-detail.jpg)
 <sub>Mock data. The poster, album covers and titles are made up for the demo.</sub>
@@ -105,34 +105,34 @@ What Holm deliberately leaves out: server stats, container health, uptime widget
 
 | App | Search |
 |---|---|
-| Immich | Photos |
-| Paperless-ngx | Documents |
-| Nextcloud | Files |
+| Immich | Photos, opened whole with **Download original** |
+| Paperless-ngx | Documents, opened with their details and **Download** |
+| Nextcloud | Files, pictures as tiles; opened with **Download** |
 | Jellyfin | Movies, shows and music (Quick Connect sign-in) |
 | Plex | Movies, shows and music (sign-in at plex.tv/link) |
 | Navidrome | Artists, albums, playlists and songs, with an optional player for songs, albums and playlists |
-| Audiobookshelf | Audiobooks and podcasts |
-| Mealie | Recipes |
+| Audiobookshelf | Audiobooks and podcasts, opened with progress and description |
+| Mealie | Recipes, opened in full |
 | Seerr | Movies and shows: play or request (signs in through Jellyfin or Plex) |
-| Planka | Cards, by name |
-| Karakeep | Bookmarks; under `!b`, tags and lists to search inside |
-| Linkwarden | Links |
-| Calendar (CalDAV) | Events, with optional reminders and upcoming events on the page |
-| Miniflux | Articles from your feeds |
-| Komga | Comics, manga and book series |
-| Kavita | Manga, comics and book series |
-| Papra | Documents, by name and content |
-| Thingport | 3D models; under `!tp`, collections and tags too |
+| Planka | Cards, by name, opened with people, labels, task lists and comments |
+| Karakeep | Bookmarks, opened with summary and tags; under `!b`, tags and lists to search inside |
+| Linkwarden | Links, opened with screenshot and description |
+| Calendar (CalDAV) | Events, opened with time, place and **Join call**, with optional reminders and upcoming events on the page |
+| Miniflux | Articles from your feeds, read in full with **Star** and **Read** |
+| Komga | Comics, manga and book series, opened with cover and summary |
+| Kavita | Manga, comics and book series, opened with cover and summary |
+| Papra | Documents, by name and content, opened with **Download** |
+| Thingport | 3D models, opened with picture, files and description; under `!tp`, collections and tags too |
 | Memos | Your own memos, opened in full with live checklists (Memos 0.26 or later) |
 | Plane | Work items, by title or ID, opened with state, assignees and description |
 | Vikunja | Tasks, open ones first, opened with live checklists; under `!vk`, typed text becomes a new task in your Inbox |
-| GitHub | Your repos, plus issues and PRs you're involved in (one owner's repos per token, plus public ones); under `!gh`, repos, issues and PRs in sections of their own |
-| Gitea | Repos, issues and PRs on your Gitea server; under `!gt`, in sections of their own |
+| GitHub | Your repos, plus issues and PRs you're involved in (one owner's repos per token, plus public ones); under `!gh`, repos, issues and PRs in sections of their own; issues and PRs open with comments, repos with their README |
+| Gitea | Repos, issues and PRs on your Gitea server; under `!gt`, in sections of their own; they open as GitHub's do |
 | Invidious | YouTube videos, from the Invidious server set in `config.yml`; no sign-in |
 
 **App health** is a health check built into each app tile, supporting Kener, Uptime Kuma, Gatus and Cachet, or a plain URL check; see [App health](docs/configuration.md#app-health).
 
-Adding an integration is one adapter file and one import line. [docs/integrations.md](docs/integrations.md) covers enabling, connecting, the security model and writing a new adapter.
+An integration is one file. A built-in one is that file plus one import line; your own goes in a folder Holm reads at start (`integrations_dir`), with no rebuild, and shows as **Custom** in Configure. [docs/integrations.md](docs/integrations.md) walks through writing one, from a search result to a detail view, and covers enabling, connecting and the security model.
 
 ## What leaves the box
 
@@ -148,6 +148,7 @@ Holm has no telemetry. These features do talk to public services:
 | Weather | `api.open-meteo.com`; place search `geocoding-api.open-meteo.com`; "use my location" names the place with `nominatim.openstreetmap.org` | The visitor's browser, with the coordinates or the typed place |
 | GitHub integration | `api.github.com`, with the user's own token and the typed query | Holm's server, only for users who connect GitHub |
 | Fallback search | Google by default (`search.url`) | The visitor's browser, only when they send a query there |
+| Images inside a detail view's text (a memo, a Miniflux article, a GitHub or Gitea README, issue or PR) | Wherever the text points them, without a referrer | The visitor's browser, when the detail view opens |
 | Custom font, icon URLs, logo | Whatever URL `config.yml` names | The visitor's browser |
 
 Turn off `weather`, point `wallpapers.path` at a local folder (or turn wallpapers off), use `di:` / `si:` icons or local files, and point `search.url` at your own engine to keep everything in-house.
