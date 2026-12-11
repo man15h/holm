@@ -36,8 +36,8 @@ test('an image opens whole, another file as a document, and a folder in Nextclou
 	assert.deepEqual(results.map((r) => [r.detail ?? null, r.meta?.kind ?? null]), [
 		[{ id: '412', path: '/Photos/Rajgad.jpg' }, 'file'],
 		[{ id: '518', path: '/Documents/List.pdf' }, 'document'],
-		[null, null],
-		[null, null]
+		[null, 'file'],
+		[null, 'file']
 	]);
 	assert.equal(results[0].openLabel, 'Open in Nextcloud');
 });
@@ -51,9 +51,9 @@ test('a file opens with its day, type, size and folder, and a download by its pa
 	assert.equal(d.title, 'Trek list');
 	assert.equal(d.photo, undefined);
 	assert.deepEqual(d.fields, [
-		{ icon: 'date', label: 'Modified', at: '2026-06-01T09:00:00.000Z' },
+		{ label: 'Modified', at: '2026-06-01T09:00:00.000Z' },
 		{ icon: 'page', label: 'File', value: 'PDF', note: '248 KB' },
-		{ icon: 'type', label: 'Folder', value: '/Documents' }
+		{ label: 'Folder', value: '/Documents' }
 	]);
 	const id = Buffer.from('/Documents/Trek list.pdf').toString('base64url');
 	assert.equal(d.download.href, `/api/integrations/nextcloud/proxy/file/${id}`);

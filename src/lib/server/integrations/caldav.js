@@ -142,9 +142,9 @@ export default ({ fields }) => ({
 			// calendar's own name, "Stalwart Calendar (you@…)", says little).
 			// A location that is only the call link shows as the button instead.
 			fields: [
-				{ icon: 'date', label: 'When', ...whenRow(when, timeZone) },
-				{ icon: 'place', label: 'Place', value: onlyLink(e.location, e.call) ? '' : e.location || '' },
-				{ icon: 'type', label: 'Calendar', value: server || '' }
+				{ label: 'When', ...whenRow(when, timeZone) },
+				{ label: 'Place', value: onlyLink(e.location, e.call) ? '' : e.location || '' },
+				{ label: 'Calendar', value: server || '' }
 			].filter((f) => f.value),
 			overview: e.description,
 			link: e.call ? { label: 'Join call', href: e.call } : null
@@ -448,7 +448,10 @@ function dayTile(start, timeZone = 'UTC') {
 // 15 min, 1 h, 1 h 30 min; whole days past a day.
 function duration(ms) {
 	const min = Math.round(ms / 60000);
-	if (min >= 24 * 60) return `${Math.round(min / (24 * 60))} days`;
+	if (min >= 24 * 60) {
+		const days = Math.round(min / (24 * 60));
+		return days === 1 ? '1 day' : `${days} days`;
+	}
 	const h = Math.floor(min / 60);
 	const m = min % 60;
 	return [h ? `${h} h` : '', m ? `${m} min` : ''].filter(Boolean).join(' ');

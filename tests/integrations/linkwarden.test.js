@@ -36,8 +36,8 @@ test('a link opens with its screenshot, site, collection, date, tags and descrip
 	assert.equal(d.photo, '/api/integrations/linkwarden/proxy/image/7');
 	assert.deepEqual(d.fields, [
 		{ icon: 'page', label: 'Site', value: 'food.example.com' },
-		{ icon: 'type', label: 'Collection', value: 'Recipes' },
-		{ icon: 'added', label: 'Added', at: '2026-11-02T09:00:00.000Z' }
+		{ label: 'Collection', value: 'Recipes' },
+		{ label: 'Added', at: '2026-11-02T09:00:00.000Z' }
 	]);
 	assert.deepEqual(d.chips, [{ text: 'pasta' }, { text: 'quick' }]);
 	assert.equal(d.overview, 'A late-night pasta');

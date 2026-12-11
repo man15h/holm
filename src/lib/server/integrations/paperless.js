@@ -65,7 +65,7 @@ export default ({ auth, fields, image, download }) => ({
 						thumbnail: proxyUrl('thumbnail', String(doc.id)),
 						href: `${api.base}/documents/${doc.id}/details`,
 						openLabel: 'Open in Paperless',
-						// As a photo's: Open is a link under the facts, by Download.
+						// Opens in the viewer, with Open and Download in its pane.
 						detail: { id: String(doc.id) }
 					})),
 					more: `${api.base}/documents?${new URLSearchParams({ query: trimmed })}`
@@ -93,11 +93,11 @@ export default ({ auth, fields, image, download }) => ({
 		const file = doc.archived_file_name || doc.original_file_name || '';
 		return {
 			title: doc.title || `Document #${id}`,
-			// A photo's icon rows, each with its detail under it.
+			// The viewer's rows, in its pane under the title.
 			fields: [
-				{ icon: 'person', label: 'From', value: correspondent },
-				{ icon: 'type', label: 'Type', value: type },
-				{ icon: 'date', label: 'Created', at: String(doc.created || '').slice(0, 10) },
+				{ label: 'From', value: correspondent },
+				{ label: 'Type', value: type },
+				{ label: 'Created', at: String(doc.created || '').slice(0, 10) },
 				{ icon: 'page', label: 'File', value: doc.archived_file_name ? 'PDF' : fileType(doc.mime_type, file), ...(pages ? { note: `${pages} ${pages === 1 ? 'page' : 'pages'}` } : {}) }
 			].filter((f) => f.value || f.at),
 			chips: tags.filter((tag) => tag.name).map((tag) => ({ text: tag.name, color: safeColor(tag.color) })),

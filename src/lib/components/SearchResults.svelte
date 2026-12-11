@@ -79,7 +79,8 @@
 	// A row's date stands alone, so it starts with a capital: "Yesterday".
 	function whenOf(at) {
 		const t = factOf({ at });
-		return { ...t, text: t.text.charAt(0).toUpperCase() + t.text.slice(1) };
+		// One it can't read falls back to the row's value.
+		return t.text && { ...t, text: t.text.charAt(0).toUpperCase() + t.text.slice(1) };
 	}
 
 	function linkParts(text) {
@@ -387,16 +388,16 @@
 {#snippet recipeBlock(d)}
 	{#if d.recipe?.ingredients?.length || d.recipe?.steps?.length}
 		<!-- Each heading carries a count on its right: who the ingredients serve, how many steps. -->
-		{@const count = d.recipe.steps.filter((s) => !s.section).length}
+		{@const count = (d.recipe.steps || []).filter((s) => !s.section).length}
 		<div class="launcher-detail-recipe">
-			<section>
+			{#if d.recipe.ingredients?.length}<section>
 				<h4>Ingredients{#if d.recipe.servings}<span>for {d.recipe.servings}</span>{/if}</h4>
 				<ul>{#each d.recipe.ingredients as ing}<li class:is-section={ing.section}>{#if ing.section}{ing.section}{:else}{#if ing.qty}<b>{ing.qty}</b>{' '}{/if}{ing.text}{/if}</li>{/each}</ul>
-			</section>
-			<section>
-				<h4>Steps{#if count}<span>{count} {count === 1 ? 'step' : 'steps'}</span>{/if}</h4>
+			</section>{/if}
+			{#if count}<section>
+				<h4>Steps<span>{count} {count === 1 ? 'step' : 'steps'}</span></h4>
 				<ol>{#each d.recipe.steps as step}{#if step.section}<li class="is-section">{step.section}</li>{:else}<li>{#if step.title}<b>{step.title}</b>{' '}{/if}{step.text}</li>{/if}{/each}</ol>
-			</section>
+			</section>{/if}
 		</div>
 	{/if}
 {/snippet}
@@ -510,10 +511,11 @@
 	{#if detail}
 		{@const blocks = { facts: factsBlock, genres: genresBlock, stats: statsBlock, fields: fieldsBlock, recipe: recipeBlock, text: textBlock, comments: commentsBlock, about: aboutBlock }}
 		{@const rows = detail.data && !reader ? detail.data.fields?.filter((f) => !isNote(f)) || [] : []}
-		<!-- A task has a pane with two rows or more; a viewer always has one,
-		     with its title on top, so the picture gets the view's full
-		     height. Anywhere else the rows sit under the title. -->
-		{@const side = view === 'viewer' || view === 'task' && rows.length > 1}
+		<!-- A task has a pane with two rows or more, and keeps it while it
+		     loads so Open doesn't jump; a viewer always has one, with its
+		     title on top, so the picture gets the view's full height.
+		     Anywhere else the rows sit under the title. -->
+		{@const side = view === 'viewer' || view === 'task' && (!detail.data || rows.length > 1)}
 		<!-- Detail view, in place of the list: the breadcrumb line, then a
 		     shape that says what was opened (resultTypes.js `view`). -->
 		<div class="launcher-scroll launcher-detail is-{view}" class:is-reader={reader} role="region" aria-label="Details for {detail.title}" bind:this={detailEl}>
