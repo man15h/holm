@@ -136,8 +136,9 @@ export default ({ fields }) => ({
 		const server = serverName(config);
 		return {
 			title: e.summary || 'Untitled event',
-			// A task's side column, each row led by its icon: the day with the
-			// time under it, the place, and where the calendar lives (a
+			day: dayTile(start, timeZone),
+			// When and where, under the title beside the day tile: the day with
+			// the time under it, the place, and where the calendar lives (a
 			// calendar's own name, "Stalwart Calendar (you@…)", says little).
 			// A location that is only the call link shows as the button instead.
 			fields: [
@@ -436,6 +437,12 @@ function whenRow(e, timeZone = 'UTC') {
 	if (!e.end || e.end === e.start) return { value: day(e.start), note: time(e.start) };
 	const value = day(e.start) === day(e.end) ? day(e.start) : `${day(e.start)} – ${day(e.end)}`;
 	return { value, note: [`${time(e.start)} – ${time(e.end)}`, duration(e.end - e.start)] };
+}
+
+// The detail view's day tile: "Dec" over "9", "Tue" under, in the event's time zone.
+function dayTile(start, timeZone = 'UTC') {
+	const part = (opt) => new Intl.DateTimeFormat('en-US', { timeZone, ...opt }).format(start);
+	return { month: part({ month: 'short' }), date: part({ day: 'numeric' }), weekday: part({ weekday: 'short' }) };
 }
 
 // 15 min, 1 h, 1 h 30 min; whole days past a day.
