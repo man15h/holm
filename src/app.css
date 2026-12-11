@@ -1969,7 +1969,8 @@ body.search-active .launcher-host { z-index: 40; }
 }
 /* The breadcrumb line: back, and the app and section. Part of the view, not a strip: no divider under it. */
 .launcher-detail-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 30px; margin: 4px 12px 14px; }
-.launcher-detail-back {
+.launcher-detail-back,
+.launcher-detail-close {
 	display: inline-grid;
 	place-items: center;
 	width: 24px;
@@ -1982,8 +1983,9 @@ body.search-active .launcher-host { z-index: 40; }
 	color: var(--color-content-dim);
 	cursor: pointer;
 }
-.launcher-detail-back svg { width: 15px; height: 15px; }
-.launcher-detail-back:hover { background: var(--launcher-sel); color: var(--color-content-muted); }
+.launcher-detail-back svg, .launcher-detail-close svg { width: 15px; height: 15px; }
+.launcher-detail-back:hover, .launcher-detail-close:hover { background: var(--launcher-sel); color: var(--color-content-muted); }
+.launcher-detail-close { display: none; margin: 0 -4px 0 0; }
 .launcher-detail-crumb { display: inline-flex; align-items: center; gap: 7px; min-width: 0; margin-right: auto; font-size: var(--text-label); color: var(--color-content-dim); }
 /* The app's flat mark in one tone, on a rounded square. */
 .launcher-detail-crumb-icon { flex: 0 0 auto; display: inline-flex; width: 20px; height: 20px; padding: 4px; border-radius: var(--radius-sm); background: var(--color-surface-card-strong); }
@@ -2212,6 +2214,11 @@ body.search-active .launcher-host { z-index: 40; }
 	.launcher-detail-filetype { width: 96px; height: 120px; }
 	.launcher-detail-side { order: 3; align-self: stretch; max-height: none; overflow: visible; }
 	.launcher-detail-prose { order: 4; padding-top: 0; }
+	/* The poster is the picture here: the backdrop behind the title would show the film twice. */
+	.launcher-detail.has-backdrop .launcher-detail-backdrop { display: none; }
+	.launcher-detail.has-backdrop .launcher-detail-head { margin-top: 0; }
+	/* Nothing closes the palette on a phone but clearing the search: a close button ends the bar. */
+	.launcher-detail-close { display: inline-grid; }
 }
 .launcher-detail-lead .launcher-tags { flex-wrap: wrap; }
 .launcher-detail-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
@@ -2302,7 +2309,8 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-placeholder { max-width: 56ch; }
 .launcher-detail-placeholder .launcher-skeleton-line { display: block; width: 100%; margin: 0 0 12px; }
 .launcher-detail-placeholder .launcher-skeleton-line.is-short { width: 55%; }
-.launcher-detail-tagline { font-style: italic; color: var(--color-content-dim); }
+/* Not italic: the app's fonts have no italic, and the browser fell back to a monospace one. */
+.launcher-detail-tagline { color: var(--color-content-dim); }
 .launcher-detail-cast { color: var(--color-content-dim); }
 .launcher-detail-cast span { color: var(--color-content-muted); font-weight: 600; margin-right: 4px; }
 
@@ -2319,8 +2327,17 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-fact:has(> i)::before { margin-right: -5px; }
 .launcher-fact i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
 .launcher-fact.is-warn { color: var(--warn-text); }
+/* How far you have read or listened: a short bar before the share. */
+.launcher-fact:has(> .launcher-fact-bar) { display: inline-flex; align-items: center; gap: 6px; }
+.launcher-fact:has(> .launcher-fact-bar)::before { margin-right: -6px; }
+.launcher-fact-bar { flex: none; width: 44px; height: 4px; border-radius: 2px; background: var(--hero-search-chip-bg); box-shadow: inset 0 0 0 1px var(--hero-search-chip-border); overflow: hidden; }
+.launcher-fact-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
 .launcher-detail-chips { display: flex; flex-wrap: wrap; gap: 6px; color: var(--color-content-muted); }
 .launcher-detail-chips em { font-style: normal; color: var(--color-content-dim); margin-right: 2px; }
+/* Genres and labels are words, not buttons: no pill, a dot between them
+   as on the facts line. A person keeps their initials. */
+.launcher-detail-chips .launcher-field-chip:not(:has(> b)) { padding: 0; border-radius: 0; background: none; font-size: var(--text-label); }
+.launcher-detail-chips .launcher-field-chip:not(:has(> b)) + .launcher-field-chip:not(:has(> b))::before { content: '·'; margin: 0 2px 0 -2px; opacity: 0.6; }
 .launcher-detail-fields {
 	display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px;
 	/* Plain rows, no box and no hairline: the gap alone sets them apart. */
@@ -2570,6 +2587,19 @@ body.search-active .launcher-host { z-index: 40; }
 		border-top: 1px solid var(--hero-search-border) !important;
 	}
 	.launcher-footer-hint { display: none; }
+}
+/* A phone: the results run the screen's full width, square at the sides,
+   a thin overlay-like scroll bar, and no key hints on the footer. */
+@media (max-width: 640px) {
+	.hero-search .launcher-panel,
+	.hero-search.is-open .launcher-panel {
+		left: calc(50% - 50vw);
+		right: calc(50% - 50vw);
+		border-inline: 0 !important;
+		border-radius: 0 !important;
+	}
+	.launcher-scroll { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.22) transparent; }
+	.launcher-footer kbd { display: none; }
 }
 @keyframes launcher-spin { to { transform: rotate(360deg); } }
 /* Mobile account button: bottom-right, above the home indicator. */

@@ -94,7 +94,7 @@
  * @property {{ href: string, name?: string, label?: string, refused?: string }} [download]  The view's Download button, first: `href` is one of this integration's `download` proxy handlers (`ctx.proxyUrl`), `name` the file name to save as when the app sends none, `label` defaults to 'Download', `refused` the line shown in its place when the app refuses the key (a 401 or 403)
  * @property {{ label: string, href: string } | null} [link]  The view's open button
  * @property {{ key: string, label: string, on: boolean, params: object }[]} [toggles]  Buttons after the open buttons that switch something on or off (an article's Star and Read): a press runs `actions[key]` with `params` plus `{ on }`, the new state; the button shows as pressed while on
- * @property {(string | { text: string, color?: string, warn?: boolean, href?: string } | { label?: string, at: string })[]} [facts]  facts block: short facts on one line (year, runtime); an object gets a dot in `color`, red with `warn` or a link to `href`, or is a time: `at` (ISO) shows as "Edited 2 days ago", `label` first
+ * @property {(string | { text: string, color?: string, warn?: boolean, href?: string, progress?: number } | { label?: string, at: string })[]} [facts]  facts block: short facts on one line (year, runtime); an object gets a dot in `color`, red with `warn`, a link to `href` or a short bar before it at `progress` (0 to 1, how far you are), or is a time: `at` (ISO) shows as "Edited 2 days ago", `label` first
  * @property {boolean} [pinned]                  facts block
  * @property {number|null} [rating]              facts block
  * @property {{ month: string, date: string, weekday: string }} [day]  an event's day tile beside its title ("Dec", "9", "Tue")

@@ -23,6 +23,7 @@
 		emptyText = '',
 		detail = null,
 		ondetailclose = () => {},
+		onclose = () => {},
 		ontaskcheck = () => {},
 		onselect = () => {},
 		onrun = () => {},
@@ -61,6 +62,11 @@
 	// a row's too. A day with no time ("2026-10-28") is that day here, not
 	// midnight UTC, and counts in days.
 	const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+	// A fact that says what the breadcrumb or a row already says ("Audiobook"
+	// under "… / Audiobook") is left out of the facts line.
+	const same = (a, b) => !!a && !!b && String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+	const repeats = (f, d) => same(f.text, detail?.crumb?.section) || (d.fields || []).some((r) => same(f.text, r.value));
+
 	function factOf(f) {
 		if (typeof f === 'string') return { text: f };
 		if (!f.at) return f;
@@ -182,7 +188,7 @@
 	// under its source, beside the dish; a model's at the head's right, as
 	// every other view's.
 	const posterButtons = $derived(view === 'cover' && (look === 'poster' || look === 'hero'));
-	// A poster cover's few rows follow its text, as a film's cast does.
+	// A poster cover needs three rows for a pane; fewer sit under its chips.
 	const posterRows = $derived(view === 'cover' && look === 'poster');
 	// A recipe's head scrolls away with its steps, so a short window keeps
 	// its height for the text.
@@ -347,7 +353,7 @@
 <!-- The detail view's blocks (DETAIL_BLOCKS in resultTypes.js), each given the details reply. -->
 {#snippet factsBlock(d)}
 	<div class="launcher-detail-facts" hidden={!d.facts?.length && !d.pinned && !d.rating}>
-		{#each (d.facts || []).map(factOf) as fact}<span class="launcher-fact" class:is-warn={fact.warn} title={fact.title}>{#if fact.color}<i style:background={fact.color}></i>{/if}{#if fact.href}<a href={fact.href} target="_blank" rel="noopener noreferrer" onmousedown={(e) => e.preventDefault()}>{fact.text}</a>{:else}{fact.text}{/if}</span>{/each}
+		{#each (d.facts || []).map(factOf).filter((f) => !repeats(f, d)) as fact}<span class="launcher-fact" class:is-warn={fact.warn} title={fact.title}>{#if fact.color}<i style:background={fact.color}></i>{/if}{#if fact.progress != null}<span class="launcher-fact-bar" aria-hidden="true"><span style:width="{Math.round(Math.min(1, Math.max(0, fact.progress)) * 100)}%"></span></span>{/if}{#if fact.href}<a href={fact.href} target="_blank" rel="noopener noreferrer" onmousedown={(e) => e.preventDefault()}>{fact.text}</a>{:else}{fact.text}{/if}</span>{/each}
 		{#if d.pinned}<span class="launcher-detail-pinned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>Pinned</span>{/if}
 		{#if d.rating && look === 'hero'}
 			<!-- A recipe's rating is out of five: five stars, its own filled. -->
@@ -433,7 +439,7 @@
 		{@const count = (d.recipe.steps || []).filter((s) => !s.section).length}
 		<div class="launcher-detail-recipe">
 			{#if d.recipe.ingredients?.length}<section>
-				<h4>Ingredients{#if d.recipe.servings || d.recipe.makes}<span class="launcher-detail-serves" aria-label={d.recipe.servings ? `Serves ${d.recipe.servings}` : `Makes ${d.recipe.makes}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>{d.recipe.servings || d.recipe.makes}</span>{/if}</h4>
+				<h4>Ingredients{#if d.recipe.servings || d.recipe.makes}<span class="launcher-detail-serves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>{d.recipe.servings ? `Serves ${d.recipe.servings}` : `Makes ${d.recipe.makes}`}</span>{/if}</h4>
 				<ul>{#each d.recipe.ingredients as ing}<li class:is-section={ing.section}>{#if ing.section}{ing.section}{:else}{#if ing.qty}<b>{ing.qty}</b>{' '}{/if}{ing.text}{/if}</li>{/each}</ul>
 			</section>{/if}
 			{#if count}<section>
@@ -543,7 +549,7 @@
 			{@render blocks.facts(detail.data)}
 			<div class="launcher-detail-chips">{@render blocks.genres(detail.data)}</div>
 			{@render blocks.stats(detail.data)}
-			{#if !side && !posterRows}{@render blocks.fields({ fields: rows })}{/if}
+			{#if !side}{@render blocks.fields({ fields: rows })}{/if}
 		{:else if detail.r?.subtitle}
 			<div class="launcher-detail-facts"><span>{detail.r.subtitle}</span></div>
 		{/if}
@@ -562,7 +568,7 @@
 		<!-- A viewer always has a pane, with its title on top, so the picture
 		     gets the view's full height. A task, a cover, or a kind whose type
 		     has a pane (a repository) has one once its rows are in, two or more
-		     (a poster needs three; with fewer they follow its text). The pane
+		     (a poster needs three). The pane
 		     holds rows only, so nothing waits on an empty one while it loads.
 		     Anywhere else the rows sit under the title. -->
 		{@const side = view === 'viewer' || (view === 'task' || view === 'cover' || resultType(detail.r?.meta?.kind).pane) && !!detail.data && rows.length > (posterRows ? 2 : 1)}
@@ -579,6 +585,10 @@
 					<span>{detail.crumb?.app}</span>
 					{#if detail.crumb?.section && detail.crumb.section !== detail.crumb.app}<span aria-hidden="true">/</span><span>{detail.crumb.section}</span>{/if}
 				</span>
+				<!-- On a phone only: close the search, as Escape does on a keyboard. -->
+				<button type="button" class="launcher-detail-close" aria-label="Close search" onmousedown={(e) => e.preventDefault()} onclick={onclose}>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+				</button>
 			</div>
 			<!-- The head: the title, its facts and chips, across the view (a
 			     viewer's sit on top of its pane instead). A cover has its art
@@ -613,8 +623,6 @@
 							<!-- Your own note on a bookmark reads with the text, not the rows. -->
 							{@render blocks.fields({ fields: detail.data.fields?.filter(isNote) })}
 							{#each DETAIL_BLOCKS.body.filter((name) => name !== 'fields') as name}{@render blocks[name](detail.data)}{/each}
-							<!-- A poster's few rows follow its text, as a film's cast does. -->
-							{#if !side && posterRows}{@render blocks.fields({ fields: rows })}{/if}
 						{/if}
 					</div>
 				</div>

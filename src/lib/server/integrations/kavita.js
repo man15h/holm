@@ -99,7 +99,7 @@ export default ({ auth, fields, HttpError }) => ({
 				meta?.releaseYear > 0 ? String(meta.releaseYear) : '',
 				pages ? `${pages.toLocaleString('en-US')} pages` : '',
 				STATUS[meta?.publicationStatus] || '',
-				!pages || !read ? '' : read === pages ? 'Read' : `${Math.round((read / pages) * 100)}% read`
+				!pages || !read ? '' : read === pages ? 'Read' : { text: `${Math.round((read / pages) * 100)}% read`, progress: read / pages }
 			].filter(Boolean),
 			genres: (meta?.genres || []).map((g) => g?.title).filter(Boolean).slice(0, 4),
 			fields: [
