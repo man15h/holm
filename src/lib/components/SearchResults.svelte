@@ -82,11 +82,6 @@
 		return { ...t, text: t.text.charAt(0).toUpperCase() + t.text.slice(1) };
 	}
 
-	// A recipe list and the section title it opens with, if it does.
-	function leadSection(list = []) {
-		return list[0]?.section ? [list.slice(1), list[0].section] : [list, ''];
-	}
-
 	function linkParts(text) {
 		const parts = [];
 		let last = 0;
@@ -156,6 +151,8 @@
 	// An article's full view is the reader: one readable column.
 	const reader = $derived(detail?.r?.meta?.kind === 'article');
 
+	// The view's shape (resultTypes.js): task, cover, viewer, reading or event.
+	const view = $derived(resultType(detail?.r?.meta?.kind).view);
 	const compact = $derived(look === 'compact' || look === 'icon');
 	const iconOnly = $derived(look === 'icon' || (compact && !detail?.thumbnail));
 	// A photo, and a document, take the photo's look: whole, across the
@@ -310,7 +307,13 @@
 	<div class="launcher-detail-facts" hidden={!d.facts?.length && !d.pinned && !d.rating}>
 		{#each (d.facts || []).map(factOf) as fact}<span class="launcher-fact" class:is-warn={fact.warn} title={fact.title}>{#if fact.color}<i style:background={fact.color}></i>{/if}{#if fact.href}<a href={fact.href} target="_blank" rel="noopener noreferrer" onmousedown={(e) => e.preventDefault()}>{fact.text}</a>{:else}{fact.text}{/if}</span>{/each}
 		{#if d.pinned}<span class="launcher-detail-pinned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>Pinned</span>{/if}
-		{#if d.rating}
+		{#if d.rating && look === 'hero'}
+			<!-- A recipe's rating is out of five: five stars, its own filled. -->
+			<span class="launcher-detail-rating is-stars" aria-label="{d.rating} of 5">
+				{#each [1, 2, 3, 4, 5] as n}<svg class:is-off={n > Math.round(d.rating)} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>{/each}
+				<span aria-hidden="true">{d.rating} of 5</span>
+			</span>
+		{:else if d.rating}
 			<span class="launcher-detail-rating">
 				<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
 				{d.rating}
@@ -328,6 +331,12 @@
 	{/if}
 	{#if d.genres?.length}
 		<div class="launcher-tags">{#each d.genres as g}<span class="launcher-field-chip" title={g}><span>{g}</span></span>{/each}</div>
+	{/if}
+{/snippet}
+
+{#snippet statsBlock(d)}
+	{#if d.stats?.length}
+		<dl class="launcher-detail-stats surface-0 rounded-md">{#each d.stats as s}<div><dt>{s.label}</dt><dd>{s.value}</dd></div>{/each}</dl>
 	{/if}
 {/snippet}
 
@@ -377,17 +386,16 @@
 
 {#snippet recipeBlock(d)}
 	{#if d.recipe?.ingredients?.length || d.recipe?.steps?.length}
-		<!-- A list that opens with a section title wears it on its heading. -->
-		{@const [ings, ingsLead] = leadSection(d.recipe.ingredients)}
-		{@const [steps, stepsLead] = leadSection(d.recipe.steps)}
+		<!-- Each heading carries a count on its right: who the ingredients serve, how many steps. -->
+		{@const count = d.recipe.steps.filter((s) => !s.section).length}
 		<div class="launcher-detail-recipe">
 			<section>
-				<h4>Ingredients{#if ingsLead}<span>{ingsLead}</span>{/if}</h4>
-				<ul>{#each ings as ing}<li class:is-section={ing.section}>{#if ing.section}{ing.section}{:else}{#if ing.qty}<b>{ing.qty}</b>{' '}{/if}{ing.text}{/if}</li>{/each}</ul>
+				<h4>Ingredients{#if d.recipe.servings}<span>for {d.recipe.servings}</span>{/if}</h4>
+				<ul>{#each d.recipe.ingredients as ing}<li class:is-section={ing.section}>{#if ing.section}{ing.section}{:else}{#if ing.qty}<b>{ing.qty}</b>{' '}{/if}{ing.text}{/if}</li>{/each}</ul>
 			</section>
 			<section>
-				<h4>Steps{#if stepsLead}<span>{stepsLead}</span>{/if}</h4>
-				<ol>{#each steps as step}{#if step.section}<li class="is-section">{step.section}</li>{:else}<li>{#if step.title}<b>{step.title}</b>{' '}{/if}{step.text}</li>{/if}{/each}</ol>
+				<h4>Steps{#if count}<span>{count} {count === 1 ? 'step' : 'steps'}</span>{/if}</h4>
+				<ol>{#each d.recipe.steps as step}{#if step.section}<li class="is-section">{step.section}</li>{:else}<li>{#if step.title}<b>{step.title}</b>{' '}{/if}{step.text}</li>{/if}{/each}</ol>
 			</section>
 		</div>
 	{/if}
@@ -481,11 +489,14 @@
 
 <div class="launcher-panel hero-search-results" style:min-height={panelOpen && actionsHeight ? `${actionsHeight + 54}px` : null}>
 	{#if detail}
-		{@const blocks = { facts: factsBlock, genres: genresBlock, fields: fieldsBlock, recipe: recipeBlock, text: textBlock, comments: commentsBlock, about: aboutBlock }}
+		{@const blocks = { facts: factsBlock, genres: genresBlock, stats: statsBlock, fields: fieldsBlock, recipe: recipeBlock, text: textBlock, comments: commentsBlock, about: aboutBlock }}
 		{@const rows = detail.data && !reader ? detail.data.fields?.filter((f) => !isNote(f)) || [] : []}
-		<!-- Detail view, in place of the list: the breadcrumb line, then the
-		     text beside a column of rows and actions. -->
-		<div class="launcher-scroll launcher-detail" class:is-reader={reader} role="region" aria-label="Details for {detail.title}" bind:this={detailEl}>
+		<!-- Only a task and a viewer have a pane, and only with two rows or
+		     more; anywhere else the rows sit under the title. -->
+		{@const side = (view === 'task' || view === 'viewer') && rows.length > 1}
+		<!-- Detail view, in place of the list: the breadcrumb line, then a
+		     shape that says what was opened (resultTypes.js `view`). -->
+		<div class="launcher-scroll launcher-detail is-{view}" class:is-reader={reader} role="region" aria-label="Details for {detail.title}" bind:this={detailEl}>
 			<div class="launcher-detail-bar">
 				<button type="button" class="launcher-detail-back" aria-label="Back to results" onmousedown={(e) => e.preventDefault()} onclick={ondetailclose}>
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
@@ -495,14 +506,19 @@
 					<span>{detail.crumb?.app}</span>
 					{#if detail.crumb?.section && detail.crumb.section !== detail.crumb.app}<span aria-hidden="true">/</span><span>{detail.crumb.section}</span>{/if}
 				</span>
+				{#if !side}{@render actionButtons(detail)}{/if}
 			</div>
-			<!-- One layout for every type: the title, its facts and chips on a
-			     row of their own, across the view; under it the art and then
-			     the text on the left, and on the right a pane of rows with the
-			     actions at its foot. A view with no rows has no pane: its text
-			     takes the width, and its actions sit at the title row's end.
-			     Only the left side scrolls. -->
-			<div class="launcher-detail-head">
+			<!-- The head: the title, its facts and chips, across the view. A
+			     cover has its art beside them, an event its day tile, and
+			     without a pane the rows follow the chips. Under it the body:
+			     the art and the text, with a task's or a viewer's pane of
+			     rows and actions on the right. Without a pane, the actions end
+			     the breadcrumb line. Only the body's left side scrolls. -->
+			<div class="launcher-detail-head" class:is-beside={view === 'cover' && art || view === 'event' && detail.data?.day}>
+				{#if view === 'cover'}{@render stage()}{/if}
+				{#if view === 'event' && detail.data?.day}
+					<div class="launcher-detail-day surface-1 rounded-lg" aria-hidden="true"><span>{detail.data.day.month}</span><b>{detail.data.day.date}</b><span>{detail.data.day.weekday}</span></div>
+				{/if}
 				<div class="launcher-detail-lead">
 					<h3 class="launcher-detail-title">
 						<!-- A feed's icon before an article's title. -->
@@ -512,16 +528,17 @@
 					{#if detail.data}
 						{@render blocks.facts(detail.data)}
 						<div class="launcher-detail-chips">{@render blocks.genres(detail.data)}</div>
+						{@render blocks.stats(detail.data)}
+						{#if !side}{@render blocks.fields({ fields: rows })}{/if}
 					{:else if detail.r?.subtitle}
 						<div class="launcher-detail-facts"><span>{detail.r.subtitle}</span></div>
 					{/if}
 					{#if detail.badge}<div class="launcher-error launcher-detail-error">{detail.badge}</div>{/if}
 				</div>
-				{#if !rows.length}{@render actionButtons(detail)}{/if}
 			</div>
-			<div class="launcher-detail-split" class:is-solo={!rows.length}>
+			<div class="launcher-detail-split" class:is-solo={!side}>
 				<div class="launcher-detail-main" bind:this={mainEl}>
-					{@render stage()}
+					{#if view !== 'cover'}{@render stage()}{/if}
 					<div class="launcher-detail-prose">
 						{#if detail.loading}
 							<div class="launcher-detail-text launcher-detail-placeholder" role="status" aria-label="Loading details"><span class="launcher-skeleton-line"></span><span class="launcher-skeleton-line"></span><span class="launcher-skeleton-line is-short"></span></div>
@@ -534,7 +551,7 @@
 						{/if}
 					</div>
 				</div>
-				{#if rows.length}
+				{#if side}
 					<aside class="launcher-detail-side surface-1 rounded-lg">
 						{@render blocks.fields({ fields: rows })}
 						{@render actionButtons(detail)}

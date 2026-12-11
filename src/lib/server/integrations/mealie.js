@@ -63,8 +63,8 @@ export default ({ auth, fields, image }) => ({
 	},
 
 	/**
-	 * A recipe in full: the photo across the top, its times, source and
-	 * rating, then the ingredients and steps, each with Mealie's section titles.
+	 * A recipe in full: the photo beside its source, rating and times, then
+	 * the ingredients and steps, each with Mealie's section titles.
 	 */
 	async details({ api, proxyUrl, params }) {
 		if (!ITEM_ID.test(params?.id || '')) return null;
@@ -73,18 +73,19 @@ export default ({ auth, fields, image }) => ({
 		return {
 			title,
 			backdrop: recipe.image ? proxyUrl('photo', params.id) : undefined,
-			facts: [
-				servingsOf(recipe),
-				recipe.totalTime || '',
-				recipe.prepTime ? `Prep ${recipe.prepTime}` : '',
-				recipe.performTime || recipe.cookTime ? `Cook ${recipe.performTime || recipe.cookTime}` : '',
-				sourceOf(recipe.orgURL)
-			].filter(Boolean),
+			facts: [sourceOf(recipe.orgURL)].filter(Boolean),
 			rating: recipe.rating || null,
+			stats: [
+				{ label: 'Total', value: recipe.totalTime || '' },
+				{ label: 'Prep', value: recipe.prepTime || '' },
+				{ label: 'Cook', value: recipe.performTime || recipe.cookTime || '' },
+				servingsOf(recipe)
+			].filter((s) => s?.value),
 			// A tag the title already says ("Palak Paneer" on Palak Paneer) is left out.
 			genres: [...(recipe.recipeCategory || []), ...(recipe.tags || [])].map((t) => t?.name)
 				.filter((name) => name && !title.toLowerCase().includes(name.toLowerCase())),
 			recipe: {
+				servings: recipe.recipeServings > 0 ? recipe.recipeServings : undefined,
 				ingredients: (recipe.recipeIngredient || []).flatMap((ing) => {
 					const text = plainFractions(tidyBrackets(ing.display || ing.note || ing.originalText || ''));
 					return [ing.title && { section: ing.title }, text && amountOf(text)].filter(Boolean);
@@ -123,11 +124,11 @@ function sourceOf(url) {
 	}
 }
 
-// "Serves 4", or what it makes ("Makes 6 cups") when it isn't counted in servings.
+// Serves 4, or what it makes (Makes 6 cups) when it isn't counted in servings.
 function servingsOf(recipe) {
-	if (recipe.recipeServings > 0) return `Serves ${recipe.recipeServings}`;
+	if (recipe.recipeServings > 0) return { label: 'Serves', value: String(recipe.recipeServings) };
 	const makes = [recipe.recipeYieldQuantity > 0 ? recipe.recipeYieldQuantity : '', recipe.recipeYield || ''].join(' ').trim();
-	return makes ? `Makes ${makes}` : '';
+	return makes ? { label: 'Makes', value: makes } : null;
 }
 
 // Mealie wraps a note that already has its own brackets in another pair:

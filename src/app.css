@@ -1957,12 +1957,14 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-crumb-icon { flex: 0 0 auto; display: inline-flex; width: 20px; height: 20px; padding: 4px; border-radius: var(--radius-sm); background: var(--color-surface-card-strong); }
 .launcher-detail-crumb-icon img { width: 100%; height: 100%; object-fit: contain; filter: var(--icon-filter-white); opacity: 0.7; }
 .launcher-detail-crumb > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* Every detail view: the breadcrumb line, the title row across the view
-   (title, facts, chips), then two columns: the art and the text on the left,
-   and on the right a pane of rows with the actions at its foot. A view with
-   no rows has no pane; its text takes the width and its actions end the
-   title row. The view doesn't scroll as a whole: the breadcrumb, title row
-   and pane stay put, and only the left side scrolls. */
+/* Every detail view: the breadcrumb line, the head across the view (title,
+   facts, chips), then the body. Its shape says what was opened (`view` in
+   resultTypes.js): a task's text with a pane of rows and actions on the
+   right, a cover's art beside the head, a viewer's picture large with a slim
+   pane, one reading column, or an event's day tile beside the head. A view
+   with one row or none has no pane: the rows follow the chips and the
+   actions end the breadcrumb line. The view doesn't scroll as a whole: the
+   breadcrumb, head and pane stay put, and only the body's left side scrolls. */
 .launcher-detail { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 12px; mask-image: none; }
 .launcher-detail-split {
 	flex: 1 1 auto;
@@ -1983,6 +1985,8 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-lead { flex: 1 1 320px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .launcher-detail-split.is-solo { grid-template-columns: minmax(0, 1fr); }
 .launcher-detail-prose { min-width: 0; padding-top: 18px; }
+/* With no art above it, the text starts level with the pane's top. */
+.launcher-detail-main > .launcher-detail-prose:first-child { padding-top: 0; }
 .launcher-detail-prose > :first-child { margin-top: 0; }
 .launcher-detail-prose > :empty { display: none; }
 .launcher-detail-prose :is(.launcher-detail-md, .launcher-detail-text, .launcher-detail-fields) { margin: 0 0 12px; }
@@ -2003,18 +2007,41 @@ body.search-active .launcher-host { z-index: 40; }
    the ↵ that runs it; only a request is a filled button. */
 .launcher-detail-side .launcher-detail-buttons { flex-direction: column; align-items: stretch; gap: 2px; margin-top: 0; }
 .launcher-detail-side .launcher-detail-buttons:empty { display: none; }
-:is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn { justify-content: flex-start; gap: 10px; margin: 0 -10px; padding: 7px 10px; border-radius: var(--radius-md); background: none; box-shadow: none; color: var(--color-content-muted); font-size: var(--text-label); font-weight: 500; text-align: left; }
-:is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn:not(.is-primary):not(:disabled):hover { filter: none; background: var(--color-surface-card-hover); }
-:is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn:not(.is-primary):not(.is-open):not(:disabled):hover { color: var(--color-content); }
-:is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-open { color: var(--accent-text); font-weight: 600; }
-:is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-open > span { flex: 1; }
-:is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn kbd svg { width: 0.95em; height: 0.95em; }
-:is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-toggle.is-on { box-shadow: none; }
-:is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-primary { margin: 0 0 6px; padding: 8px 14px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
-/* With no pane, the same actions in a row at the title row's end. */
-.launcher-detail-head .launcher-detail-buttons { flex: none; gap: 2px 4px; margin: 0 -10px 0 0; }
-.launcher-detail-head .launcher-detail-btn,
-.launcher-detail-head .launcher-detail-btn.is-primary { margin: 0; }
+:is(.launcher-detail-side, .launcher-detail-bar) .launcher-detail-btn { justify-content: flex-start; gap: 10px; margin: 0 -10px; padding: 7px 10px; border-radius: var(--radius-md); background: none; box-shadow: none; color: var(--color-content-muted); font-size: var(--text-label); font-weight: 500; text-align: left; }
+:is(.launcher-detail-side, .launcher-detail-bar) .launcher-detail-btn:not(.is-primary):not(:disabled):hover { filter: none; background: var(--color-surface-card-hover); }
+:is(.launcher-detail-side, .launcher-detail-bar) .launcher-detail-btn:not(.is-primary):not(.is-open):not(:disabled):hover { color: var(--color-content); }
+:is(.launcher-detail-side, .launcher-detail-bar) .launcher-detail-btn.is-open { color: var(--accent-text); font-weight: 600; }
+:is(.launcher-detail-side, .launcher-detail-bar) .launcher-detail-btn.is-open > span { flex: 1; }
+:is(.launcher-detail-side, .launcher-detail-bar) .launcher-detail-btn kbd svg { width: 0.95em; height: 0.95em; }
+:is(.launcher-detail-side, .launcher-detail-bar) .launcher-detail-btn.is-toggle.is-on { box-shadow: none; }
+:is(.launcher-detail-side, .launcher-detail-bar) .launcher-detail-btn.is-primary { margin: 0 0 6px; padding: 8px 14px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+/* With no pane, the same actions end the breadcrumb line, Open as the filled button. */
+.launcher-detail-bar .launcher-detail-buttons { flex: none; gap: 2px 4px; margin: 0; }
+.launcher-detail-bar .launcher-detail-btn,
+.launcher-detail-bar .launcher-detail-btn.is-primary { margin: 0; }
+.launcher-detail-bar .launcher-detail-btn.is-open { gap: 8px; padding: 6px 8px 6px 12px; background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.launcher-detail-bar .launcher-detail-btn.is-open > svg { display: none; }
+/* A cover's art, or an event's day tile, beside the title, its facts, chips and rows. */
+.launcher-detail-head.is-beside { flex-wrap: nowrap; gap: 24px; }
+.launcher-detail-head.is-beside .launcher-detail-lead { flex: 1 1 auto; }
+/* Without a pane, the rows sit under the chips: a quiet label and value grid. */
+.launcher-detail-lead .launcher-detail-fields { margin: 4px 0 0; gap: 6px 18px; }
+/* A cover's photo (a model's) at cover size, whole. */
+.launcher-detail-head .launcher-detail-art.is-photo { --stage: 220px; width: clamp(200px, 32%, 300px); }
+/* An event: the day tile, then when and where under the title, a step up. */
+.launcher-detail-day { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 84px; padding: 10px 0; font-size: var(--text-label); color: var(--color-content-dim); }
+.launcher-detail-day span:first-child { color: var(--accent-text); font-weight: 600; text-transform: uppercase; letter-spacing: var(--tracking-widest, 0.1em); font-size: var(--text-micro); }
+.launcher-detail-day b { font-size: 2rem; line-height: 1.1; font-weight: 600; color: var(--color-content); }
+.launcher-detail.is-event .launcher-detail-lead .launcher-detail-fields { gap: 10px 18px; }
+.launcher-detail.is-event .launcher-detail-lead .launcher-field-value { color: var(--color-content); }
+/* Reading: one column at a readable measure. */
+.launcher-detail.is-reading .launcher-detail-main,
+.launcher-detail.is-reading .launcher-detail-lead { max-width: 72ch; }
+/* A viewer: the picture or file takes the room, the pane stays slim. */
+.launcher-detail.is-viewer .launcher-detail-split:not(.is-solo) { grid-template-columns: minmax(0, 1fr) minmax(220px, 260px); }
+.launcher-detail-stats { align-self: flex-start; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(64px, max-content); gap: 12px 32px; margin: 4px 0 0; padding: 10px 16px; }
+.launcher-detail-stats dt { font-size: var(--text-micro); color: var(--color-content-dim); }
+.launcher-detail-stats dd { margin: 2px 0 0; font-size: var(--text-body); font-weight: 600; color: var(--color-content); white-space: nowrap; }
 /* The art, under the title: a poster or a page at its own size, a dish, a
    photo or a document's stage across the column. */
 .launcher-detail-art { flex: 0 0 auto; align-self: flex-start; width: 128px; aspect-ratio: 2 / 3; box-shadow: var(--shadow-lift); }
@@ -2022,7 +2049,7 @@ body.search-active .launcher-host { z-index: 40; }
 /* An audiobook's cover is square. */
 .launcher-detail-art.is-square { width: 168px; aspect-ratio: 1; }
 .launcher-detail-art.is-page img { object-fit: contain; object-position: top; }
-.launcher-detail-art.is-dish { width: 100%; height: clamp(140px, 26vh, 240px); aspect-ratio: auto; }
+.launcher-detail-art.is-dish { width: clamp(160px, 30%, 240px); aspect-ratio: 4 / 3; }
 /* A photo or video sits whole, as Google and Apple Photos show one: a wide
    one fills the column's width, an upright one the stage's height. It holds
    a 4:3 frame while it loads. */
@@ -2033,7 +2060,7 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-art.is-photo video { position: static; display: block; width: auto; height: auto; max-width: 100%; max-height: var(--stage); border-radius: var(--radius-lg); }
 /* A document's stage shows a large file-type icon, not the file, since a
    document may be private: a Finder-style page with its type ("PDF") on it. */
-.launcher-detail-art.is-doc { padding: 24px 0; }
+.launcher-detail-art.is-doc { padding: 0 0 24px; }
 .launcher-detail-filetype { width: 128px; height: 160px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45)); --type: #6b6b75; }
 .launcher-detail-filetype .page { stroke: rgba(0, 0, 0, 0.12); stroke-width: 1; }
 .launcher-detail-filetype .fold { fill: #d4d4da; stroke: rgba(0, 0, 0, 0.12); stroke-width: 1; stroke-linejoin: round; }
@@ -2102,6 +2129,9 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-facts > span::before { content: '·'; display: inline-block; width: 17px; margin-left: -17px; text-align: center; opacity: 0.6; }
 .launcher-detail-rating { display: inline-flex; align-items: center; gap: 3px; color: var(--color-content-muted); }
 .launcher-detail-rating svg { width: 11px; height: 11px; color: var(--accent); }
+.launcher-detail-rating.is-stars { gap: 2px; }
+.launcher-detail-rating.is-stars svg.is-off { color: var(--color-content-dim); opacity: 0.5; }
+.launcher-detail-rating.is-stars > span { margin-left: 6px; }
 @media (max-width: 640px) {
 	.launcher-detail-bar { margin: 2px 8px 12px; }
 	/* One column on a phone, scrolling as a whole: the title and art, then
@@ -2110,6 +2140,7 @@ body.search-active .launcher-host { z-index: 40; }
 	.launcher-detail-split { display: flex; flex-direction: column; gap: 18px; margin: 0 14px; }
 	.launcher-detail-main { display: contents; }
 	.launcher-detail-head { margin: 0 14px 18px; }
+	.launcher-detail-head.is-beside { flex-wrap: wrap; }
 	.launcher-detail-art { order: 2; margin-top: 0; }
 	.launcher-detail-art.is-poster { width: 108px; }
 	.launcher-detail-art.is-page { width: 150px; }
@@ -2298,10 +2329,10 @@ body.search-active .launcher-host { z-index: 40; }
 /* A recipe: ingredients beside the steps on a wide panel, above them on a phone.
    The facts line's text size (0.75rem), and plain rows: no hairlines between
    the ingredients, the gap alone sets them apart. */
-.launcher-detail-recipe { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 32px; margin: 18px 20px 4px; font-size: var(--text-label); line-height: 1.6; color: var(--color-content-muted); }
-/* A list's first section title rides on its heading, so both lists start level. */
-.launcher-detail-recipe h4 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; font-size: var(--text-micro); font-weight: 700; letter-spacing: var(--tracking-widest, 0.1em); text-transform: uppercase; color: var(--color-content-dim); }
-.launcher-detail-recipe h4 span { font-size: var(--text-label); text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--color-content-muted); }
+.launcher-detail-recipe { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 32px; margin: 0 0 4px; font-size: var(--text-label); line-height: 1.6; color: var(--color-content-muted); }
+/* Each heading has its count on the right ("for 4", "5 steps"). */
+.launcher-detail-recipe h4 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 8px; font-size: var(--text-micro); font-weight: 700; letter-spacing: var(--tracking-widest, 0.1em); text-transform: uppercase; color: var(--color-content-dim); }
+.launcher-detail-recipe h4 span { font-size: var(--text-label); text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--color-content-dim); }
 .launcher-detail-recipe ul, .launcher-detail-recipe ol { margin: 0; padding: 0; }
 .launcher-detail-recipe li { list-style: none; }
 /* A wrapped ingredient's second line hangs under its first word, and the amount leads in bold. */
@@ -2312,11 +2343,11 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-recipe ol li:not(.is-section) { counter-increment: step; position: relative; max-width: 68ch; padding: 0 0 14px 34px; }
 .launcher-detail-recipe ol li:not(.is-section)::before { content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: var(--text-caption); font-weight: 600; background: var(--hero-search-chip-bg); border: 1px solid var(--hero-search-chip-border); }
 .launcher-detail-recipe ol li.is-section { padding: 4px 0 10px; }
-.launcher-detail-recipe ol li b { font-weight: 600; }
+.launcher-detail-recipe ol li b { display: block; font-weight: 600; color: var(--color-content); }
 /* The ingredients stick to the top of the panel while the steps scroll past. */
 .launcher-detail-recipe > section:first-child { position: sticky; top: 0; align-self: start; }
 @media (max-width: 640px) {
-	.launcher-detail-recipe { grid-template-columns: minmax(0, 1fr); gap: 18px; margin: 18px 14px 4px; }
+	.launcher-detail-recipe { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 	.launcher-detail-recipe > section:first-child { position: static; }
 }
 .launcher-check-spin { display: inline-block; width: 13px; height: 13px; margin: 0 9px 0 1px; vertical-align: -2px; border-radius: 50%; border: 2px solid var(--hero-search-chip-border); border-top-color: var(--accent); animation: launcher-check-spin 0.8s linear infinite; }
