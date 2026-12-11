@@ -2201,7 +2201,7 @@ body.search-active .launcher-host { z-index: 40; }
 	.launcher-detail-art.is-photo,
 	.launcher-detail.is-viewer .launcher-detail-art.is-photo { --stage: 50vh; height: auto; max-height: var(--stage); }
 	.launcher-detail-filetype { width: 96px; height: 120px; }
-	.launcher-detail-side { order: 3; max-height: none; overflow: visible; }
+	.launcher-detail-side { order: 3; align-self: stretch; max-height: none; overflow: visible; }
 	.launcher-detail-prose { order: 4; padding-top: 0; }
 }
 .launcher-detail-lead .launcher-tags { flex-wrap: wrap; }
@@ -2303,9 +2303,11 @@ body.search-active .launcher-host { z-index: 40; }
    done count. */
 .launcher-detail-pinned { display: inline-flex; align-items: center; gap: 3px; color: var(--accent); }
 .launcher-detail-pinned svg { width: 11px; height: 11px; }
-.launcher-fact { display: inline-flex; align-items: center; gap: 5px; }
+/* Only a fact with a state dot is a flex row: plain text stays text, so a
+   long one ends in an ellipsis instead of spilling past both edges. */
+.launcher-fact:has(> i) { display: inline-flex; align-items: center; gap: 5px; }
 /* The dot before a fact is a flex item too: take the gap back off it. */
-.launcher-fact::before { margin-right: -5px; }
+.launcher-fact:has(> i)::before { margin-right: -5px; }
 .launcher-fact i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
 .launcher-fact.is-warn { color: var(--warn-text); }
 .launcher-detail-chips { display: flex; flex-wrap: wrap; gap: 6px; color: var(--color-content-muted); }
