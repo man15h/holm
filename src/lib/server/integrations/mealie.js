@@ -50,7 +50,7 @@ export default ({ auth, fields, image }) => ({
 					results: items.map((recipe) => ({
 						id: String(recipe.id || recipe.slug),
 						title: recipe.name || 'Untitled',
-						subtitle: (recipe.description || '').slice(0, 120),
+						subtitle: clip(recipe.description || '', 120),
 						thumbnail: recipe.image && ITEM_ID.test(recipe.id || '') ? proxyUrl('image', recipe.id) : undefined,
 						href: `${api.base}/g/${group}/r/${encodeURIComponent(recipe.slug)}`,
 						openLabel: 'Open in Mealie',
@@ -130,6 +130,12 @@ function makesOf(recipe) {
 	if (recipe.recipeServings > 0) return {};
 	const makes = [recipe.recipeYieldQuantity > 0 ? recipe.recipeYieldQuantity : '', recipe.recipeYield || ''].join(' ').trim();
 	return makes ? { makes } : {};
+}
+
+// A description cut to its first `max` characters ends in "…", so the cut
+// shows where the row doesn't make its own.
+function clip(text, max) {
+	return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
 }
 
 // Mealie wraps a note that already has its own brackets in another pair:
