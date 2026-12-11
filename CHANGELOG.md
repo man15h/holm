@@ -10,6 +10,24 @@ The `[release]` pull request for an alpha copies the lines of the pull
 requests merged since the last release under `## Unreleased`; the release
 pull request renames that heading to the version and date.
 
+## Unreleased
+
+- **New:** Detail views for documents, photos, videos, recipes, tasks, events, books, code and 3D models, each shaped by what it shows. ([#146](https://github.com/man15h/holm/pull/146), [#149](https://github.com/man15h/holm/pull/149))
+- **New:** Paperless, Papra and Immich results open in place, with Download. ([#143](https://github.com/man15h/holm/pull/143))
+- **New:** Mealie recipes and Miniflux articles open in place; articles with Star and Read. ([#143](https://github.com/man15h/holm/pull/143))
+- **New:** Vikunja integration: search tasks, add them to your Inbox with `!vk`, tick checklists. Contributed by [@echtermax](https://github.com/echtermax). ([#133](https://github.com/man15h/holm/pull/133), [#146](https://github.com/man15h/holm/pull/146))
+- **New:** Add your own integrations from a folder set by `integrations_dir`, marked Custom in Configure. ([#141](https://github.com/man15h/holm/pull/141))
+- **New:** App search results show their tags. ([#140](https://github.com/man15h/holm/pull/140))
+- **Improved:** Search shows your own results first, with less noise from elsewhere. ([#147](https://github.com/man15h/holm/pull/147))
+- **Improved:** A rejected key says so in search, with a Configure button. ([#140](https://github.com/man15h/holm/pull/140))
+- **Improved:** "More in" opens the app's own search for what you typed. ([#140](https://github.com/man15h/holm/pull/140))
+- **Improved:** A scoped search says when there's nothing, or too little typed. ([#140](https://github.com/man15h/holm/pull/140))
+- **Improved:** Mealie and Miniflux rows get icons, Papra rows a date. ([#140](https://github.com/man15h/holm/pull/140))
+- **Improved:** Holm uses the device's own font by default; `branding.font.family` still sets another. ([#148](https://github.com/man15h/holm/pull/148))
+- **Fixed:** Daily rotation shows each day's new wallpaper on large screens too. ([#139](https://github.com/man15h/holm/pull/139))
+- **Fixed:** The calendar line says when the calendar can't be reached. ([#140](https://github.com/man15h/holm/pull/140))
+- **Fixed:** Login keeps working after the sign-in provider changes its keys; no restart needed. ([#145](https://github.com/man15h/holm/pull/145))
+
 ## 0.12.0 — 2026-11-05
 
 - **New:** Invidious integration: search YouTube with `!yt` through a self-hosted or external Invidious server. ([#125](https://github.com/man15h/holm/pull/125), [#129](https://github.com/man15h/holm/pull/129), [#130](https://github.com/man15h/holm/pull/130))
