@@ -13,7 +13,7 @@ branding:
   logo: "/icons/logo.svg"                     # Path in static/, full URL, or null for default
   favicon: "/icons/favicon.svg"               # Path in static/, full URL, or null (uses logo, then default)
   font:
-    family: "JetBrains Mono"
+    family: null                              # null = the device's own font; or a name, e.g. "JetBrains Mono"
     url: null                                 # JetBrains Mono is bundled; a stylesheet URL is only needed for another font
   theme_color: "#09090b"                      # PWA theme color and meta tag
   accent_color: "#f5b942"                     # Interactive accent: focus rings, selected states, hover halos

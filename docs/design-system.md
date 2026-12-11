@@ -114,7 +114,7 @@ Six named sizes, each paired with a sensible line-height. **Don't use raw rem va
 | `text-title`   | 1.15rem   | Modal titles, slide titles                       |
 | `text-display` | 1.5rem    | Hero clock, large headings                       |
 
-All copy is mono (`var(--font-mono)`). Don't introduce sans-serif unless you have a specific reading-density problem to solve.
+All copy uses one font, `var(--font-mono)`: the device's own font unless `branding.font.family` sets one (the name is from when Holm was all mono). Code uses the device's mono (`ui-monospace`). Digits are tabular, so clocks and number columns stay still.
 
 ### Text colors
 
