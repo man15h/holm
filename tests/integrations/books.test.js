@@ -47,7 +47,7 @@ test('Audiobookshelf: a book opens with its length, progress, people and descrip
 	const d = await abs.details({ config: { url: 'https://abs.example.com', apiKey: 'k' }, fetch, params: { id: 'li-1' } });
 	assert.equal(calls[0].searchParams.get('include'), 'progress');
 	assert.equal(d.title, 'The Monsoon Ledger');
-	assert.deepEqual(d.facts, ['Audiobook', '2024', '12h 34m', '42% listened']);
+	assert.deepEqual(d.facts, ['Audiobook', '2024', '12h 34m', { text: '42% listened', progress: 0.42 }]);
 	assert.deepEqual(d.genres, ['Mystery']);
 	assert.deepEqual(d.fields, [
 		{ label: 'Author', value: 'Asha Kelkar' },
@@ -74,7 +74,7 @@ test('Kavita: a series opens with its pages, status, progress, writers and summa
 		'/api/series/metadata': { releaseYear: 2019, publicationStatus: 2, genres: [{ title: 'Adventure' }], writers: [{ name: 'Neel Apte' }], publishers: [], summary: 'Six riders.' }
 	});
 	const d = await kavita.details({ config: { url: 'https://kavita.example.com', apiKey: 'k' }, fetch, params: { id: '1' } });
-	assert.deepEqual(d.facts, ['Comics', '2019', '1,240 pages', 'Completed', '25% read']);
+	assert.deepEqual(d.facts, ['Comics', '2019', '1,240 pages', 'Completed', { text: '25% read', progress: 0.25 }]);
 	assert.deepEqual(d.genres, ['Adventure']);
 	assert.deepEqual(d.fields, [{ label: 'Writer', value: 'Neel Apte' }]);
 	assert.equal(d.html, 'Six riders.');

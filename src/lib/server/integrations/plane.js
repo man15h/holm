@@ -1,5 +1,3 @@
-import { getIntegrationsConfig } from '../config.js';
-
 // Plane integration.
 //
 // Surfaces:
@@ -10,17 +8,8 @@ import { getIntegrationsConfig } from '../config.js';
 //
 // Each user connects with their own Plane API key, so results follow that
 // user's project membership. Needs Plane 1.1 or later for the workspace-wide
-// /work-items/search/ endpoint. Search returns only names and IDs, so project
-// names come from a per-user cache of the project list.
-
-const projectCache = new Map();
-const DEFAULT_CACHE_TTL_MS = 5 * 60_000; // 5 minutes
-
-function getCacheTtl() {
-	const ttl = (getIntegrationsConfig() || {}).plane?.cache_ttl;
-	if (typeof ttl === 'number' && ttl > 0) return ttl * 1000;
-	return DEFAULT_CACHE_TTL_MS;
-}
+// /work-items/search/ endpoint. A result names its work item by ID
+// (WEB-42), which says the project too.
 
 // A work item ID: project identifier, a dash, the sequence number.
 const ITEM_ID = /^([A-Za-z0-9]+)-(\d+)$/;
@@ -94,10 +83,7 @@ export default ({ auth, fields }) => ({
 				const base = api.base;
 				const slug = encodeURIComponent(config.workspace);
 				const max = Math.min(limit || 10, 25);
-				const [data, projects] = await Promise.all([
-					api.get(`/api/v1/workspaces/${slug}/work-items/search/`, { query: { search: trimmed, limit: max, workspace_search: 'true' } }),
-					loadProjects(api, slug, config).catch(() => new Map())
-				]);
+				const data = await api.get(`/api/v1/workspaces/${slug}/work-items/search/`, { query: { search: trimmed, limit: max, workspace_search: 'true' } });
 				let items = data?.issues || [];
 
 				// Plane matches the number in "WEB-42" against every project's
@@ -121,7 +107,7 @@ export default ({ auth, fields }) => ({
 						return {
 							id: String(it.id),
 							title: it.name,
-							subtitle: [key, projects.get(it.project_id)].filter(Boolean).join(' · '),
+							subtitle: key,
 							href: `${base}/${slug}/browse/${key}/`,
 							openLabel: 'Open in Plane',
 							detail: { project: it.project_id, item: it.id },
@@ -233,15 +219,3 @@ function dueWords(days) {
 		: relative.format(Math.round(days / 365), 'year');
 	return s[0].toUpperCase() + s.slice(1);
 }
-
-async function loadProjects(api, slug, config) {
-	const cacheKey = `${config.url}:${config.workspace}:${config.apiKey}`;
-	const cached = projectCache.get(cacheKey);
-	if (cached && Date.now() < cached.expiresAt) return cached.names;
-
-	const data = await api.get(`/api/v1/workspaces/${slug}/projects/`, { query: { per_page: 100 } });
-	const names = new Map((data?.results || []).map((p) => [p.id, p.name]));
-	projectCache.set(cacheKey, { names, expiresAt: Date.now() + getCacheTtl() });
-	return names;
-}
-

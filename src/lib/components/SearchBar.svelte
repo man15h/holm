@@ -1446,6 +1446,7 @@
 			{emptyText}
 			{detail}
 			ondetailclose={() => { closeDetail(); inputEl?.focus(); }}
+			onclose={() => { closeDetail(); finish(); }}
 			ontaskcheck={checkTask}
 			onselect={(k) => { selectedKey = k; userMoved = true; }}
 			onrun={runItem}

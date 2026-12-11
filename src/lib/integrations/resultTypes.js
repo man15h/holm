@@ -17,7 +17,9 @@
 //           photo: a recipe)
 //   view    the detail view's shape, so it says what was opened: task (the
 //           text, with a pane of state, people and dates), cover (the art
-//           beside the title, the body under both), viewer (the picture or
+//           beside the title and its buttons, the body under both, a pane
+//           of rows beside the body when there are two, three for a
+//           poster; fewer sit under its chips), viewer (the picture or
 //           file large, a slim pane beside it), reading (one readable
 //           column) or event (a day tile beside the title, when and where
 //           under it)
@@ -30,6 +32,8 @@
 //           typed), few (up to three title matches, the rest a line) or line
 //           (always one line that shows them in place). Scoped to the app it
 //           shows in full
+//   pane    a detail view outside task and viewer that still has a pane of
+//           rows beside its text, as a task's does: a repository
 //   tile    in a list section, its results lead as one row of picture tiles,
 //           the name under each, above the section's rows: a picture
 //           matched by its file name
@@ -70,7 +74,7 @@ export const DEFAULTS = {
 	view: 'reading'
 };
 
-/** @type {Record<string, { name?: string, icon?: string, states?: Record<string, string>, layout?: string, order?: number, detail?: 'poster'|'compact'|'icon'|'hero', view?: 'task'|'cover'|'viewer'|'reading'|'event', plain?: 'row'|'few'|'line', tile?: boolean }>} */
+/** @type {Record<string, { name?: string, icon?: string, states?: Record<string, string>, layout?: string, order?: number, detail?: 'poster'|'compact'|'icon'|'hero', view?: 'task'|'cover'|'viewer'|'reading'|'event', plain?: 'row'|'few'|'line', tile?: boolean, pane?: boolean }>} */
 export const RESULT_TYPES = {
 	document: { name: 'Document',
 		icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>',
@@ -102,7 +106,7 @@ export const RESULT_TYPES = {
 	},
 	bookmark: { name: 'Bookmark',
 		icon: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
-		order: 4, detail: 'compact'
+		order: 4, detail: 'compact', view: 'task'
 	},
 	model: { name: 'Model',
 		icon: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
@@ -140,7 +144,7 @@ export const RESULT_TYPES = {
 		order: 103, detail: 'icon', plain: 'few'
 	},
 	// GitHub and Gitea rows: the glyph says what it is and its state, `meta.color` the state too.
-	repo: { name: 'Repository',
+	repo: { name: 'Repository', pane: true,
 		icon: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>'
 	},
 	issue: { name: 'Issue', view: 'task',

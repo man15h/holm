@@ -17,7 +17,7 @@
 // frontend does it (settings.default_project_id), with a project titled
 // Inbox as the fallback when the setting is unset. The user and the project
 // names are cached per token, so the lookup never runs per keystroke;
-// `cache_ttl` sets the seconds, like on Plane.
+// `cache_ttl` sets the seconds.
 
 import { htmlProgressOf, htmlTasksOf, sameTask, setHtmlTask } from '../../checklist.js';
 import { getIntegrationsConfig } from '../config.js';

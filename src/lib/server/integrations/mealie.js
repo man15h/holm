@@ -50,7 +50,7 @@ export default ({ auth, fields, image }) => ({
 					results: items.map((recipe) => ({
 						id: String(recipe.id || recipe.slug),
 						title: recipe.name || 'Untitled',
-						subtitle: (recipe.description || '').slice(0, 120),
+						subtitle: clip(recipe.description || '', 120),
 						thumbnail: recipe.image && ITEM_ID.test(recipe.id || '') ? proxyUrl('image', recipe.id) : undefined,
 						href: `${api.base}/g/${group}/r/${encodeURIComponent(recipe.slug)}`,
 						openLabel: 'Open in Mealie',
@@ -78,14 +78,14 @@ export default ({ auth, fields, image }) => ({
 			stats: [
 				{ label: 'Total', value: recipe.totalTime || '' },
 				{ label: 'Prep', value: recipe.prepTime || '' },
-				{ label: 'Cook', value: recipe.performTime || recipe.cookTime || '' },
-				servingsOf(recipe)
-			].filter((s) => s?.value),
+				{ label: 'Cook', value: recipe.performTime || recipe.cookTime || '' }
+			].filter((s) => s.value),
 			// A tag the title already says ("Palak Paneer" on Palak Paneer) is left out.
 			genres: [...(recipe.recipeCategory || []), ...(recipe.tags || [])].map((t) => t?.name)
 				.filter((name) => name && !title.toLowerCase().includes(name.toLowerCase())),
 			recipe: {
 				servings: recipe.recipeServings > 0 ? recipe.recipeServings : undefined,
+				...makesOf(recipe),
 				ingredients: (recipe.recipeIngredient || []).flatMap((ing) => {
 					const text = plainFractions(tidyBrackets(ing.display || ing.note || ing.originalText || ''));
 					return [ing.title && { section: ing.title }, text && amountOf(text)].filter(Boolean);
@@ -124,11 +124,18 @@ function sourceOf(url) {
 	}
 }
 
-// Serves 4, or what it makes (Makes 6 cups) when it isn't counted in servings.
-function servingsOf(recipe) {
-	if (recipe.recipeServings > 0) return { label: 'Serves', value: String(recipe.recipeServings) };
+// What it makes ("6 cups") when it isn't counted in servings, for the
+// ingredients heading, as servings are.
+function makesOf(recipe) {
+	if (recipe.recipeServings > 0) return {};
 	const makes = [recipe.recipeYieldQuantity > 0 ? recipe.recipeYieldQuantity : '', recipe.recipeYield || ''].join(' ').trim();
-	return makes ? { label: 'Makes', value: makes } : null;
+	return makes ? { makes } : {};
+}
+
+// A description cut to its first `max` characters ends in "…", so the cut
+// shows where the row doesn't make its own.
+function clip(text, max) {
+	return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
 }
 
 // Mealie wraps a note that already has its own brackets in another pair:

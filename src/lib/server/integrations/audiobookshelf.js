@@ -104,7 +104,7 @@ export default ({ auth, fields, image }) => ({
 				isPodcast ? 'Podcast' : 'Audiobook',
 				String(meta.publishedYear || meta.releaseDate?.slice(0, 4) || ''),
 				isPodcast ? (episodes ? `${episodes} episode${episodes === 1 ? '' : 's'}` : '') : formatHours(item.media?.duration),
-				progress?.isFinished ? 'Finished' : progress?.progress > 0 ? `${Math.round(progress.progress * 100)}% listened` : ''
+				progress?.isFinished ? 'Finished' : progress?.progress > 0 ? { text: `${Math.round(progress.progress * 100)}% listened`, progress: progress.progress } : ''
 			].filter(Boolean),
 			genres: (meta.genres || []).slice(0, 4),
 			fields: [
