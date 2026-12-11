@@ -15,36 +15,25 @@ Most self-hosted dashboards are built by one admin, for one admin. Holm is for t
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/integrations.jpg" alt="Launcher searching a calendar, Jellyfin, music, YouTube and articles at once, with photos one line under More for"></td>
-    <td width="50%"><img src="docs/screenshots/seerr.jpg" alt="Launcher with Seerr: play what's there, request what isn't"></td>
+    <td width="50%" rowspan="2" align="center"><img src="docs/screenshots/integrations.jpg" alt="Launcher searching a calendar, Jellyfin, music, YouTube and articles at once, with photos one line under More for"><br><sub>Search every app from one box</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/seerr.jpg" alt="Launcher with Seerr: play what's there, request what isn't"><br><sub>Request what isn't on the server yet</sub></td>
   </tr>
   <tr>
-    <td align="center"><sub>Search every app from one box</sub></td>
-    <td align="center"><sub>Request what isn't on the server yet</sub></td>
+    <td align="center"><img src="docs/screenshots/film-detail.jpg" alt="A film's details in the launcher, with Play on Jellyfin"><br><sub>Details laid out for what it is</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/film-detail.jpg" alt="A film's details in the launcher, with Play on Jellyfin"></td>
-    <td><img src="docs/screenshots/task-detail.jpg" alt="A Vikunja task's details: its checklist, with project, priority, due date, assignees and labels beside it"></td>
+    <td align="center"><img src="docs/screenshots/task-detail.jpg" alt="A Vikunja task's details: its checklist, with project, priority, due date, assignees and labels beside it"><br><sub>Tick a task's checklist from Holm</sub></td>
+    <td align="center"><img src="docs/screenshots/document-viewer.jpg" alt="A Papra document in the viewer: a drawn PDF page, its tags and dates, Open in Papra and Download"><br><sub>Download a document beside Open</sub></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="72%" align="center"><img src="docs/screenshots/configure.jpg" alt="Configure: theme, glass, icon style and wallpaper"><br><sub>Each person picks their theme and wallpaper</sub></td>
+    <td width="28%" align="center"><img src="docs/screenshots/mobile.jpg" alt="Holm on a phone"><br><sub>On a phone</sub></td>
   </tr>
   <tr>
-    <td align="center"><sub>Details laid out for what it is</sub></td>
-    <td align="center"><sub>Tick a task's checklist from Holm</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/document-viewer.jpg" alt="A Papra document in the viewer: a drawn PDF page, its tags and dates, Open in Papra and Download"></td>
-    <td><img src="docs/screenshots/first-visit.jpg" alt="First visit: welcome slide, their apps, a setup guide"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Download a document beside Open</sub></td>
-    <td align="center"><sub>A first visit that's already set up</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/configure.jpg" alt="Configure: theme, glass, icon style and wallpaper"></td>
-    <td><img src="docs/screenshots/mobile.jpg" alt="Holm on a phone"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Each person picks their theme and wallpaper</sub></td>
-    <td align="center"><sub>On a phone</sub></td>
+    <td colspan="2" align="center"><img src="docs/screenshots/first-visit.jpg" alt="First visit: welcome slide, their apps, a setup guide"><br><sub>A first visit that's already set up</sub></td>
   </tr>
 </table>
 
