@@ -2032,6 +2032,7 @@ body.search-active .launcher-host { z-index: 40; }
 /* The pane's own padding ends the text: a last block's margin would only
    overflow a view that fits, and show a scrollbar with nothing to scroll. */
 .launcher-detail-prose > :last-child { margin-bottom: 0; }
+/* The pane is plain, no glass: its rows start level with the text's first line. */
 .launcher-detail-side {
 	align-self: start;
 	max-height: 100%;
@@ -2039,7 +2040,7 @@ body.search-active .launcher-host { z-index: 40; }
 	display: flex;
 	flex-direction: column;
 	gap: 18px;
-	padding: 16px;
+	padding: 0 0 16px;
 	min-width: 0;
 }
 .launcher-detail-side .launcher-detail-fields { margin: 0; row-gap: 12px; }

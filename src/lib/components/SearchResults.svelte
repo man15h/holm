@@ -616,7 +616,7 @@
 					</div>
 				</div>
 				{#if side}
-					<aside class="launcher-detail-side surface-1 rounded-lg">
+					<aside class="launcher-detail-side">
 						{#if view === 'viewer'}{@render lead(blocks, rows, side)}{/if}
 						{@render blocks.fields({ fields: rows })}
 						{#if view !== 'cover'}{@render actionButtons(detail)}{/if}
