@@ -175,6 +175,10 @@
 			: { src: detail.thumbnail, cls: compact ? 'is-page' : detail.r?.meta?.square ? 'is-poster is-square' : 'is-poster', alt: '' }
 	);
 
+	// A film or show's backdrop, wide behind the breadcrumb and the head,
+	// with the poster over its foot (a recipe's is its dish photo instead).
+	const backdrop = $derived(view === 'cover' && look === 'poster' ? detail?.data?.backdrop || null : null);
+
 	// ⌘K in the detail view lists the shown result's actions, less the one
 	// that opened it. A detail opened from the top hit finds its row under
 	// the top hit's key.
@@ -552,7 +556,8 @@
 		{@const side = view === 'viewer' || (view === 'task' || view === 'cover') && (!detail.data || rows.length > 1)}
 		<!-- Detail view, in place of the list: the breadcrumb line, then a
 		     shape that says what was opened (resultTypes.js `view`). -->
-		<div class="launcher-scroll launcher-detail is-{view}" class:is-reader={reader} role="region" aria-label="Details for {detail.title}" bind:this={detailEl}>
+		<div class="launcher-scroll launcher-detail is-{view}" class:is-reader={reader} class:has-backdrop={backdrop} role="region" aria-label="Details for {detail.title}" bind:this={detailEl}>
+			{#if backdrop}<img class="launcher-detail-backdrop is-loading" use:thumbLoading src={backdrop} alt="" referrerpolicy="no-referrer" onerror={thumbFailed} />{/if}
 			<div class="launcher-detail-bar">
 				<button type="button" class="launcher-detail-back" aria-label="Back to results" onmousedown={(e) => e.preventDefault()} onclick={ondetailclose}>
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>

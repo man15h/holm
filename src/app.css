@@ -1996,6 +1996,14 @@ body.search-active .launcher-host { z-index: 40; }
    actions end the breadcrumb line, or a cover's head. The view doesn't scroll as a whole: the
    breadcrumb, head and pane stay put, and only the body's left side scrolls. */
 .launcher-detail { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 12px; mask-image: none; }
+/* A film or show: its backdrop across the top, fading into the panel, the
+   breadcrumb on it and the poster over its foot, the title beside the poster. */
+.launcher-detail.has-backdrop { position: relative; }
+.launcher-detail.has-backdrop > :not(.launcher-detail-backdrop) { position: relative; }
+.launcher-detail-backdrop { position: absolute; inset: 0 0 auto; width: 100%; height: 210px; object-fit: cover; filter: brightness(0.8); mask-image: linear-gradient(to bottom, #000 35%, transparent); pointer-events: none; transition: opacity 0.2s ease; }
+.launcher-detail-backdrop.is-loading { opacity: 0; }
+.launcher-detail.has-backdrop .launcher-detail-crumb { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+.launcher-detail.has-backdrop .launcher-detail-head { margin-top: 72px; align-items: flex-end; }
 .launcher-detail-split {
 	flex: 1 1 auto;
 	min-height: 0;
