@@ -66,7 +66,7 @@ export default ({ auth, fields, download }) => ({
 						subtitle: formatDate(doc.documentDate) || formatDate(doc.createdAt),
 						href: `${api.base}/organizations/${org}/documents/${encodeURIComponent(doc.id)}`,
 						openLabel: 'Open in Papra',
-						// As a photo's: Open is a link under the facts, by Download.
+						// Opens in the viewer, with Open and Download in its pane.
 						...(DOC_ID.test(doc.id || '') ? { detail: { id: doc.id } } : {})
 					})),
 					more: `${api.base}/organizations/${org}/documents?${new URLSearchParams({ query: trimmed })}`
@@ -89,8 +89,8 @@ export default ({ auth, fields, download }) => ({
 			title: withoutExtension(doc?.name) || `Document ${id}`,
 			// The rows: the dates, then the file's type with its size under it.
 			fields: [
-				{ icon: 'date', label: 'Dated', at: String(doc?.documentDate || '').slice(0, 10) },
-				{ icon: 'added', label: 'Added', at: doc?.createdAt || '' },
+				{ label: 'Dated', at: String(doc?.documentDate || '').slice(0, 10) },
+				{ label: 'Added', at: doc?.createdAt || '' },
 				{ icon: 'page', label: 'File', value: fileType(doc?.mimeType, doc?.name), ...(doc?.originalSize ? { note: formatSize(doc.originalSize) } : {}) }
 			].filter((f) => f.value || f.at),
 			chips: (doc?.tags || []).filter((tag) => tag?.name).map((tag) => ({ text: tag.name, color: safeColor(tag.color) })),

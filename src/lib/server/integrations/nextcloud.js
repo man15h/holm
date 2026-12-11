@@ -97,9 +97,9 @@ export default ({ auth, fields, HttpError }) => {
 				title: image ? name : withoutExtension(name),
 				...(image ? { photo: proxyUrl('preview', params.id) } : {}),
 				fields: [
-					{ icon: 'date', label: 'Modified', at: modified ? new Date(modified).toISOString() : '' },
+					{ label: 'Modified', at: modified ? new Date(modified).toISOString() : '' },
 					{ icon: 'page', label: 'File', value: fileType(mime, name), ...(formatSize(size) ? { note: formatSize(size) } : {}) },
-					{ icon: 'type', label: 'Folder', value: folder || 'Home' }
+					{ label: 'Folder', value: folder || 'Home' }
 				].filter((f) => f.value || f.at),
 				download: { href: proxyUrl('file', Buffer.from(path).toString('base64url')), name }
 			};

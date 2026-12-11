@@ -144,9 +144,9 @@ export default ({ auth, fields, image }) => ({
 			...(photo ? { photo: proxyUrl('asset', photo) } : {}),
 			fields: [
 				{ icon: 'page', label: 'Site', value: site, ...(content.publisher && content.publisher !== site ? { note: content.publisher } : {}) },
-				{ icon: 'person', label: 'Author', value: isLink ? content.author || '' : '' },
-				{ icon: 'date', label: 'Published', at: isLink ? String(content.datePublished || '').slice(0, 10) : '' },
-				{ icon: 'added', label: 'Added', at: bm.createdAt || '' },
+				{ label: 'Author', value: isLink ? content.author || '' : '' },
+				{ label: 'Published', at: isLink ? String(content.datePublished || '').slice(0, 10) : '' },
+				{ label: 'Added', at: bm.createdAt || '' },
 				{ icon: 'note', label: 'Note', value: bm.note || '' }
 			].filter((f) => f.value || f.at),
 			chips: (bm.tags || []).filter((t) => t?.name).map((t) => ({ text: t.name })),

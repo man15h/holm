@@ -83,8 +83,8 @@ export default ({ auth, fields, image }) => ({
 			...(photo ? { photo } : {}),
 			fields: [
 				{ icon: 'page', label: 'Site', value: site },
-				{ icon: 'type', label: 'Collection', value: link.collection?.name || '' },
-				{ icon: 'added', label: 'Added', at: link.importDate || link.createdAt || '' }
+				{ label: 'Collection', value: link.collection?.name || '' },
+				{ label: 'Added', at: link.importDate || link.createdAt || '' }
 			].filter((f) => f.value || f.at),
 			chips: (link.tags || []).filter((t) => t?.name).map((t) => ({ text: t.name })),
 			overview: link.description || undefined

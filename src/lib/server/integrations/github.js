@@ -150,12 +150,14 @@ export default ({ auth, fields }) => ({
 	}
 });
 
-// The newest comments, oldest first as GitHub lists them: the last page.
+// The newest comments, oldest first as GitHub lists them: the last page,
+// topped up from the one before when the last holds only a few.
 async function lastComments(api, path, count) {
 	if (!count) return [];
-	const page = Math.max(1, Math.ceil(count / COMMENTS));
-	const list = await api.get(path, { headers: { accept: ACCEPT_HTML }, query: { per_page: COMMENTS, page } });
-	return Array.isArray(list) ? list : [];
+	const last = Math.max(1, Math.ceil(count / COMMENTS));
+	const pages = last > 1 && count % COMMENTS ? [last - 1, last] : [last];
+	const lists = await Promise.all(pages.map((page) => api.get(path, { headers: { accept: ACCEPT_HTML }, query: { per_page: COMMENTS, page } })));
+	return lists.flatMap((list) => (Array.isArray(list) ? list : [])).slice(-COMMENTS);
 }
 
 async function issueSection(ctx, pulls) {

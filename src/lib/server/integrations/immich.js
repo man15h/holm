@@ -104,7 +104,7 @@ export default ({ auth, fields, image, download }) => ({
 			// Google Photos' Info rows: each led by its icon, with the detail
 			// under it. A note is a list, so it wraps between its parts.
 			fields: [
-				{ icon: 'place', label: 'Place', value: exif.city || exif.state || exif.country || '', note: [exif.city && exif.state !== exif.city ? exif.state : '', exif.city || exif.state ? exif.country : ''].filter(Boolean) },
+				{ label: 'Place', value: exif.city || exif.state || exif.country || '', note: [exif.city && exif.state !== exif.city ? exif.state : '', exif.city || exif.state ? exif.country : ''].filter(Boolean) },
 				{ icon: 'camera', label: 'Camera', value: [exif.make, exif.model].filter(Boolean).join(' '), note: exposure(exif) },
 				{
 					icon: 'file',

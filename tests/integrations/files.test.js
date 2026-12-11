@@ -68,9 +68,9 @@ test('paperless: a document opens with its names, pages and Download', async () 
 	const d = await paperless.details({ config, params: { id: '7' }, fetch });
 	assert.equal(d.title, 'Car insurance renewal 2027');
 	assert.deepEqual(d.fields, [
-		{ icon: 'person', label: 'From', value: 'Northstar Insurance' },
-		{ icon: 'type', label: 'Type', value: 'Invoice' },
-		{ icon: 'date', label: 'Created', at: '2026-11-02' },
+		{ label: 'From', value: 'Northstar Insurance' },
+		{ label: 'Type', value: 'Invoice' },
+		{ label: 'Created', at: '2026-11-02' },
 		{ icon: 'page', label: 'File', value: 'PDF', note: '2 pages' }
 	]);
 	// A colour that isn't hex never reaches a style attribute.
@@ -95,7 +95,7 @@ test('paperless: no page count before 2.13, and a name it can’t read drops out
 	const { fetch } = fakeApp({ '/api/documents/8/': { id: 8, title: 'Scan', correspondent: 9, tags: [], created: '2026-01-05T00:00:00Z', page_count: null, mime_type: 'image/png', original_file_name: 'scan.png' } });
 	const d = await paperless.details({ config: { url: 'https://paper.example', token: 'paperless-test-2' }, params: { id: '8' }, fetch });
 	assert.deepEqual(d.fields, [
-		{ icon: 'date', label: 'Created', at: '2026-01-05' },
+		{ label: 'Created', at: '2026-01-05' },
 		{ icon: 'page', label: 'File', value: 'PNG' }
 	]);
 });
@@ -118,8 +118,8 @@ test('papra: a document opens with its dates, type, size and tags', async () => 
 	const d = await papra.details({ config: { url: 'https://papra.example', token: 't', organization: 'org_abc' }, params: { id: 'doc_xyz' }, fetch });
 	assert.equal(d.title, 'Travel insurance — Lisbon trip');
 	assert.deepEqual(d.fields, [
-		{ icon: 'date', label: 'Dated', at: '2026-09-01' },
-		{ icon: 'added', label: 'Added', at: '2026-09-18T10:00:00.000Z' },
+		{ label: 'Dated', at: '2026-09-01' },
+		{ label: 'Added', at: '2026-09-18T10:00:00.000Z' },
 		{ icon: 'page', label: 'File', value: 'PDF', note: '312 KB' }
 	]);
 	assert.deepEqual(d.chips, [{ text: 'travel', color: '#2D9CDB' }, { text: 'insurance', color: '#EB5757' }, { text: 'old', color: null }]);
