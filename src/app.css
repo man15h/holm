@@ -2037,8 +2037,12 @@ body.search-active .launcher-host { z-index: 40; }
 /* Reading: one column at a readable measure. */
 .launcher-detail.is-reading .launcher-detail-main,
 .launcher-detail.is-reading .launcher-detail-lead { max-width: 72ch; }
-/* A viewer: the picture or file takes the room, the pane stays slim. */
-.launcher-detail.is-viewer .launcher-detail-split:not(.is-solo) { grid-template-columns: minmax(0, 1fr) minmax(220px, 260px); }
+/* A viewer: the picture or file takes the room, up to the view's full
+   height, and the title, facts and chips sit on top of the slim pane. */
+.launcher-detail.is-viewer .launcher-detail-split { grid-template-columns: minmax(0, 1fr) minmax(220px, 260px); }
+.launcher-detail.is-viewer .launcher-detail-main { container-type: size; }
+.launcher-detail.is-viewer .launcher-detail-art.is-photo { --stage: calc(100cqh - 20px); }
+.launcher-detail-side .launcher-detail-lead { flex: none; gap: 8px; }
 .launcher-detail-stats { align-self: flex-start; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(64px, max-content); gap: 12px 32px; margin: 4px 0 0; padding: 10px 16px; }
 .launcher-detail-stats dt { font-size: var(--text-micro); color: var(--color-content-dim); }
 .launcher-detail-stats dd { margin: 2px 0 0; font-size: var(--text-body); font-weight: 600; color: var(--color-content); white-space: nowrap; }

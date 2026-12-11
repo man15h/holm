@@ -487,13 +487,33 @@
 	{/if}
 {/snippet}
 
+{#snippet lead(blocks, rows, side)}
+	<div class="launcher-detail-lead">
+		<h3 class="launcher-detail-title">
+			<!-- A feed's icon before an article's title. -->
+			{#if look === 'icon' && detail.thumbnail}<img class="launcher-detail-feed" src={detail.thumbnail} alt="" referrerpolicy="no-referrer" onerror={thumbFailed} />{/if}
+			<span>{detail.title}</span>
+		</h3>
+		{#if detail.data}
+			{@render blocks.facts(detail.data)}
+			<div class="launcher-detail-chips">{@render blocks.genres(detail.data)}</div>
+			{@render blocks.stats(detail.data)}
+			{#if !side}{@render blocks.fields({ fields: rows })}{/if}
+		{:else if detail.r?.subtitle}
+			<div class="launcher-detail-facts"><span>{detail.r.subtitle}</span></div>
+		{/if}
+		{#if detail.badge}<div class="launcher-error launcher-detail-error">{detail.badge}</div>{/if}
+	</div>
+{/snippet}
+
 <div class="launcher-panel hero-search-results" style:min-height={panelOpen && actionsHeight ? `${actionsHeight + 54}px` : null}>
 	{#if detail}
 		{@const blocks = { facts: factsBlock, genres: genresBlock, stats: statsBlock, fields: fieldsBlock, recipe: recipeBlock, text: textBlock, comments: commentsBlock, about: aboutBlock }}
 		{@const rows = detail.data && !reader ? detail.data.fields?.filter((f) => !isNote(f)) || [] : []}
-		<!-- Only a task and a viewer have a pane, and only with two rows or
-		     more; anywhere else the rows sit under the title. -->
-		{@const side = (view === 'task' || view === 'viewer') && rows.length > 1}
+		<!-- A task has a pane with two rows or more; a viewer always has one,
+		     with its title on top, so the picture gets the view's full
+		     height. Anywhere else the rows sit under the title. -->
+		{@const side = view === 'viewer' || view === 'task' && rows.length > 1}
 		<!-- Detail view, in place of the list: the breadcrumb line, then a
 		     shape that says what was opened (resultTypes.js `view`). -->
 		<div class="launcher-scroll launcher-detail is-{view}" class:is-reader={reader} role="region" aria-label="Details for {detail.title}" bind:this={detailEl}>
@@ -508,34 +528,22 @@
 				</span>
 				{#if !side}{@render actionButtons(detail)}{/if}
 			</div>
-			<!-- The head: the title, its facts and chips, across the view. A
-			     cover has its art beside them, an event its day tile, and
-			     without a pane the rows follow the chips. Under it the body:
+			<!-- The head: the title, its facts and chips, across the view (a
+			     viewer's sit on top of its pane instead). A cover has its art
+			     beside them, an event its day tile, and without a pane the
+			     rows follow the chips. Under it the body:
 			     the art and the text, with a task's or a viewer's pane of
 			     rows and actions on the right. Without a pane, the actions end
 			     the breadcrumb line. Only the body's left side scrolls. -->
-			<div class="launcher-detail-head" class:is-beside={view === 'cover' && art || view === 'event' && detail.data?.day}>
-				{#if view === 'cover'}{@render stage()}{/if}
-				{#if view === 'event' && detail.data?.day}
-					<div class="launcher-detail-day surface-1 rounded-lg" aria-hidden="true"><span>{detail.data.day.month}</span><b>{detail.data.day.date}</b><span>{detail.data.day.weekday}</span></div>
-				{/if}
-				<div class="launcher-detail-lead">
-					<h3 class="launcher-detail-title">
-						<!-- A feed's icon before an article's title. -->
-						{#if look === 'icon' && detail.thumbnail}<img class="launcher-detail-feed" src={detail.thumbnail} alt="" referrerpolicy="no-referrer" onerror={thumbFailed} />{/if}
-						<span>{detail.title}</span>
-					</h3>
-					{#if detail.data}
-						{@render blocks.facts(detail.data)}
-						<div class="launcher-detail-chips">{@render blocks.genres(detail.data)}</div>
-						{@render blocks.stats(detail.data)}
-						{#if !side}{@render blocks.fields({ fields: rows })}{/if}
-					{:else if detail.r?.subtitle}
-						<div class="launcher-detail-facts"><span>{detail.r.subtitle}</span></div>
+			{#if view !== 'viewer'}
+				<div class="launcher-detail-head" class:is-beside={view === 'cover' && art || view === 'event' && detail.data?.day}>
+					{#if view === 'cover'}{@render stage()}{/if}
+					{#if view === 'event' && detail.data?.day}
+						<div class="launcher-detail-day surface-1 rounded-lg" aria-hidden="true"><span>{detail.data.day.month}</span><b>{detail.data.day.date}</b><span>{detail.data.day.weekday}</span></div>
 					{/if}
-					{#if detail.badge}<div class="launcher-error launcher-detail-error">{detail.badge}</div>{/if}
+					{@render lead(blocks, rows, side)}
 				</div>
-			</div>
+			{/if}
 			<div class="launcher-detail-split" class:is-solo={!side}>
 				<div class="launcher-detail-main" bind:this={mainEl}>
 					{#if view !== 'cover'}{@render stage()}{/if}
@@ -553,6 +561,7 @@
 				</div>
 				{#if side}
 					<aside class="launcher-detail-side surface-1 rounded-lg">
+						{#if view === 'viewer'}{@render lead(blocks, rows, side)}{/if}
 						{@render blocks.fields({ fields: rows })}
 						{@render actionButtons(detail)}
 					</aside>
