@@ -2060,6 +2060,9 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-lead .launcher-detail-fields { margin: 4px 0 0; gap: 6px 18px; }
 /* A cover's photo (a model's) at cover size, whole. */
 .launcher-detail-head .launcher-detail-art.is-photo { --stage: 220px; width: clamp(200px, 32%, 300px); }
+/* With its rows in the pane, a cover's head holds only the title, facts
+   and chips: the art shrinks to about their height, leaving no gap under them. */
+.launcher-detail-head.has-pane .launcher-detail-art { width: 96px; }
 /* An event: the day tile, then when and where under the title, a step up. */
 .launcher-detail-day { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 84px; padding: 10px 0; font-size: var(--text-label); color: var(--color-content-dim); }
 .launcher-detail-day span:first-child { color: var(--accent-text); font-weight: 600; text-transform: uppercase; letter-spacing: var(--tracking-widest, 0.1em); font-size: var(--text-micro); }

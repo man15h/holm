@@ -572,7 +572,7 @@
 			     rows and actions on the right. Without a pane, the actions end
 			     the breadcrumb line, or a cover's head. Only the body's left side scrolls. -->
 			{#if view !== 'viewer'}
-				<div class="launcher-detail-head" class:is-beside={view === 'cover' && art || view === 'event' && detail.data?.day}>
+				<div class="launcher-detail-head" class:is-beside={view === 'cover' && art || view === 'event' && detail.data?.day} class:has-pane={side}>
 					{#if view === 'cover'}{@render stage()}{/if}
 					{#if view === 'event' && detail.data?.day}
 						<div class="launcher-detail-day surface-1 rounded-lg" aria-hidden="true"><span>{detail.data.day.month}</span><b>{detail.data.day.date}</b><span>{detail.data.day.weekday}</span></div>
