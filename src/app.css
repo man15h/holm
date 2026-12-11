@@ -1924,7 +1924,8 @@ body.search-active .launcher-host { z-index: 40; }
 	.launcher-request { opacity: 1; }
 }
 /* Placeholder lines while a title's details load. */
-.launcher-skeleton-line {
+.launcher-skeleton-line,
+.launcher-detail-art.is-pending {
 	background: linear-gradient(100deg, var(--hero-search-chip-bg) 20%, var(--hero-search-chip-border) 50%, var(--hero-search-chip-bg) 80%);
 	background-size: 200% 100%;
 	animation: thumb-shimmer 1.2s linear infinite;
@@ -1932,7 +1933,7 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-skeleton-line { height: 9px; margin-top: 9px; border-radius: 4px; width: 85%; }
 .launcher-skeleton-line.is-short { width: 50%; margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) {
-	.launcher-skeleton-line { animation: none; }
+	.launcher-skeleton-line, .launcher-detail-art.is-pending { animation: none; }
 }
 .launcher-poster-title {
 	margin-top: 8px;
@@ -2112,6 +2113,9 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-art.is-photo { --stage: min(60vh, 540px); display: flex; justify-content: flex-start; align-items: flex-start; width: 100%; max-height: var(--stage); aspect-ratio: auto; background: none; box-shadow: none; overflow: visible; }
 .launcher-detail-art.is-photo::after { content: none; }
 .launcher-detail-art.is-photo:has(img.is-loading) { aspect-ratio: 4 / 3; }
+/* While a photo loads its thumbnail stands in, at the photo's height. */
+.launcher-detail-art.is-photo.is-thumb img { height: var(--stage); object-fit: contain; }
+.launcher-detail-art.is-thumb .launcher-thumb-fallback { display: none; }
 .launcher-detail-art.is-photo img,
 .launcher-detail-art.is-photo video { position: static; display: block; width: auto; height: auto; max-width: 100%; max-height: var(--stage); border-radius: var(--radius-lg); }
 /* A document's stage shows a large file-type icon, not the file, since a
@@ -2197,6 +2201,9 @@ body.search-active .launcher-host { z-index: 40; }
 	.launcher-detail-main { display: contents; }
 	.launcher-detail-head { margin: 0 14px 18px; }
 	.launcher-detail-head.is-beside { flex-wrap: wrap; }
+	/* An event's day tile stays beside its title, however long, as on a wide screen. */
+	.launcher-detail.is-event .launcher-detail-head.is-beside { flex-wrap: nowrap; gap: 16px; }
+	.launcher-detail.is-event .launcher-detail-head.is-beside > .launcher-detail-lead { flex-basis: 0; }
 	/* A cover on a phone, as Books and Play Books show one: the art on top
 	   at half the width, then the title, facts, chips and Open centred
 	   under it, then the rows and the text on the left. */
@@ -2324,12 +2331,23 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-placeholder { max-width: 56ch; }
 .launcher-detail-placeholder .launcher-skeleton-line { display: block; width: 100%; margin: 0 0 12px; }
 .launcher-detail-placeholder .launcher-skeleton-line.is-short { width: 55%; }
+/* The rest of a loading view: bars in the place and size of what they
+   stand for (rows, chips, a film's backdrop, a dish, the empty box). */
+.launcher-detail-pending .launcher-skeleton-line { display: block; height: 10px; margin: 5px 0; }
+.launcher-detail-pending dt .launcher-skeleton-line { width: 64px; }
+.launcher-skeleton-line.is-chips { display: block; width: 150px; height: 12px; margin: 5px 0; }
+.launcher-detail-backdrop.launcher-skeleton-line { display: block; width: 100%; height: 210px; margin: 0; border-radius: 0; }
+.launcher-detail-none.launcher-skeleton-line { width: auto; height: auto; margin: 0; }
+.launcher-detail-art.is-pending { box-shadow: none; }
+.launcher-detail-art.is-pending .launcher-thumb-fallback { display: none; }
 /* No text beside the rows: a soft panel fills the left half, its line centred.
    A phone stacks the rows under the head, so nothing is left blank there. */
 .launcher-detail-none { display: none; }
 @media (min-width: 641px) {
 	.launcher-detail-main:has(.launcher-detail-none) { display: flex; flex-direction: column; mask-image: none; }
 	.launcher-detail-prose:has(> .launcher-detail-none) { flex: 1; display: flex; }
+	/* Empty while it loads, which the prose would otherwise hide. */
+	.launcher-detail-prose > .launcher-detail-none { display: grid; }
 	.launcher-detail-none { flex: 1; display: grid; place-items: center; min-height: 120px; margin: 0; border-radius: var(--radius-md); background: var(--hero-search-chip-bg); box-shadow: inset 0 0 0 1px var(--hero-search-chip-border); color: var(--color-content-dim); font-size: var(--text-label); }
 }
 /* Not italic: the app's fonts have no italic, and the browser fell back to a monospace one. */
@@ -2536,12 +2554,15 @@ body.search-active .launcher-host { z-index: 40; }
 	width: min(280px, calc(100% - 16px));
 	padding: 6px;
 	border-radius: 12px;
-	background: var(--glass-menu-bg);
+	/* Safari drops a blur nested in the blurred panel, so the text behind
+	   showed through the tint alone: a near-opaque base under it. */
+	background: linear-gradient(var(--glass-menu-bg), var(--glass-menu-bg)), rgba(20, 20, 24, 0.9);
 	backdrop-filter: var(--glass-blur);
 	border: 1px solid var(--launcher-sel-ring);
 	box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.6);
 	animation: launcher-in 120ms var(--ease-standard, ease-out);
 }
+.theme-light .launcher-actions { background: linear-gradient(var(--glass-menu-bg), var(--glass-menu-bg)), rgba(255, 255, 255, 0.9); }
 .launcher-actions-title {
 	padding: 6px 8px 6px;
 	font-size: 0.65rem;
@@ -2616,7 +2637,7 @@ body.search-active .launcher-host { z-index: 40; }
 @media (max-width: 640px) {
 	.hero-search { margin-inline: calc(50% - 50vw + 8px); }
 	.launcher-scroll { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.22) transparent; }
-	.launcher-footer kbd { display: none; }
+	.launcher-footer kbd, .launcher-actions kbd { display: none; }
 }
 @keyframes launcher-spin { to { transform: rotate(360deg); } }
 /* Mobile account button: bottom-right, above the home indicator. */

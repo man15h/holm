@@ -176,7 +176,8 @@
 		!detail ? null
 			: doc ? { file: detail.data?.fields?.find((f) => f.icon === 'page')?.value || '', cls: 'is-photo', alt: '' }
 			: page ? { src: detail.data.photo, cls: 'is-photo', alt: detail.title }
-			: look === 'hero' ? (detail.data?.backdrop ? { src: detail.data.backdrop, cls: 'is-dish', alt: '' } : null)
+			: view === 'viewer' && pending && detail.thumbnail ? { src: detail.thumbnail, cls: 'is-photo is-thumb', alt: detail.title }
+			: look === 'hero' ? (detail.data?.backdrop ? { src: detail.data.backdrop, cls: 'is-dish', alt: '' } : guess?.dish ? { cls: 'is-dish is-pending', alt: '' } : null)
 			: iconOnly || !detail.thumbnail ? null
 			: { src: detail.thumbnail, cls: compact ? 'is-page' : detail.r?.meta?.square ? 'is-poster is-square' : 'is-poster', alt: '' }
 	);
@@ -194,6 +195,41 @@
 	// A recipe's head scrolls away with its steps, so a short window keeps
 	// its height for the text.
 	const headScrolls = $derived(look === 'hero');
+
+	// Text under the title: a description, comments, a recipe, a film's
+	// overview or your own note.
+	const hasBody = (d) => !!(d.markdown || d.html || d.comments?.length || d.recipe?.ingredients?.length || d.recipe?.steps?.length || d.tagline || d.overview || d.cast?.length || d.fields?.some(isNote));
+	// While its details load, a view takes the shape the last one from the
+	// same app and kind had: its pane and rows, chips, backdrop or dish, and
+	// whether it had text. So nothing moves when they land. The first of
+	// each guesses from its type: a task's pane of rows (a square cover's or a model's too), a cover's
+	// chips, no text under a photo, and a photo's height.
+	const shapes = new Map();
+	const shapeKey = $derived(detail ? `${detail.crumb?.app}|${detail.r?.meta?.kind}` : '');
+	const pending = $derived(!!detail && !detail.data && !detail.error);
+	const guess = $derived(
+		!pending ? null
+			: shapes.get(shapeKey) ?? {
+				rows: view === 'task' || resultType(detail.r?.meta?.kind).pane || (view === 'cover' && (look === 'compact' || detail.r?.meta?.square)) ? 4 : 0,
+				chips: view === 'cover',
+				backdrop: false,
+				dish: look === 'hero',
+				body: view !== 'viewer'
+			}
+	);
+	$effect(() => {
+		const d = detail?.data;
+		if (!d || !shapeKey || reader) return;
+		shapes.set(shapeKey, {
+			rows: (d.fields || []).filter((f) => !isNote(f)).length,
+			chips: !!(d.genres?.length || d.people?.length),
+			backdrop: view === 'cover' && look === 'poster' && !!d.backdrop,
+			dish: look === 'hero' && !!d.backdrop,
+			body: hasBody(d),
+			// A viewer's picture fills the height its pane gives it.
+			height: view === 'viewer' ? mainEl?.offsetHeight || 0 : 0
+		});
+	});
 
 	// ⌘K in the detail view lists the shown result's actions, less the one
 	// that opened it. A detail opened from the top hit finds its row under
@@ -516,6 +552,15 @@
 	{#if v.download?.error}<p class="launcher-detail-refused" role="alert">{v.download.error}</p>{/if}
 {/snippet}
 
+<!-- Rows while the details load: a label and a value bar for each. -->
+{#snippet pendingRows(n)}
+	{#if n}
+		<dl class="launcher-detail-fields launcher-detail-pending" role="status" aria-label="Loading details">
+			{#each { length: Math.min(n, 8) } as _, i}<dt><span class="launcher-skeleton-line"></span></dt><dd><span class="launcher-skeleton-line" style:width="{[70, 50, 60, 40][i % 4]}%"></span></dd>{/each}
+		</dl>
+	{/if}
+{/snippet}
+
 {#snippet stage()}
 	{#if art}
 		<div class="launcher-detail-art launcher-thumb-wrap {art.cls}" class:is-doc={doc} style:color={detail.r?.meta?.color}>
@@ -551,8 +596,10 @@
 			<div class="launcher-detail-chips">{@render blocks.genres(detail.data)}</div>
 			{@render blocks.stats(detail.data)}
 			{#if !side}{@render blocks.fields({ fields: rows })}{/if}
-		{:else if detail.r?.subtitle}
-			<div class="launcher-detail-facts"><span>{detail.r.subtitle}</span></div>
+		{:else}
+			{#if detail.r?.subtitle}<div class="launcher-detail-facts"><span>{detail.r.subtitle}</span></div>{/if}
+			{#if guess?.chips}<div class="launcher-detail-chips" aria-hidden="true"><span class="launcher-skeleton-line is-chips"></span></div>{/if}
+			{#if !side && guess?.rows}{@render pendingRows(guess.rows)}{/if}
 		{/if}
 		{#if detail.badge}<div class="launcher-error launcher-detail-error">{detail.badge}</div>{/if}
 		<!-- A film or show without a pane keeps its actions with its poster, under the chips. -->
@@ -572,11 +619,12 @@
 		     (a poster needs three). The pane
 		     holds rows only, so nothing waits on an empty one while it loads.
 		     Anywhere else the rows sit under the title. -->
-		{@const side = view === 'viewer' || (view === 'task' || view === 'cover' || resultType(detail.r?.meta?.kind).pane) && !!detail.data && rows.length > (posterRows ? 2 : 1)}
+		{@const side = view === 'viewer' || (view === 'task' || view === 'cover' || resultType(detail.r?.meta?.kind).pane) && (detail.data ? rows.length : guess?.rows || 0) > (posterRows ? 2 : 1)}
 		<!-- Detail view, in place of the list: the breadcrumb line, then a
 		     shape that says what was opened (resultTypes.js `view`). -->
-		<div class="launcher-scroll launcher-detail is-{view}" class:is-reader={reader} class:has-backdrop={backdrop} role="region" aria-label="Details for {detail.title}" bind:this={detailEl}>
-			{#if backdrop}<img class="launcher-detail-backdrop is-loading" use:thumbLoading src={backdrop} alt="" referrerpolicy="no-referrer" onerror={thumbFailed} />{/if}
+		<div class="launcher-scroll launcher-detail is-{view}" class:is-reader={reader} class:has-backdrop={backdrop || guess?.backdrop} role="region" aria-label="Details for {detail.title}" bind:this={detailEl}>
+			{#if backdrop}<img class="launcher-detail-backdrop is-loading" use:thumbLoading src={backdrop} alt="" referrerpolicy="no-referrer" onerror={thumbFailed} />
+			{:else if guess?.backdrop}<div class="launcher-detail-backdrop launcher-skeleton-line" aria-hidden="true"></div>{/if}
 			<div class="launcher-detail-bar">
 				<button type="button" class="launcher-detail-back" aria-label="Back to results" onmousedown={(e) => e.preventDefault()} onclick={ondetailclose}>
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
@@ -611,12 +659,16 @@
 				</div>
 			{/snippet}
 			{#if view !== 'viewer' && !headScrolls}{@render head()}{/if}
-			<div class="launcher-detail-split" class:is-solo={!side}>
+			<div class="launcher-detail-split" class:is-solo={!side} style:min-height={guess && view === 'viewer' ? `${guess.height || 340}px` : null}>
 				<div class="launcher-detail-main" bind:this={mainEl}>
 					{#if headScrolls}{@render head()}{/if}
 					{#if view !== 'cover'}{@render stage()}{/if}
 					<div class="launcher-detail-prose">
-						{#if detail.loading}
+						{#if detail.loading && guess && !guess.body}
+							{#if side && view !== 'viewer'}
+								<p class="launcher-detail-none launcher-skeleton-line" role="status" aria-label="Loading details"></p>
+							{/if}
+						{:else if detail.loading}
 							<div class="launcher-detail-text launcher-detail-placeholder" role="status" aria-label="Loading details"><span class="launcher-skeleton-line"></span><span class="launcher-skeleton-line"></span><span class="launcher-skeleton-line is-short"></span></div>
 						{:else if detail.error}
 							<div class="launcher-error">{detail.error}</div>
@@ -625,7 +677,7 @@
 							{@render blocks.fields({ fields: detail.data.fields?.filter(isNote) })}
 							{#each DETAIL_BLOCKS.body.filter((name) => name !== 'fields') as name}{@render blocks[name](detail.data)}{/each}
 							<!-- A card with rows on the right and no text would leave the left half blank. -->
-							{#if side && !(art && view !== 'cover') && !(detail.data.markdown || detail.data.html || detail.data.comments?.length || detail.data.recipe?.ingredients?.length || detail.data.recipe?.steps?.length || detail.data.tagline || detail.data.overview || detail.data.cast?.length || detail.data.fields?.some(isNote))}
+							{#if side && !(art && view !== 'cover') && !hasBody(detail.data)}
 								<p class="launcher-detail-none">No description</p>
 							{/if}
 						{/if}
@@ -634,7 +686,7 @@
 				{#if side}
 					<aside class="launcher-detail-side">
 						{#if view === 'viewer'}{@render lead(blocks, rows, side)}{/if}
-						{@render blocks.fields({ fields: rows })}
+						{#if pending}{@render pendingRows(guess.rows || (view === 'viewer' ? 3 : 0))}{:else}{@render blocks.fields({ fields: rows })}{/if}
 						{#if view === 'viewer'}{@render actionButtons(detail)}{/if}
 					</aside>
 				{/if}
