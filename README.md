@@ -13,47 +13,22 @@ Most self-hosted dashboards are built by one admin, for one admin. Holm is for t
 
 ### For everyone in the house, or the team
 
-<img src="docs/screenshots/first-visit.gif" width="100%" alt="A first visit: the welcome, the apps this person was given, then Immich's setup guide with its App Store and Play Store buttons">
-<sub>A first visit that's already set up</sub>
-
-<img src="docs/screenshots/groups.jpg" width="100%" alt="The same Holm signed in as Sam and as Ana: Sam's page has Jellyfin and Seerr, Ana's doesn't">
-<sub>Sam is in the media group, Ana isn't: her page leaves those apps out</sub>
-
-<img src="docs/screenshots/configure.jpg" width="100%" alt="Configure: theme, glass, icon style and wallpaper">
-<sub>Each person picks their theme and wallpaper</sub>
-
-<img src="docs/screenshots/looks.jpg" width="100%" alt="One page in two looks: dark and frosted with colored icons over a wallpaper, and light and solid with white icons">
-<sub>Theme, glass, icons and wallpaper are each person's own</sub>
-
-<img src="docs/screenshots/mobile.jpg" width="100%" alt="Holm on a phone: the start page and the launcher">
-<sub>On a phone</sub>
+<img src="docs/screenshots/first-visit.gif" width="100%" alt="Ana's first visit: the welcome, the apps Ana was given and Immich's setup guide; Ana's start page; then Welcome, Sam, and Sam's page, which adds Jellyfin and Seerr; Sam changes the theme, glass and wallpaper">
+<sub>A first visit that's already set up, and a page that's each person's own</sub>
 
 ### Like Raycast, for the apps you host
 
-<img src="docs/screenshots/search.gif" width="100%" alt="One search finds a calendar event, films, music and videos; a film opens in place; then a search scoped to Karakeep's recipes tag, and 3 pm in India as the time in London">
-<sub>Search every app from one box</sub>
-
-<img src="docs/screenshots/seerr.jpg" width="100%" alt="Launcher with Seerr: play what's there, request what isn't">
-<sub>Request what isn't on the server yet</sub>
-
-<img src="docs/screenshots/task-detail.jpg" width="100%" alt="A Vikunja task's details: its checklist, with project, priority, due date, assignees and labels beside it">
-<sub>Tick a task's checklist from Holm</sub>
-
-<img src="docs/screenshots/document-viewer.jpg" width="100%" alt="A Papra document in the viewer: a drawn PDF page, its tags and dates, Open in Papra and Download">
-<sub>Download a document beside Open</sub>
+<img src="docs/screenshots/search.gif" width="100%" alt="One search finds a calendar event, films, music and videos; a film, the event, a Vikunja task and an Immich photo each open in place in their own layout">
+<sub>Search every app from one box, and open what it finds</sub>
 
 ### Your apps built in, and any other in one file
 
-<img src="docs/screenshots/integrations.gif" width="100%" alt="Configure, Integrations: app cards marked Connected and a Linkding card marked Custom; then a search that finds Linkding bookmarks, and one bookmark's details">
+<img src="docs/screenshots/integrations.gif" width="100%" alt="Configure, Integrations: app cards marked Connected, down to a Linkding card marked Custom; then a search that finds Linkding bookmarks, and one bookmark's details">
 <sub>A custom app gets details too</sub>
 
-<img src="docs/screenshots/connected.jpg" width="100%" alt="Configure, Integrations: app cards marked Connected, and a Linkding card marked Custom">
-<sub>Each person connects the apps they use</sub>
+More screenshots: [docs/screenshots](docs/screenshots/README.md).
 
-<img src="docs/screenshots/custom-integration.jpg" width="100%" alt="The search part of integrations/linkding.js">
-<sub>One file in a folder adds an app: no rebuild</sub>
-
-<sub>Mock data. The posters, covers and video stills are made up over CC0 photos from StockSnap, except the Seerr posters, which are Blender open movies from Wikimedia Commons: <i>Spring</i>, <i>Sprite Fright</i> and <i>Cosmos Laundromat</i> <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; <i>Sintel</i>, <i>Big Buck Bunny</i> and <i>Tears of Steel</i> <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, © Blender Foundation / Blender Studio.</sub>
+<sub>Mock data. The posters, covers and video stills are made up over CC0 photos from StockSnap.</sub>
 
 ## What it does
 
