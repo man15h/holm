@@ -66,8 +66,9 @@ export const BUTTONS = ['details', 'play', 'search-inside', 'open', 'open-other-
  *   rich    `markdown` or `html`, live boxes with `checklist`
  *   comments `comments`, a thread of names, times and text
  *   about   `tagline`, `text` (its links clickable) and `cast`
+ *   tracks  `tracks`, numbered rows of title, artist and length
  */
-export const DETAIL_BLOCKS = { head: ['facts', 'chips', 'stats'], body: ['fields', 'recipe', 'rich', 'comments', 'about'] };
+export const DETAIL_BLOCKS = { head: ['facts', 'chips', 'stats'], body: ['fields', 'recipe', 'rich', 'comments', 'about', 'tracks'] };
 
 /** The options a search section may set, and nothing else. contract.js checks them. */
 export const SEARCH_OPTIONS = ['label', 'kind', 'shelf', 'only', 'delay', 'filters', 'failMessage', 'query'];

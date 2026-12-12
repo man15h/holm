@@ -28,11 +28,12 @@ export function playTrack(track) {
 	nowPlaying.set({ ...track });
 }
 
-// Plays an album or playlist from its first track.
-export function playQueue(type, tracks) {
-	if (!tracks.length) return;
-	queue.set({ type, tracks, index: 0 });
-	nowPlaying.set({ ...tracks[0] });
+// Plays an album or playlist from its first track, or from `index` (a song
+// picked in its detail view).
+export function playQueue(type, tracks, index = 0) {
+	if (!tracks[index]) return;
+	queue.set({ type, tracks, index });
+	nowPlaying.set({ ...tracks[index] });
 }
 
 // Moves to `index` in the queue. False when there's no track there.

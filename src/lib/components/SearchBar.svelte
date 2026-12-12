@@ -623,6 +623,7 @@
 		return { app: p.integrationName, section: type, icon: icon.mono || icon.colored, fallback: icon.colored };
 	}
 
+	const detailPlayer = $derived(detailView && playerAction(detailView.key, detailView.p, detailView.r));
 	const detail = $derived(detailView && {
 		...detailView,
 		title: detailView.data?.title || detailView.r.title,
@@ -631,8 +632,14 @@
 		crumb: detailCrumb(detailView.p, detailView.r),
 		badge: detailView.toggleError || (actionState[detailView.key]?.ok === false && actionState[detailView.key].message) || '',
 		request: resultAction(detailView.key, detailView.p, detailView.r),
+		// An album or playlist plays in the corner player, first, and Enter
+		// plays it; a song in its list plays the rest after it.
+		play: detailPlayer && { label: 'Play', run: detailPlayer.run },
+		playFrom: detailPlayer && detailView.data?.tracks?.length
+			? (i) => { playQueue(detailView.r.meta.queue.type, detailView.data.tracks, i); finish(); }
+			: null,
 		open: detailView.r.href
-			? { ...openOn(detailView.p, detailView.r), run: () => openUrl(detailView.r.href, true) }
+			? { ...(detailPlayer ? { label: `Open in ${detailView.p.integrationName}` } : openOn(detailView.p, detailView.r)), run: () => openUrl(detailView.r.href, true) }
 			: null,
 		// An event's video call. The label names the host, since anyone who
 		// sends an invite picks the link.
@@ -1300,11 +1307,11 @@
 				query = '';
 				return;
 			}
-			// In the detail view Enter opens the title. Requesting only ever
-			// happens on a click of the Request button.
+			// In the detail view Enter plays or opens the title. Requesting
+			// only ever happens on a click of the Request button.
 			if (detail) {
 				e.preventDefault();
-				if (!e.repeat) detail.open?.run();
+				if (!e.repeat) (detail.play || detail.open)?.run();
 				return;
 			}
 			const item = flatItems.find((i) => i.key === selectedKey);

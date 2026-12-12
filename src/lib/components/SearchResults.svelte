@@ -110,6 +110,12 @@
 		return parts;
 	}
 
+	// A song's length in a track list: 252 → "4:12".
+	function songLength(s) {
+		if (!(s > 0)) return '';
+		return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+	}
+
 	// A person's chip in the detail view: "Maya Rao" → "MR".
 	function initialsOf(name) {
 		return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
@@ -521,9 +527,31 @@
 	{/if}
 {/snippet}
 
+{#snippet tracksBlock(d)}
+	{#if d.tracks?.length}
+		<!-- With the player on, a song plays from there to the end of the list. -->
+		<section class="launcher-detail-tracks" aria-label="Songs">
+			<h4>Songs<span>{d.tracks.length} {d.tracks.length === 1 ? 'song' : 'songs'}</span></h4>
+			<ol>
+				{#each d.tracks as t, i}
+					<li>
+						<svelte:element this={detail.playFrom ? 'button' : 'div'} class="launcher-detail-track" type={detail.playFrom ? 'button' : undefined} aria-label={detail.playFrom ? `Play ${t.title}` : undefined} onmousedown={detail.playFrom ? (e) => e.preventDefault() : undefined} onclick={detail.playFrom ? () => detail.playFrom(i) : undefined}>
+							<span class="launcher-detail-track-no">{i + 1}</span>
+							{#if detail.playFrom}<svg class="launcher-detail-track-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>{/if}
+							<span class="launcher-detail-track-title">{t.title}</span>
+							<span class="launcher-detail-track-artist">{t.artist}</span>
+							<span class="launcher-detail-track-time">{songLength(t.duration)}</span>
+						</svelte:element>
+					</li>
+				{/each}
+			</ol>
+		</section>
+	{/if}
+{/snippet}
+
 {#snippet actionButtons(v)}
-	<!-- One block, one look, in one place: Open first, then the rest. Only
-	     a request is a filled button. -->
+	<!-- One block, one look, in one place: Play or Open first, then the
+	     rest. Only a request, or the first of them, is a filled button. -->
 	<div class="launcher-detail-buttons">
 		{#if v.request}
 			<button
@@ -537,6 +565,12 @@
 			>
 				{#if v.request.done}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{/if}
 				{v.request.busy ? `${v.request.label}…` : v.request.label}
+			</button>
+		{/if}
+		{#if v.play}
+			<button type="button" class="launcher-detail-btn is-open" onmousedown={(e) => e.preventDefault()} onclick={v.play.run}>
+				<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
+				<span>{v.play.label}</span>
 			</button>
 		{/if}
 		{#if v.open}
@@ -632,7 +666,7 @@
 
 <div class="launcher-panel hero-search-results" style:min-height={panelOpen && actionsHeight ? `${actionsHeight + 54}px` : null}>
 	{#if detail}
-		{@const blocks = { facts: factsBlock, chips: chipsBlock, stats: statsBlock, fields: fieldsBlock, recipe: recipeBlock, rich: richBlock, comments: commentsBlock, about: aboutBlock }}
+		{@const blocks = { facts: factsBlock, chips: chipsBlock, stats: statsBlock, fields: fieldsBlock, recipe: recipeBlock, rich: richBlock, comments: commentsBlock, about: aboutBlock, tracks: tracksBlock }}
 		{@const rows = detail.data && !reader ? detail.data.fields?.filter((f) => !inBody(f)) || [] : []}
 		<!-- A viewer always has a pane, with its title on top, so the picture
 		     gets the view's full height. A task, a cover, or a kind whose type
