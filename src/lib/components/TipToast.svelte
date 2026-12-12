@@ -119,11 +119,11 @@
 
 				<!-- Content -->
 				<div class="flex-1 min-w-0">
-					<p class="text-[0.8rem] text-content-muted leading-relaxed m-0 mb-2">{currentTip.text}</p>
+					<p class="text-label text-content-muted leading-relaxed m-0 mb-2">{currentTip.text}</p>
 					{#if currentTip.app}
 						<button
 							onclick={handleSetup}
-							class="py-1.5 px-3.5 rounded-lg text-[0.75rem] font-medium font-mono cursor-pointer transition-colors duration-150 bg-surface-card-strong text-content border border-border-card hover:bg-surface-card-strong"
+							class="py-1.5 px-3.5 rounded-lg text-caption font-medium font-mono cursor-pointer transition-colors duration-150 bg-surface-card-strong text-content border border-border-card hover:bg-surface-card-strong"
 						>Set up</button>
 					{/if}
 				</div>

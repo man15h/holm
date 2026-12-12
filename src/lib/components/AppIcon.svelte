@@ -15,7 +15,8 @@
 	let failed = $state(false);
 	let imgEl = $state(null);
 	let letterEl = $state(null);
-	let fontSize = $state('0.6rem');
+	let fontSize = $state('0.6875rem');
+	let fontWeight = $state(500);
 
 	const src = $derived(icon ? getIconSrc(iconStyle, icon) : null);
 	const imgClass = $derived(
@@ -26,7 +27,10 @@
 
 	$effect(() => {
 		if (letterEl) {
-			fontSize = `${Math.round(letterEl.offsetWidth * 0.55)}px`;
+			const px = Math.max(11, Math.round(letterEl.offsetWidth * 0.55));
+			fontSize = `${px}px`;
+			// 600 only at heading size; a small letter draws at 500.
+			fontWeight = px < 16 ? 500 : 600;
 		}
 	});
 
@@ -55,8 +59,8 @@
 		{:else}
 			<span
 				bind:this={letterEl}
-				class="{size} text-content-dim font-semibold flex items-center justify-center"
-				style="font-size: {fontSize}; line-height: 1;"
+				class="{size} text-content-dim flex items-center justify-center"
+				style="font-size: {fontSize}; font-weight: {fontWeight}; line-height: 1;"
 			>{letter}</span>
 		{/if}
 	</div>
@@ -66,8 +70,8 @@
 	{:else}
 		<span
 			bind:this={letterEl}
-			class="{size} shrink-0 text-content-dim font-semibold flex items-center justify-center {className}"
-			style="font-size: {fontSize}; line-height: 1;"
+			class="{size} shrink-0 text-content-dim flex items-center justify-center {className}"
+			style="font-size: {fontSize}; font-weight: {fontWeight}; line-height: 1;"
 		>{letter}</span>
 	{/if}
 {/if}

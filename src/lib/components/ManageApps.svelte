@@ -234,7 +234,7 @@
 		>
 			<!-- Header strip -->
 			<div class="shrink-0 flex items-center justify-between px-4 py-3 border-b border-border-card">
-				<span class="text-[0.8rem] font-semibold text-content">Configure</span>
+				<span class="text-body font-semibold text-content">Configure</span>
 				<button
 					class="bg-transparent border-none text-content-dim text-2xl cursor-pointer leading-none hover:text-content w-6 h-6 flex items-center justify-center"
 					onclick={requestClose}
@@ -250,7 +250,7 @@
 					{ id: 'integrations', label: 'Integrations' }
 				].filter((t) => t.id !== 'integrations' || integrationsEnabled) as tab}
 					<button
-						class="flex-1 min-w-fit px-2.5 py-2.5 rounded-lg border-none cursor-pointer text-center text-[0.75rem] font-medium transition-all duration-150 {activeTab === tab.id ? 'bg-surface-card-strong text-content' : 'bg-transparent text-content-dim'}"
+						class="flex-1 min-w-fit px-2.5 py-2.5 rounded-lg border-none cursor-pointer text-center text-caption font-medium transition-all duration-150 {activeTab === tab.id ? 'bg-surface-card-strong text-content' : 'bg-transparent text-content-dim'}"
 						onclick={() => selectTab(tab.id)}
 					>{tab.label}</button>
 				{/each}
@@ -271,19 +271,19 @@
 								onclick={() => selectTab(tab.id)}
 							>
 								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0 {activeTab === tab.id ? 'text-content' : 'text-content-dim'}">{@html tab.svg}</svg>
-								<span class="text-[0.78rem] font-medium {activeTab === tab.id ? 'text-content' : 'text-content-dim'}">{tab.label}</span>
+								<span class="text-label font-medium {activeTab === tab.id ? 'text-content' : 'text-content-dim'}">{tab.label}</span>
 							</button>
 						{/each}
 					</div>
 					<div class="mt-auto pt-3">
 						{#if resetUndo}
 							<button
-								class="text-[0.7rem] text-content bg-transparent border-none cursor-pointer underline underline-offset-2 font-mono px-3"
+								class="text-caption text-content bg-transparent border-none cursor-pointer underline underline-offset-2 font-mono px-3"
 								onclick={undoResetDefaults}
 							>Undo reset</button>
 						{:else}
 							<button
-								class="text-[0.7rem] text-content-dim bg-transparent border-none cursor-pointer hover:text-content transition-colors font-mono px-3"
+								class="text-caption text-content-dim bg-transparent border-none cursor-pointer hover:text-content transition-colors font-mono px-3"
 								onclick={resetDefaults}
 							>Reset defaults</button>
 						{/if}
@@ -299,13 +299,13 @@
 				{#if activeTab === 'appearance'}
 				<!-- ═══ APPEARANCE TAB ═══ -->
 				<div class="mb-4">
-					<div class="text-[0.85rem] font-semibold text-content">Appearance</div>
-					<div class="text-[0.7rem] text-content-dim mt-0.5">Customize how your dashboard looks.</div>
+					<div class="text-reading font-semibold text-content">Appearance</div>
+					<div class="text-caption text-content-dim mt-0.5">Customize how your dashboard looks.</div>
 				</div>
 
 				<!-- Theme -->
 				<div class="mb-5">
-					<div class="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-content-dim mb-2">Theme</div>
+					<div class="text-label font-medium text-content-dim mb-2">Theme</div>
 					<div class="segmented" role="radiogroup">
 						{#each themes as t}
 							<button
@@ -325,7 +325,7 @@
 
 				<!-- Icon style -->
 				<div class="mb-5">
-					<div class="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-content-dim mb-2">Icon style</div>
+					<div class="text-label font-medium text-content-dim mb-2">Icon style</div>
 					<div class="segmented" role="radiogroup">
 						{#each iconStyles as style}
 							<button
@@ -341,7 +341,7 @@
 				<!-- Open apps in new tab -->
 				<div class="mb-4">
 					<div class="flex items-center justify-between">
-						<span class="text-[0.8rem] text-content-muted">Open apps in new tab</span>
+						<span class="text-label text-content-muted">Open apps in new tab</span>
 						<button class="bg-transparent border-none cursor-pointer p-0" role="switch" aria-checked={openInNewTab} aria-label="Open apps in new tab" onclick={toggleOpenInNewTab}>
 							<div class="w-9 h-5 rounded-full transition-colors duration-200 relative shrink-0 {openInNewTab ? 'bg-surface-toggle-on' : 'bg-surface-toggle-off'}">
 								<div class="absolute top-0.5 w-4 h-4 rounded-full bg-surface-toggle-knob shadow transition-transform duration-200 {openInNewTab ? 'translate-x-4' : 'translate-x-0.5'}"></div>
@@ -353,7 +353,7 @@
 				<!-- Wallpaper — visible in all themes, disabled when not Dynamic -->
 				<div class="mb-4 {theme !== 'auto' ? 'opacity-40 pointer-events-none' : ''}">
 					<div class="flex items-center justify-between mb-3">
-						<span class="text-[0.8rem] text-content-muted">Wallpaper {theme !== 'auto' ? '(Dynamic only)' : ''}</span>
+						<span class="text-label text-content-muted">Wallpaper {theme !== 'auto' ? '(Dynamic only)' : ''}</span>
 						<button class="bg-transparent border-none cursor-pointer p-0" role="switch" aria-checked={wallpaperEnabled && theme === 'auto'} aria-label="Wallpaper" onclick={toggleWallpaper}>
 							<div class="w-9 h-5 rounded-full transition-colors duration-200 relative shrink-0 {wallpaperEnabled && theme === 'auto' ? 'bg-surface-toggle-on' : 'bg-surface-toggle-off'}">
 								<div class="absolute top-0.5 w-4 h-4 rounded-full bg-surface-toggle-knob shadow transition-transform duration-200 {wallpaperEnabled && theme === 'auto' ? 'translate-x-4' : 'translate-x-0.5'}"></div>
@@ -364,7 +364,7 @@
 					{#if wallpaperEnabled && theme === 'auto'}
 						<!-- Daily rotation option -->
 						<button
-							class="flex items-center gap-2 w-full px-2 py-1.5 rounded-lg text-[0.75rem] font-mono cursor-pointer transition-all duration-150 mb-2 {!wallpaperId ? 'bg-surface-card-strong text-content border border-border-pill' : 'bg-transparent text-content-dim border border-border-card hover:bg-surface-card-hover'}"
+							class="flex items-center gap-2 w-full px-2 py-1.5 rounded-lg text-label font-medium font-mono cursor-pointer transition-all duration-150 mb-2 {!wallpaperId ? 'bg-surface-card-strong text-content border border-border-pill' : 'bg-transparent text-content-dim border border-border-card hover:bg-surface-card-hover'}"
 							onclick={() => selectWallpaper(null)}
 						>Daily rotation</button>
 
@@ -385,7 +385,7 @@
 									/>
 									{#if wallpaperId == id}
 										<div class="absolute inset-0 bg-white/10 flex items-center justify-center z-10">
-											<span class="text-white text-xs font-bold drop-shadow">✓</span>
+											<span class="text-white text-xs font-semibold drop-shadow">✓</span>
 										</div>
 									{/if}
 								</button>
@@ -395,13 +395,13 @@
 						<!-- Pagination -->
 						<div class="flex items-center justify-between mt-2 px-1">
 							<button
-								class="text-[0.7rem] text-content-dim bg-transparent border-none cursor-pointer hover:text-content transition-colors font-mono disabled:opacity-30 disabled:cursor-not-allowed"
+								class="text-caption text-content-dim bg-transparent border-none cursor-pointer hover:text-content transition-colors font-mono disabled:opacity-30 disabled:cursor-not-allowed"
 								disabled={wallpaperPage === 0}
 								onclick={() => wallpaperPage--}
 							>← Prev</button>
-							<span class="text-[0.7rem] text-content-dim font-mono">{wallpaperPage + 1} / {totalPages}</span>
+							<span class="text-caption text-content-dim font-mono">{wallpaperPage + 1} / {totalPages}</span>
 							<button
-								class="text-[0.7rem] text-content-dim bg-transparent border-none cursor-pointer hover:text-content transition-colors font-mono disabled:opacity-30 disabled:cursor-not-allowed"
+								class="text-caption text-content-dim bg-transparent border-none cursor-pointer hover:text-content transition-colors font-mono disabled:opacity-30 disabled:cursor-not-allowed"
 								disabled={wallpaperPage >= totalPages - 1}
 								onclick={() => wallpaperPage++}
 							>Next →</button>
@@ -412,8 +412,8 @@
 				{:else if activeTab === 'widgets'}
 				<!-- ═══ WIDGETS TAB ═══ -->
 				<div class="mb-4">
-					<div class="text-[0.85rem] font-semibold text-content">Widgets</div>
-					<div class="text-[0.7rem] text-content-dim mt-0.5">Turn parts of your page on or off. To add or move apps, use Edit on the dashboard.</div>
+					<div class="text-reading font-semibold text-content">Widgets</div>
+					<div class="text-caption text-content-dim mt-0.5">Turn parts of your page on or off. To add or move apps, use Edit on the dashboard.</div>
 				</div>
 				{@const widgets = [
 					{ id: 'clock', name: 'Clock', desc: 'Time and date, top of page', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2', fixed: true,
@@ -436,8 +436,8 @@
 				{#snippet cardHead(icon, name, desc)}
 					<span class="w-8 h-8 rounded-lg bg-surface-input border border-border-card flex items-center justify-center shrink-0 text-content-muted">{@render icon()}</span>
 					<div class="flex-1 min-w-0">
-						<div class="text-[0.8rem] text-content font-medium">{name}</div>
-						<div class="text-[0.7rem] text-content-dim truncate" title={desc}>{desc}</div>
+						<div class="text-label text-content font-medium">{name}</div>
+						<div class="text-caption text-content-dim truncate" title={desc}>{desc}</div>
 					</div>
 				{/snippet}
 				<!-- One card per widget: the same head on every card, and each
@@ -478,7 +478,7 @@
 					{/each}
 				</div>
 				{#if widgetSaveError}
-					<div class="px-2 pt-2 text-[0.7rem] text-red-400">{widgetSaveError}</div>
+					<div class="px-2 pt-2 text-caption text-red-400">{widgetSaveError}</div>
 				{/if}
 
 				{:else if activeTab === 'integrations'}
@@ -490,9 +490,9 @@
 				     under the tab, flush with its content. -->
 				<div class="hidden max-md:flex flex-col items-start gap-1.5 mt-6">
 					{#if resetUndo}
-						<button class="text-[0.7rem] text-content bg-transparent border-none cursor-pointer underline underline-offset-2 font-mono p-0" onclick={undoResetDefaults}>Undo reset</button>
+						<button class="text-caption text-content bg-transparent border-none cursor-pointer underline underline-offset-2 font-mono p-0" onclick={undoResetDefaults}>Undo reset</button>
 					{:else}
-						<button class="text-[0.7rem] text-content-dim bg-transparent border-none cursor-pointer hover:text-content transition-colors font-mono p-0" onclick={resetDefaults}>Reset defaults</button>
+						<button class="text-caption text-content-dim bg-transparent border-none cursor-pointer hover:text-content transition-colors font-mono p-0" onclick={resetDefaults}>Reset defaults</button>
 					{/if}
 					{#if version}
 						<div class="version-line flush">{@render versionLinks()}</div>
@@ -554,7 +554,7 @@
 		border: none;
 		cursor: pointer;
 		font-family: var(--font-mono, ui-monospace, monospace);
-		font-size: 0.68rem;
+		font-size: var(--text-micro);
 		color: var(--color-content-dim);
 		opacity: 0.7;
 		transition: opacity 0.15s ease;

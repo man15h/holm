@@ -159,7 +159,7 @@
 	<div class="relative max-md:static flex items-center max-md:items-start gap-1 min-w-0 self-start max-w-full" bind:this={rootEl}>
 		<button
 			bind:this={pillEl}
-			class="upcoming-pill header-trigger items-center animate-fade-in gap-1.5 min-w-0 bg-transparent cursor-pointer font-mono uppercase {soon ? 'text-content' : unreachable ? 'text-content-dim' : 'text-content-muted'}"
+			class="upcoming-pill header-trigger items-center animate-fade-in gap-1.5 min-w-0 bg-transparent cursor-pointer font-mono {soon ? 'text-content' : unreachable ? 'text-content-dim' : 'text-content-muted'}"
 			aria-haspopup="dialog"
 			aria-expanded={open}
 			title={unreachable ? `Couldn’t reach ${failedNames}` : 'Upcoming events'}
@@ -183,7 +183,7 @@
 
 		{#if open}
 			<div
-				class="absolute left-0 max-md:right-0 top-full max-md:top-[calc(100%-1.5rem)] mt-2 z-[70] w-[20rem] max-md:w-auto max-w-[calc(100vw-2rem)] max-md:max-w-none glass-card menu-surface rounded-xl shadow-theme animate-menu-up normal-case tracking-normal text-[0.78rem] font-mono text-content overflow-hidden"
+				class="absolute left-0 max-md:right-0 top-full max-md:top-[calc(100%-1.5rem)] mt-2 z-[70] w-[20rem] max-md:w-auto max-w-[calc(100vw-2rem)] max-md:max-w-none glass-card menu-surface rounded-xl shadow-theme animate-menu-up font-normal text-label font-mono text-content overflow-hidden"
 				role="dialog"
 				aria-label={unreachable ? 'Calendar unreachable' : 'Upcoming events'}
 			>
@@ -195,7 +195,7 @@
 				{:else}
 				<div class="upcoming-list py-1">
 					{#each groups as g, gi (g.label)}
-						<div class="px-4 pt-2.5 pb-1 text-[0.68rem] uppercase tracking-[0.12em] text-content-dim {gi ? 'border-t border-border-card mt-1' : ''}">{g.label}</div>
+						<div class="px-4 pt-2.5 pb-1 text-caption font-medium text-content-dim {gi ? 'border-t border-border-card mt-1' : ''}">{g.label}</div>
 						{#each g.events as e (e.id)}
 							<div class="upcoming-item">
 							{#if e.detail && e.integrationId}
@@ -233,7 +233,7 @@
 	<span class="min-w-0">
 		<span class="block truncate">{#if e.color}<span class="event-dot" style:background={e.color} aria-hidden="true"></span>{/if}{e.title}</span>
 		{#if e.location}
-			<span class="block truncate text-[0.7rem] text-content-dim">{e.location}</span>
+			<span class="block truncate text-caption text-content-dim">{e.location}</span>
 		{/if}
 	</span>
 {/snippet}
@@ -243,7 +243,8 @@
 	/* A button drops the inherited text-shadow; keep the header's, which
 	   the wallpaper sets so the line reads over a bright photo. */
 	/* The hover pill reaches past the line by its padding (see .header-trigger). */
-	.upcoming-pill { display: flex; max-width: calc(100% + 1.1rem); font-size: 0.82em; letter-spacing: 0.1em; text-shadow: inherit; }
+	.upcoming-pill { display: flex; max-width: calc(100% + 1.1rem); font-size: var(--text-caption); text-shadow: inherit; }
+	@media (max-width: 767px) { .upcoming-pill { font-size: var(--text-micro); } }
 	.pill-meta { display: none; }
 	@media (max-width: 767px) {
 		/* Title over time, flush with the clock: no calendar icon. */

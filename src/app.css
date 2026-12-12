@@ -86,18 +86,21 @@
 	--radius-xl: 20px;
 	--radius-pill: 9999px;
 
-	/* Type scale — generates text-{micro,caption,label,body,title,display}.
-	   Each pairs a font-size with its line-height per Tailwind v4 convention. */
-	--text-micro: 0.6rem;
-	--text-micro--line-height: 1;
-	--text-caption: 0.7rem;
-	--text-caption--line-height: 1.3;
-	--text-label: 0.78rem;
-	--text-label--line-height: 1.4;
-	--text-body: 0.85rem;
-	--text-body--line-height: 1.5;
-	--text-title: 1.15rem;
-	--text-title--line-height: 1.3;
+	/* Type scale — generates text-{micro,caption,label,body,reading,title,display}.
+	   Each pairs a font-size with its line-height per Tailwind v4 convention.
+	   11/12/13/14/16/20/24 px. 22 px has no token: the clock and a sum's answer. */
+	--text-micro: 0.6875rem;
+	--text-micro--line-height: 1.35;
+	--text-caption: 0.75rem;
+	--text-caption--line-height: 1.4;
+	--text-label: 0.8125rem;
+	--text-label--line-height: 1.5;
+	--text-body: 0.875rem;
+	--text-body--line-height: 1.55;
+	--text-reading: 1rem;
+	--text-reading--line-height: 1.6;
+	--text-title: 1.25rem;
+	--text-title--line-height: 1.25;
 	--text-display: 1.5rem;
 	--text-display--line-height: 1.2;
 
@@ -314,14 +317,14 @@ html {
 }
 body {
 	font-family: var(--font-mono);
-	/* Equal-width digits, so the clock and number columns don't shift. */
-	font-variant-numeric: tabular-nums;
 	-webkit-font-smoothing: antialiased;
 	background-color: var(--bg);
 	color: var(--text);
 	overflow-x: hidden;
 	max-width: 100vw;
 }
+/* Emphasis at the scale's heaviest weight: nothing on screen draws at 700. */
+b, strong { font-weight: 600; }
 
 /* iOS 27 draws its own blur over the top of an installed web app, and
    backdrop-filter can't turn it off because the OS paints it, not the page.
@@ -367,6 +370,7 @@ body {
 .theme-light .login-btn:hover:not(:disabled) {
 	background: #27272a;
 }
+.login-btn:focus-visible { outline: 2px solid var(--text-muted); outline-offset: 2px; }
 .dot-active {
 	background: #fafafa;
 }
@@ -536,6 +540,9 @@ html[data-glass='solid'] body.theme-light {
 }
 .glass-check:checked::after { transform: scale(1); }
 .glass-check:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+/* A dialog open at page load shows no ring until a key is pressed
+   (actions/dialog.js). After the rings above, so it wins at their weight. */
+[data-quiet-focus] :focus-visible { outline: none; }
 
 /* Segmented control (Theme, Icon style): one glass track, the chosen
    option raised on a lighter pill. */
@@ -554,7 +561,7 @@ html[data-glass='solid'] body.theme-light {
 	padding: 0.35rem 0.9rem;
 	border-radius: 7px;
 	font-family: inherit;
-	font-size: 0.8rem;
+	font-size: var(--text-label);
 	color: var(--text-dim);
 	transition: background 0.15s, color 0.15s;
 }
@@ -739,7 +746,7 @@ body:not(.theme-dark) :is(.app-icon-wrap, .app-tile-icon) img[src$="/di/karakeep
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	font-size: 0.7rem;
+	font-size: var(--text-caption);
 	color: var(--text-dim);
 	font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
 	border: 1px dashed var(--border-card, rgba(255, 255, 255, 0.1));
@@ -863,10 +870,8 @@ body.search-active .launcher-host { z-index: 40; }
 	font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
 }
 .all-apps-label {
-	font-size: 0.65rem;
-	font-weight: 700;
-	letter-spacing: 0.22em;
-	text-transform: uppercase;
+	font-size: var(--text-caption);
+	font-weight: 500;
 	color: var(--text-dim, rgba(255, 255, 255, 0.4));
 }
 .all-apps-actions {
@@ -884,8 +889,7 @@ body.search-active .launcher-host { z-index: 40; }
 	cursor: pointer;
 	padding: 0.1rem 0.15rem;
 	font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-	font-size: 0.7rem;
-	letter-spacing: 0.08em;
+	font-size: var(--text-caption);
 	transition: color 150ms;
 }
 .edit-layout-btn:hover { color: var(--text, #fff); }
@@ -893,7 +897,7 @@ body.search-active .launcher-host { z-index: 40; }
 	display: flex;
 	align-items: center;
 	gap: 0.5rem;
-	font-size: 0.7rem;
+	font-size: var(--text-caption);
 }
 .view-toggle-btn {
 	background: transparent;
@@ -903,7 +907,6 @@ body.search-active .launcher-host { z-index: 40; }
 	padding: 0.1rem 0.15rem;
 	font-family: inherit;
 	font-size: inherit;
-	letter-spacing: 0.08em;
 	transition: color 150ms;
 }
 .view-toggle-btn:hover { color: var(--text-muted, rgba(255, 255, 255, 0.7)); }
@@ -927,7 +930,7 @@ body.search-active .launcher-host { z-index: 40; }
 	color: inherit;
 }
 .flat-app-name {
-	font-size: 0.7rem;
+	font-size: var(--text-caption);
 	font-weight: 500;
 	text-align: center;
 	line-height: 1.1;
@@ -959,13 +962,13 @@ body.search-active .launcher-host { z-index: 40; }
 }
 .flat-app-row:hover { background: var(--surface-card-hover, rgba(255, 255, 255, 0.05)); }
 .flat-app-row-name {
-	font-size: 0.85rem;
+	font-size: var(--text-body);
 	color: var(--text-muted, rgba(255, 255, 255, 0.8));
 	flex: 0 0 auto;
 }
 .flat-app-row:hover .flat-app-row-name { color: var(--text, #fff); }
 .flat-app-row-desc {
-	font-size: 0.7rem;
+	font-size: var(--text-caption);
 	color: var(--text-dim, rgba(255, 255, 255, 0.4));
 	margin-left: auto;
 	overflow: hidden;
@@ -975,7 +978,7 @@ body.search-active .launcher-host { z-index: 40; }
 }
 .flat-app-row-arrow {
 	color: var(--text-dim, rgba(255, 255, 255, 0.3));
-	font-size: 0.65rem;
+	font-size: var(--text-micro);
 	margin-left: 0.5rem;
 }
 .flat-app-row-desc ~ .flat-app-row-arrow { margin-left: 0.5rem; }
@@ -989,14 +992,14 @@ body.search-active .launcher-host { z-index: 40; }
    opposite of a "Jump to anything" chrome label. */
 .hero-eyebrow {
 	text-align: left;
-	font-size: 0.78rem;
+	font-size: var(--text-label);
 	font-weight: 500;
 	color: var(--text-muted, rgba(255, 255, 255, 0.75));
 	margin-bottom: 0.5rem;
 	padding: 0 0.25rem;
 }
 @media (min-width: 768px) {
-	.hero-eyebrow { font-size: 0.88rem; margin-bottom: 0.6rem; }
+	.hero-eyebrow { font-size: var(--text-body); margin-bottom: 0.6rem; }
 }
 
 /* Hero search form — solid opaque pill, wallpaper-forward.
@@ -1189,7 +1192,7 @@ body.search-active .launcher-host { z-index: 40; }
 	border-radius: 9999px;
 	background: var(--card-bg, rgba(255, 255, 255, 0.03));
 	color: var(--text-muted, rgba(255, 255, 255, 0.7));
-	font-size: 0.72rem;
+	font-size: var(--text-caption);
 	font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
 	text-decoration: none;
 	transition: color 150ms, background 150ms, border-color 150ms;
@@ -1308,10 +1311,9 @@ body.search-active .launcher-host { z-index: 40; }
 	justify-content: center;
 }
 .drop-overlay-text {
-	font-size: 0.7rem;
+	font-size: var(--text-caption);
 	font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
 	color: var(--text-muted);
-	letter-spacing: 0.03em;
 }
 
 /* Stronger highlight while an HTML5 drag is hovering. */
@@ -1478,10 +1480,8 @@ body.search-active .launcher-host { z-index: 40; }
 	align-items: center;
 	gap: 8px;
 	padding: 10px 10px 4px;
-	font-size: 0.65rem;
-	font-weight: 600;
-	letter-spacing: 0.16em;
-	text-transform: uppercase;
+	font-size: var(--text-caption);
+	font-weight: 500;
 	color: var(--hero-search-text-dim);
 }
 .launcher-spinner {
@@ -1494,7 +1494,7 @@ body.search-active .launcher-host { z-index: 40; }
 }
 .launcher-error, .launcher-empty {
 	padding: 6px 10px 10px;
-	font-size: 0.72rem;
+	font-size: var(--text-caption);
 	color: var(--hero-search-text-dim);
 }
 .launcher-error, .launcher-subtitle.is-error, .launcher-failed-text::before { color: #f87171; }
@@ -1507,7 +1507,7 @@ body.search-active .launcher-host { z-index: 40; }
 	align-items: center;
 	gap: 10px;
 	padding: 4px 8px;
-	font-size: 0.72rem;
+	font-size: var(--text-caption);
 	color: var(--hero-search-text-dim);
 }
 .launcher-failed-text { flex: 1; min-width: 0; }
@@ -1581,7 +1581,8 @@ body.search-active .launcher-host { z-index: 40; }
 	flex: 1 1 auto;
 }
 .launcher-title {
-	font-size: 0.82rem;
+	font-size: var(--text-label);
+	font-weight: 500;
 	color: var(--hero-search-text-strong);
 	white-space: nowrap;
 	overflow: hidden;
@@ -1592,7 +1593,7 @@ body.search-active .launcher-host { z-index: 40; }
 	min-width: 0;
 }
 .launcher-subtitle {
-	font-size: 0.72rem;
+	font-size: var(--text-caption);
 	color: var(--hero-search-text-dim);
 	white-space: nowrap;
 	overflow: hidden;
@@ -1602,7 +1603,8 @@ body.search-active .launcher-host { z-index: 40; }
 }
 .launcher-tags { display: flex; gap: 4px; flex-shrink: 0; }
 .launcher-tag {
-	font-size: 0.65rem;
+	font-size: var(--text-micro);
+	font-weight: 500;
 	padding: 1px 6px;
 	border-radius: 6px;
 	border: 1px solid var(--hero-search-chip-border);
@@ -1611,7 +1613,8 @@ body.search-active .launcher-host { z-index: 40; }
 }
 .launcher-accessory {
 	flex-shrink: 0;
-	font-size: 0.68rem;
+	font-size: var(--text-caption);
+	font-weight: 500;
 	color: var(--hero-search-text-dim);
 }
 @media (max-width: 767px) {
@@ -1695,20 +1698,19 @@ body.search-active .launcher-host { z-index: 40; }
 	max-width: 100%;
 	/* One line height for both sides, so the labels underneath line up. */
 	line-height: 2rem;
-	font-size: 1.05rem;
+	font-size: var(--text-reading);
 	color: var(--hero-search-text);
 	overflow-wrap: anywhere;
 	font-variant-numeric: tabular-nums;
 }
 .launcher-answer-value.is-result {
-	font-size: 1.4rem;
+	font-size: 1.375rem;
 	font-weight: 600;
 	color: var(--hero-search-text-strong);
 }
 .launcher-answer-label {
-	font-size: 0.62rem;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
+	font-size: var(--text-caption);
+	font-weight: 500;
 	color: var(--hero-search-text-dim);
 }
 .launcher-answer-arrow { width: 18px; height: 18px; color: var(--hero-search-text-dim); }
@@ -1722,8 +1724,8 @@ body.search-active .launcher-host { z-index: 40; }
 }
 @media (max-width: 767px) {
 	.launcher-item.is-answer { padding: 12px 10px; gap: 8px; }
-	.launcher-answer-value { font-size: 0.9rem; }
-	.launcher-answer-value.is-result { font-size: 1.15rem; }
+	.launcher-answer-value { font-size: var(--text-body); }
+	.launcher-answer-value.is-result { font-size: var(--text-title); }
 }
 
 /* Photo grid and poster rows */
@@ -1754,7 +1756,7 @@ body.search-active .launcher-host { z-index: 40; }
 	position: absolute; right: 6px; bottom: 6px;
 	padding: 1px 5px; border-radius: 5px;
 	background: rgba(9, 9, 11, 0.82); color: #fafafa;
-	font-size: 0.64rem; font-weight: 600; font-variant-numeric: tabular-nums;
+	font-size: var(--text-micro); font-weight: 500; font-variant-numeric: tabular-nums;
 }
 .launcher-skeleton-block {
 	background: linear-gradient(100deg, var(--hero-search-chip-bg) 20%, var(--hero-search-chip-border) 50%, var(--hero-search-chip-bg) 80%);
@@ -1836,7 +1838,7 @@ body.search-active .launcher-host { z-index: 40; }
 	border-radius: 6px;
 	background: rgba(9, 9, 11, 0.78);
 	color: #fafafa;
-	font-size: 0.6rem;
+	font-size: var(--text-micro);
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -1905,8 +1907,8 @@ body.search-active .launcher-host { z-index: 40; }
 	border-radius: var(--radius-sm, 6px);
 	background: var(--accent, #f5b942);
 	color: #09090b;
-	font-size: 0.68rem;
-	font-weight: 600;
+	font-size: var(--text-micro);
+	font-weight: 500;
 	white-space: nowrap;
 	cursor: pointer;
 	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
@@ -1943,7 +1945,7 @@ body.search-active .launcher-host { z-index: 40; }
 }
 .launcher-poster-title {
 	margin-top: 8px;
-	font-size: 0.74rem;
+	font-size: var(--text-caption);
 	line-height: 1.3;
 	color: var(--hero-search-text-strong);
 	display: -webkit-box;
@@ -1953,7 +1955,7 @@ body.search-active .launcher-host { z-index: 40; }
 }
 .launcher-poster-sub {
 	margin-top: 3px;
-	font-size: 0.66rem;
+	font-size: var(--text-micro);
 	color: var(--hero-search-text-dim);
 	white-space: nowrap;
 	overflow: hidden;
@@ -1993,7 +1995,7 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-back svg, .launcher-detail-close svg { width: 15px; height: 15px; }
 .launcher-detail-back:hover, .launcher-detail-close:hover { background: var(--launcher-sel); color: var(--color-content-muted); }
 .launcher-detail-close { display: none; margin: 0 -4px 0 0; }
-.launcher-detail-crumb { display: inline-flex; align-items: center; gap: 7px; min-width: 0; margin-right: auto; font-size: var(--text-label); color: var(--color-content-dim); }
+.launcher-detail-crumb { display: inline-flex; align-items: center; gap: 7px; min-width: 0; margin-right: auto; font-size: var(--text-label); font-weight: 500; color: var(--color-content-dim); }
 /* The app's flat mark in one tone, on a rounded square. */
 .launcher-detail-crumb-icon { flex: 0 0 auto; display: inline-flex; width: 20px; height: 20px; padding: 4px; border-radius: var(--radius-sm); background: var(--color-surface-card-strong); }
 .launcher-detail-crumb-icon img { width: 100%; height: 100%; object-fit: contain; filter: var(--icon-filter-white); opacity: 0.7; }
@@ -2071,10 +2073,10 @@ body.search-active .launcher-host { z-index: 40; }
 :is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn { gap: 6px; margin: 0; padding: 7px 14px; border-radius: var(--radius-md); background: var(--hero-search-chip-bg); box-shadow: inset 0 0 0 1px var(--hero-search-chip-border); color: var(--color-content-muted); font-size: var(--text-label); font-weight: 500; text-align: left; }
 :is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn:not(.is-primary):not(:disabled):hover { filter: none; background: color-mix(in srgb, var(--hero-search-text) 6%, var(--hero-search-chip-bg)); }
 :is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn:not(.is-primary):not(.is-open):not(:disabled):hover { color: var(--color-content); }
-:is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-open { color: var(--accent-text); font-weight: 600; }
+:is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-open { color: var(--accent-text); }
 :is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-toggle.is-on { box-shadow: none; }
 :is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-primary,
-:is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-open:first-child { background: var(--accent); color: var(--on-accent); font-weight: 600; box-shadow: none; }
+:is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-open:first-child { background: var(--accent); color: var(--on-accent); box-shadow: none; }
 :is(.launcher-detail-side, .launcher-detail-head) .launcher-detail-btn.is-open:first-child:hover { background: var(--accent); filter: brightness(1.08); }
 /* A cover's art, or an event's day tile, beside the title, its facts, chips and rows. */
 .launcher-detail-head.is-beside { flex-wrap: nowrap; gap: 24px; }
@@ -2088,8 +2090,8 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-head.has-pane .launcher-detail-art { width: 96px; }
 /* An event: the day tile, then when and where under the title, a step up. */
 .launcher-detail-day { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 84px; padding: 10px 0; font-size: var(--text-label); color: var(--color-content-dim); }
-.launcher-detail-day span:first-child { color: var(--accent-text); font-weight: 600; text-transform: uppercase; letter-spacing: var(--tracking-widest, 0.1em); font-size: var(--text-micro); }
-.launcher-detail-day b { font-size: 2rem; line-height: 1.1; font-weight: 600; color: var(--color-content); }
+.launcher-detail-day span:first-child { color: var(--accent-text); font-weight: 600; font-size: var(--text-caption); }
+.launcher-detail-day b { font-size: var(--text-display); line-height: 1.1; font-weight: 600; color: var(--color-content); }
 .launcher-detail.is-event .launcher-detail-lead .launcher-detail-fields { gap: 10px 18px; }
 .launcher-detail.is-event .launcher-detail-lead .launcher-field-value { color: var(--color-content); }
 /* A column: one column at a readable measure. */
@@ -2105,8 +2107,8 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail.is-viewer .launcher-detail-art.is-photo { --stage: calc(100cqh - 20px); height: var(--stage); max-height: none; justify-content: center; align-items: center; }
 .launcher-detail-side .launcher-detail-lead { flex: none; gap: 8px; }
 .launcher-detail-stats { align-self: flex-start; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(64px, max-content); gap: 12px 32px; margin: 4px 0 0; padding: 10px 16px; }
-.launcher-detail-stats dt { font-size: var(--text-micro); color: var(--color-content-dim); }
-.launcher-detail-stats dd { margin: 2px 0 0; font-size: var(--text-body); font-weight: 600; color: var(--color-content); white-space: nowrap; }
+.launcher-detail-stats dt { font-size: var(--text-caption); font-weight: 500; color: var(--color-content-dim); }
+.launcher-detail-stats dd { margin: 2px 0 0; font-size: var(--text-body); font-weight: 500; color: var(--color-content); white-space: nowrap; }
 /* The art, under the title: a poster or a page at its own size, a dish, a
    photo or a document's stage across the column. */
 .launcher-detail-art { flex: 0 0 auto; align-self: flex-start; width: 128px; aspect-ratio: 2 / 3; box-shadow: var(--shadow-lift); }
@@ -2139,7 +2141,7 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-filetype { width: 128px; height: 160px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45)); --type: #6b6b75; }
 .launcher-detail-filetype .page { stroke: rgba(0, 0, 0, 0.12); stroke-width: 1; }
 .launcher-detail-filetype .fold { fill: #d4d4da; stroke: rgba(0, 0, 0, 0.12); stroke-width: 1; stroke-linejoin: round; }
-.launcher-detail-filetype text { fill: var(--type); font: 700 15px/1 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; letter-spacing: 0.04em; }
+.launcher-detail-filetype text { fill: var(--type); font: 600 15px/1 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; letter-spacing: 0.04em; }
 .launcher-detail-filetype[data-type='pdf'] { --type: #d93a2b; }
 .launcher-detail-filetype:is([data-type='png'], [data-type='jpg'], [data-type='jpeg'], [data-type='gif'], [data-type='webp'], [data-type='heic']) { --type: #7b4fd6; }
 .launcher-detail-filetype:is([data-type='doc'], [data-type='docx']) { --type: #2b6fd9; }
@@ -2169,10 +2171,10 @@ body.search-active .launcher-host { z-index: 40; }
 @container (max-width: 240px) { .vp-time { display: none; } }
 .vp:fullscreen { border-radius: 0; width: 100%; height: 100%; aspect-ratio: auto; }
 .launcher-detail-art .launcher-thumb-fallback { width: 32px; height: 32px; }
-/* Detail views keep to the type scale (docs/design-system.md): body text and
-   the pane's values in text-body, facts, labels, buttons and heads inside text
-   in text-label, small print (notes, comments, alerts) in text-caption, and
-   block heads as the text-micro eyebrow. Only the title and the reader run larger. */
+/* Detail views keep to the type scale (docs/design-system.md): body text in
+   text-body; facts, labels, values, buttons, block heads and heads inside text
+   in text-label; small print (notes, comments, alerts) in text-caption. Only
+   the title and the reader run larger. */
 .launcher-detail-title {
 	display: flex;
 	align-items: flex-start;
@@ -2180,7 +2182,8 @@ body.search-active .launcher-host { z-index: 40; }
 	margin: 0;
 	font-size: var(--text-title);
 	font-weight: 600;
-	line-height: 1.3;
+	line-height: 1.25;
+	letter-spacing: -0.01em;
 	color: var(--color-content);
 }
 /* A feed's icon sits on the title's first line, however many it wraps to. */
@@ -2191,7 +2194,7 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-chips:empty { display: none; }
 .launcher-detail-chips > .launcher-tags { display: contents; }
 .launcher-detail-chips > .launcher-detail-people { flex-basis: 100%; }
-.launcher-detail-facts { display: flex; flex-wrap: wrap; align-items: center; row-gap: 4px; font-size: var(--text-label); color: var(--color-content-dim); }
+.launcher-detail-facts { display: flex; flex-wrap: wrap; align-items: center; row-gap: 4px; font-size: var(--text-label); font-weight: 500; color: var(--color-content-dim); }
 .launcher-detail-facts[hidden] { display: none; }
 /* A fact stays whole; one wider than the panel (a long address) ends in an ellipsis. */
 /* Each fact carries its dot in a gutter on its left; the gutter of the first
@@ -2283,7 +2286,7 @@ body.search-active .launcher-host { z-index: 40; }
 	color: var(--color-content-muted);
 	box-shadow: inset 0 0 0 1px var(--hero-search-chip-border);
 	font-size: var(--text-label);
-	font-weight: 600;
+	font-weight: 500;
 	cursor: pointer;
 	transition: background-color 200ms var(--ease-standard), color 200ms var(--ease-standard),
 		box-shadow 200ms var(--ease-standard), filter 150ms var(--ease-standard), scale 150ms var(--ease-standard);
@@ -2340,7 +2343,7 @@ body.search-active .launcher-host { z-index: 40; }
 	margin: 18px 20px 0;
 	font-family: var(--font-mono);
 	font-size: var(--text-body);
-	line-height: 1.7;
+	line-height: 1.55;
 	color: var(--color-content-muted);
 }
 .launcher-detail-text p { margin: 0 0 10px; white-space: pre-line; }
@@ -2371,7 +2374,7 @@ body.search-active .launcher-host { z-index: 40; }
 /* Not italic: the app's fonts have no italic, and the browser fell back to a monospace one. */
 .launcher-detail-tagline { color: var(--color-content-dim); }
 .launcher-detail-cast { color: var(--color-content-dim); }
-.launcher-detail-cast span { color: var(--color-content-muted); font-weight: 600; margin-right: 4px; }
+.launcher-detail-cast span { color: var(--color-content-muted); font-weight: 500; margin-right: 4px; }
 
 /* Detail view: pinned mark, facts with a dot (state, priority) or in red
    (overdue), chips under them (labels, people), a fields grid, Markdown or
@@ -2396,13 +2399,13 @@ body.search-active .launcher-host { z-index: 40; }
 /* Genres and labels are words, not buttons: no pill, a dot between them
    as on the facts line. A person keeps their initials. */
 .launcher-detail-chips .launcher-field-chip:not(:has(> b)) { padding: 0; border-radius: 0; background: none; font-size: var(--text-label); }
-.launcher-detail-chips .launcher-field-chip:not(:has(> b)) + .launcher-field-chip:not(:has(> b))::before { content: '·'; margin: 0 2px 0 -2px; opacity: 0.6; }
+.launcher-detail-chips .launcher-field-chip:not(:has(> b)) + .launcher-field-chip:not(:has(> b))::before { content: '·'; margin: 0; opacity: 0.6; }
 .launcher-detail-fields {
 	display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px;
 	/* Plain rows, no box and no hairline: the gap alone sets them apart. */
-	margin: 16px 20px 0; font-size: var(--text-body);
+	margin: 16px 20px 0; font-size: var(--text-label);
 }
-.launcher-detail-fields dt { font-size: var(--text-label); color: var(--color-content-dim); }
+.launcher-detail-fields dt { font-weight: 500; color: var(--color-content-dim); }
 /* A row's note: a quieter line under its value (a file's size). */
 .launcher-field-note { flex-basis: 100%; font-size: var(--text-caption); color: var(--color-content-dim); overflow-wrap: anywhere; }
 /* A note in parts ("ƒ/1.6 · 1/2538 s · ISO 50") breaks only between them,
@@ -2418,17 +2421,17 @@ body.search-active .launcher-host { z-index: 40; }
    caption type (docs/design-system.md, Pill / chip), with a dot only when the
    source gives a colour, or a person's initials. It never wraps inside: a
    long one ends in an ellipsis, and its whole text shows on hover. */
-.launcher-field-chip { max-width: 100%; min-width: 0; padding: 2px 8px; border-radius: var(--radius-pill); font-size: var(--text-caption); line-height: 1.5; background: var(--hero-search-chip-bg); color: var(--color-content-muted); white-space: nowrap; }
+.launcher-field-chip { max-width: 100%; min-width: 0; padding: 2px 8px; border-radius: var(--radius-pill); font-size: var(--text-caption); font-weight: 500; line-height: 1.5; background: var(--hero-search-chip-bg); color: var(--color-content-muted); white-space: nowrap; }
 .launcher-field-chip > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .launcher-field-chip i { width: 6px; height: 6px; box-shadow: none; }
 /* Tags under a title look like a recipe's or a memo's, the dot in their colour. */
-.launcher-field-chip b { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: -4px; border-radius: 50%; font-size: var(--text-micro); font-weight: 600; background: var(--hero-search-chip-border); }
+.launcher-field-chip b { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: -4px; border-radius: 50%; font-size: var(--text-micro); font-weight: 500; background: var(--hero-search-chip-border); }
 /* A work item's comments under its text: a name and time, then the comment. */
 /* Comments under a hairline, each on its own faint card in smaller type, so
    they read as replies and not as more of the description. */
 .launcher-detail-comments { max-width: 72ch; margin: 24px 20px 0; padding-top: 16px; border-top: 1px solid var(--hero-search-chip-border); display: flex; flex-direction: column; gap: 8px; }
-.launcher-detail-comments h4 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 4px; font-size: var(--text-micro); font-weight: 700; letter-spacing: var(--tracking-widest, 0.1em); text-transform: uppercase; color: var(--color-content-dim); }
-.launcher-detail-comments h4 span { letter-spacing: 0; }
+.launcher-detail-comments h4 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 4px; font-size: var(--text-label); font-weight: 600; color: var(--color-content-muted); }
+.launcher-detail-comments h4 span { font-weight: 500; color: var(--color-content-dim); }
 .launcher-detail-comments article { padding: 10px 12px; border-radius: var(--radius-md); background: var(--hero-search-chip-bg); }
 .launcher-detail-comments header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: var(--text-caption); font-weight: 500; color: var(--color-content); }
 .launcher-detail-comments header b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: var(--text-micro); font-weight: 500; color: var(--color-content-dim); background: var(--hero-search-chip-border); }
@@ -2436,7 +2439,7 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-comments .launcher-detail-md { margin: 0 0 0 28px; font-size: var(--text-caption); line-height: 1.55; color: var(--color-content-dim); }
 .launcher-detail-comments .launcher-detail-md > :last-child { margin-bottom: 0; }
 .launcher-detail-prose .launcher-detail-comments { margin: 16px 0 0; }
-.launcher-detail-md { max-width: 72ch; margin: 18px 20px 0; font-size: var(--text-body); line-height: 1.6; color: var(--color-content-muted); overflow-wrap: anywhere; }
+.launcher-detail-md { max-width: 72ch; margin: 18px 20px 0; font-size: var(--text-body); line-height: 1.55; color: var(--color-content-muted); overflow-wrap: anywhere; }
 .launcher-detail-md > :first-child { margin-top: 0; }
 .launcher-detail-md :is(h1, h2, h3, h4, h5, h6) { font-size: var(--text-label); font-weight: 600; margin: 16px 0 6px; color: var(--color-content); }
 .launcher-detail-md p, .launcher-detail-md ul, .launcher-detail-md ol, .launcher-detail-md pre, .launcher-detail-md blockquote { margin: 0 0 10px; }
@@ -2446,8 +2449,14 @@ body.search-active .launcher-host { z-index: 40; }
 /* Room for "10." in the mono font; 20px fits a bullet but clips a number. */
 .launcher-detail-md ol { padding-left: 4ch; }
 .launcher-detail-md li::marker { color: var(--color-content-dim); }
-.launcher-detail-md li:has(> input[type='checkbox']) { list-style: none; margin-left: -20px; position: relative; padding: 3px 0; display: flex; flex-wrap: wrap; align-items: flex-start; }
-.launcher-detail-md li:has(> input[type='checkbox']) > :is(ul, ol, .launcher-check-error) { flex-basis: 100%; }
+/* A task row is plain inline text, so the spaces round an emphasis stay (a
+   flex row trims them). The box floats in the row's padding, so every line
+   of text hangs level and the space after the box falls away. A nested list
+   drops under it from the row's edge, an error line from the text's. */
+.launcher-detail-md li:has(> input[type='checkbox']) { list-style: none; margin-left: -20px; position: relative; padding: 3px 0 3px calc(1rem + 8px); }
+.launcher-detail-md li:has(> input[type='checkbox']) > :is(input, .launcher-check-spin) { float: left; margin-left: calc(-1rem - 8px); }
+.launcher-detail-md li:has(> input[type='checkbox']) > :is(ul, ol) { clear: left; margin-left: calc(-1rem - 8px); }
+.launcher-detail-md li:has(> input[type='checkbox']) > .launcher-check-error { clear: left; margin-left: 0; }
 .launcher-detail-md li:has(> input:checked) { color: var(--color-content-dim); text-decoration: line-through; }
 /* Vikunja's editor draws the box in a label and the text in a block beside it. */
 .launcher-detail-md li[data-type='taskItem'] { list-style: none; margin-left: -20px; padding: 3px 0; display: flex; flex-wrap: wrap; align-items: baseline; }
@@ -2474,8 +2483,8 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-recipe { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 32px; margin: 0 0 4px; font-size: var(--text-label); line-height: 1.6; color: var(--color-content-muted); }
 /* Each heading has its count on the right ("for 4", "5 steps"). */
 .launcher-detail-recipe:has(> section:only-child) { grid-template-columns: minmax(0, 1fr); }
-.launcher-detail-recipe h4 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 8px; font-size: var(--text-micro); font-weight: 700; letter-spacing: var(--tracking-widest, 0.1em); text-transform: uppercase; color: var(--color-content-dim); }
-.launcher-detail-recipe h4 span { font-size: var(--text-label); text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--color-content-dim); }
+.launcher-detail-recipe h4 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 8px; font-size: var(--text-label); font-weight: 600; color: var(--color-content-muted); }
+.launcher-detail-recipe h4 span { font-weight: 500; color: var(--color-content-dim); }
 /* Who the ingredients serve, or what they make, after a person glyph. */
 /* The number keeps the heading's baseline: only the glyph centres on it. */
 .launcher-detail-serves { display: inline-flex; align-items: baseline; gap: 5px; }
@@ -2484,11 +2493,11 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-recipe li { list-style: none; }
 /* A wrapped ingredient's second line hangs under its first word, and the amount leads in bold. */
 .launcher-detail-recipe ul li { padding: 5px 0 5px 1.5em; text-indent: -1.5em; }
-.launcher-detail-recipe ul li b { font-weight: 700; color: var(--color-content); }
+.launcher-detail-recipe ul li b { font-weight: 600; color: var(--color-content); }
 .launcher-detail-recipe li.is-section { padding: 14px 0 4px; text-indent: 0; font-size: var(--text-label); font-weight: 600; color: var(--color-content-muted); }
 .launcher-detail-recipe ol { counter-reset: step; }
 .launcher-detail-recipe ol li:not(.is-section) { counter-increment: step; position: relative; max-width: 68ch; padding: 0 0 14px 34px; }
-.launcher-detail-recipe ol li:not(.is-section)::before { content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: var(--text-caption); font-weight: 600; background: var(--hero-search-chip-bg); border: 1px solid var(--hero-search-chip-border); }
+.launcher-detail-recipe ol li:not(.is-section)::before { content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: var(--text-caption); font-weight: 500; background: var(--hero-search-chip-bg); border: 1px solid var(--hero-search-chip-border); }
 .launcher-detail-recipe ol li.is-section { padding: 4px 0 10px; }
 .launcher-detail-recipe ol li b { display: block; font-weight: 600; color: var(--color-content); }
 /* The ingredients stay at the top while the steps scroll: a list longer than
@@ -2536,7 +2545,7 @@ button.launcher-detail-track:hover { background: var(--hero-search-chip-bg); }
 @keyframes launcher-check-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .launcher-check-spin { animation-duration: 2.4s; } }
 .launcher-check-error { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 3px 0 0 23px; font-size: var(--text-caption); color: var(--warn-text); }
-.launcher-check-error button { white-space: nowrap; font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.launcher-check-error button { white-space: nowrap; font: inherit; font-weight: 500; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .launcher-progress { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: var(--text-caption); font-variant-numeric: tabular-nums; color: var(--color-content-dim); white-space: nowrap; }
 .launcher-progress svg { width: 12px; height: 12px; }
 .launcher-progress.is-done { color: #4ade80; }
@@ -2551,7 +2560,8 @@ button.launcher-detail-track:hover { background: var(--hero-search-chip-bg); }
 	height: 40px;
 	padding: 0 8px 0 14px;
 	border-top: 1px solid var(--hero-search-border);
-	font-size: 0.7rem;
+	font-size: var(--text-caption);
+	font-weight: 500;
 	color: var(--hero-search-text-dim);
 }
 .launcher-footer-hint { margin-right: auto; display: inline-flex; align-items: center; gap: 4px; }
@@ -2582,7 +2592,8 @@ button.launcher-detail-track:hover { background: var(--hero-search-chip-bg); }
 	color: var(--hero-search-text-dim);
 	/* System font: the bundled mono subset has no ↵ ⌘ ⇧ glyphs. */
 	font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-	font-size: 0.68rem;
+	font-size: var(--text-micro);
+	font-weight: 500;
 	line-height: 1;
 }
 .hero-search-kbd { font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
@@ -2607,9 +2618,8 @@ button.launcher-detail-track:hover { background: var(--hero-search-chip-bg); }
 .theme-light .launcher-actions { background: linear-gradient(var(--glass-menu-bg), var(--glass-menu-bg)), rgba(255, 255, 255, 0.9); }
 .launcher-actions-title {
 	padding: 6px 8px 6px;
-	font-size: 0.65rem;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	font-size: var(--text-caption);
+	font-weight: 500;
 	color: var(--hero-search-text-dim);
 	white-space: nowrap;
 	overflow: hidden;
@@ -2628,7 +2638,7 @@ button.launcher-detail-track:hover { background: var(--hero-search-chip-bg); }
 	background: transparent;
 	color: var(--hero-search-text-strong);
 	font: inherit;
-	font-size: 0.78rem;
+	font-size: var(--text-label);
 	text-align: left;
 	cursor: pointer;
 }
@@ -2638,7 +2648,7 @@ button.launcher-detail-track:hover { background: var(--hero-search-chip-bg); }
 /* Inputs at 16px on phones so iOS doesn't zoom on focus. */
 .hero-search-input { font-size: 16px; text-overflow: ellipsis; }
 @media (min-width: 768px) {
-	.hero-search-input { font-size: 0.95rem; }
+	.hero-search-input { font-size: var(--text-reading); }
 }
 /* The open palette rises toward the top of the viewport (SearchBar sets
    --search-lift) so results get the screen height: on phones, right up
@@ -2674,10 +2684,11 @@ button.launcher-detail-track:hover { background: var(--hero-search-chip-bg); }
 	}
 	.launcher-footer-hint { display: none; }
 }
-/* A phone: the search and its results run the screen's width, 8px in
-   from each edge, a thin overlay-like scroll bar, and no key hints on the footer. */
+/* A phone: the bar keeps to the page's content edge, level with the clock
+   and the apps; its results run the screen's width, 8px in from each edge,
+   with a thin overlay-like scroll bar and no key hints on the footer. */
 @media (max-width: 640px) {
-	.hero-search { margin-inline: calc(50% - 50vw + 8px); }
+	.hero-search .launcher-panel { left: calc(50% - 50vw + 8px); right: calc(50% - 50vw + 8px); }
 	.launcher-scroll { scrollbar-width: thin; scrollbar-color: var(--pill-border) transparent; }
 	.launcher-footer kbd, .launcher-actions kbd { display: none; }
 }
@@ -2704,8 +2715,8 @@ button.launcher-detail-track:hover { background: var(--hero-search-chip-bg); }
 	padding: 12px 14px 10px;
 	border-bottom: 1px solid var(--color-border-card, rgba(255, 255, 255, 0.08));
 }
-.tile-menu-name { font-size: 0.85rem; font-weight: 600; color: var(--color-content); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tile-menu-host { font-size: 0.7rem; color: var(--color-content-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-menu-name { font-size: var(--text-body); font-weight: 600; color: var(--color-content); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-menu-host { font-size: var(--text-caption); color: var(--color-content-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tile-menu-health {
 	padding: 12px 14px 10px;
 	border-bottom: 1px solid var(--color-border-card, rgba(255, 255, 255, 0.08));
@@ -2716,10 +2727,9 @@ button.launcher-detail-track:hover { background: var(--hero-search-chip-bg); }
 	display: flex;
 	align-items: center;
 	gap: 6px;
-	font-size: var(--text-micro);
+	font-size: var(--text-caption);
+	font-weight: 500;
 	line-height: 1;
-	text-transform: uppercase;
-	letter-spacing: 0.1em;
 }
 .health-brief-state i { width: 8px; height: 8px; border-radius: 9999px; flex-shrink: 0; }
 .health-brief-state.health-down { color: #ef4444; }
@@ -2741,7 +2751,7 @@ button.launcher-detail-track:hover { background: var(--hero-search-chip-bg); }
 	border-radius: 7px;
 	background: transparent;
 	font: inherit;
-	font-size: 0.8rem;
+	font-size: var(--text-label);
 	text-align: left;
 	color: var(--color-content-muted);
 	text-decoration: none;
@@ -2755,7 +2765,7 @@ button.launcher-detail-track:hover { background: var(--hero-search-chip-bg); }
 .tile-menu-sep { height: 1px; margin: 5px 0; background: var(--color-border-card, rgba(255, 255, 255, 0.08)); }
 
 /* Icons in the header's mono line: sized to the text and lifted onto its
-   cap height, since the uppercase line has no descenders. */
+   cap height. */
 .header-glyph { display: inline-flex; width: 1.05em; height: 1.05em; flex-shrink: 0; transform: translateY(-0.07em); }
 .header-glyph > svg { width: 100%; height: 100%; }
 /* The clock and the weather open menus; a soft glass pill on hover says
@@ -2778,5 +2788,5 @@ button.launcher-detail-track:hover { background: var(--hero-search-chip-bg); }
 .header-trigger:focus-visible { outline: 2px solid var(--text-muted); outline-offset: 2px; }
 
 /* The reader: an article in one readable column. */
-.launcher-detail.is-reader .launcher-detail-md { max-width: 68ch; margin: 0; font-size: 0.95rem; line-height: 1.7; }
+.launcher-detail.is-reader .launcher-detail-md { max-width: 68ch; margin: 0; font-size: var(--text-reading); line-height: 1.6; }
 .launcher-detail.is-reader .launcher-detail-md img { max-width: 100%; height: auto; border-radius: var(--radius-md); }
