@@ -186,7 +186,7 @@
 
 	/* Hero search palette + default app tile. The :root values target the
 	   "auto / dynamic" theme. The open palette uses the same clear glass as
-	   the modals (.glass-card), so it reads as one of them; the page behind
+	   the cards (.glass-card), so it reads as one of them; the page behind
 	   is already dimmed and blurred while search is open.
 	   .theme-dark below flips the tile to a dark variant for the
 	   no-wallpaper dark theme. The bar's interior (text/icons/kbd/chip) is
@@ -411,10 +411,10 @@ b, strong { font-weight: 600; }
 }
 
 /* Glass — the login card's frosted recipe, shared by every card, modal,
-   menu and popover. Modals sit on the light modal veil, so they take the
-   login card's clear glass. Menus, popovers and the search palette open
-   over white tiles with no veil, so they get the same blur with a darker
-   tint to keep their text readable. */
+   menu and popover. Cards take the clear tint. Modals, menus, popovers,
+   the player and the account button take the darker menu tint
+   (.menu-surface), with the same blur, so they read as one surface and
+   their text stays readable over white tiles. */
 :root {
 	--glass-bg: rgba(255, 255, 255, 0.08);
 	--glass-menu-bg: rgba(28, 28, 32, 0.58);
@@ -2679,6 +2679,11 @@ body.search-active .launcher-host { z-index: 40; }
 	.launcher-footer kbd, .launcher-actions kbd { display: none; }
 }
 @keyframes launcher-spin { to { transform: rotate(360deg); } }
+/* The account button: a circle in its menu's glass, with the thin ring the
+   player draws round its cover in place of the glass border. */
+.glass-card.account-button {
+	border: 2px solid color-mix(in srgb, var(--color-content) 12%, transparent);
+}
 /* Mobile account button: bottom-right, above the home indicator. */
 .dock-account {
 	right: 12px;

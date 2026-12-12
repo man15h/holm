@@ -75,7 +75,7 @@
 </script>
 
 <div use:portal use:dialog={{ label: `Getting started with ${app.name}`, onclose }} class="fixed inset-0 modal-veil flex items-center justify-center z-[100] p-4">
-	<div class="glass-card rounded-2xl w-full max-w-[400px] max-h-full flex flex-col overflow-hidden animate-modal-enter shadow-theme relative">
+	<div class="glass-card menu-surface rounded-2xl w-full max-w-[400px] max-h-full flex flex-col overflow-hidden animate-modal-enter shadow-theme relative">
 		<!-- Header: app icon on its dashboard tile, back (phone view from a click) + close -->
 		<div class="shrink-0 px-6 pt-5 pb-4 border-b border-border-card relative">
 			<button

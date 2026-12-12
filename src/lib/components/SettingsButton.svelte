@@ -42,7 +42,7 @@
 <!-- Desktop: top-right icon button with popup below -->
 <div class="user-menu hidden md:block fixed top-6 right-6 z-[60]">
 	<button
-		class="w-9 h-9 rounded-[10px] glass-card text-content text-label font-medium flex items-center justify-center cursor-pointer transition-all duration-200 hover:text-content shadow-theme"
+		class="account-button w-9 h-9 rounded-full glass-card menu-surface text-content text-label font-medium flex items-center justify-center cursor-pointer transition-all duration-200 hover:text-content shadow-theme"
 		title={name || 'Settings'}
 		onclick={() => open = !open}
 	>
@@ -90,7 +90,7 @@
 <!-- Mobile: bottom-right FAB + bottom sheet -->
 <div class="user-menu dock-account md:hidden fixed z-[60]">
 	<button
-		class="w-[50px] h-[50px] rounded-[16px] glass-card text-content text-label font-medium flex items-center justify-center cursor-pointer transition-all duration-200 hover:text-content shadow-theme relative"
+		class="account-button w-[50px] h-[50px] rounded-full glass-card menu-surface text-content text-label font-medium flex items-center justify-center cursor-pointer transition-all duration-200 hover:text-content shadow-theme relative"
 		title={name || 'Settings'}
 		onclick={() => open = !open}
 	>
