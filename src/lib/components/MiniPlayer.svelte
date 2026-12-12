@@ -262,7 +262,7 @@
 		writing-mode: vertical-lr;
 		direction: rtl;
 		width: 4px;
-		height: 120px;
+		height: 60px;
 		margin: 4px 0;
 		appearance: none;
 		border-radius: 999px;
