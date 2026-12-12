@@ -337,7 +337,7 @@
 		<div class="flex items-center gap-2">
 			{#if expanded}
 				<button
-					class="text-caption font-mono text-content-dim px-2.5 py-1 rounded-lg border border-border-card bg-transparent cursor-pointer hover:text-content hover:bg-surface-card-hover transition-colors"
+					class="text-label font-medium font-mono text-content-dim px-2.5 py-1 rounded-lg border border-border-card bg-transparent cursor-pointer hover:text-content hover:bg-surface-card-hover transition-colors"
 					onclick={cancelEdit}
 				>Cancel</button>
 			{:else if connected}
@@ -387,7 +387,7 @@
 				</div>
 			{:else}
 				<button
-					class="text-caption font-mono text-content-dim px-2.5 py-1 rounded-lg border border-border-card bg-transparent cursor-pointer hover:text-content hover:bg-surface-card-hover transition-colors"
+					class="text-label font-medium font-mono text-content-dim px-2.5 py-1 rounded-lg border border-border-card bg-transparent cursor-pointer hover:text-content hover:bg-surface-card-hover transition-colors"
 					onclick={handleRowClick}
 				>Connect</button>
 			{/if}
@@ -507,12 +507,12 @@
 						<div class="flex gap-2 pt-1 justify-end">
 							{#if signFlow}
 								<button
-									class="py-1.5 px-3 rounded-lg text-caption font-mono bg-transparent text-content-dim border border-border-card cursor-pointer hover:text-content transition-colors"
+									class="py-1.5 px-3 rounded-lg text-label font-medium font-mono bg-transparent text-content-dim border border-border-card cursor-pointer hover:text-content transition-colors"
 									onclick={startSignIn}
 								>New code</button>
 							{:else}
 								<button
-									class="py-1.5 px-3 rounded-lg text-caption font-mono bg-surface-card-strong text-content border border-border-card cursor-pointer hover:bg-surface-card-strong transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+									class="py-1.5 px-3 rounded-lg text-label font-medium font-mono bg-surface-card-strong text-content border border-border-card cursor-pointer hover:bg-surface-card-strong transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
 									disabled={signStarting || !formConfig.url}
 									onclick={startSignIn}
 								>{signStarting ? 'Getting a code…' : connected ? 'Sign in again' : signLabel}</button>
@@ -532,12 +532,12 @@
 
 						<div class="flex gap-2 pt-1 justify-end">
 							<button
-								class="py-1.5 px-3 rounded-lg text-caption font-mono bg-transparent text-content-dim border border-border-card cursor-pointer hover:text-content transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+								class="py-1.5 px-3 rounded-lg text-label font-medium font-mono bg-transparent text-content-dim border border-border-card cursor-pointer hover:text-content transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
 								disabled={testing}
 								onclick={runTest}
 							>{testing ? 'Testing…' : 'Test'}</button>
 							<button
-								class="py-1.5 px-3 rounded-lg text-caption font-mono bg-surface-card-strong text-content border border-border-card cursor-pointer hover:bg-surface-card-strong transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+								class="py-1.5 px-3 rounded-lg text-label font-medium font-mono bg-surface-card-strong text-content border border-border-card cursor-pointer hover:bg-surface-card-strong transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
 								disabled={saving || (!dirty && connected)}
 								onclick={runSave}
 							>{saving ? 'Saving…' : connected ? 'Save' : 'Connect'}</button>

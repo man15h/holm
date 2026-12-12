@@ -305,7 +305,8 @@
 		padding: 0.3rem 0.65rem;
 		border-radius: 0.5rem;
 		font-family: var(--font-mono, ui-monospace, monospace);
-		font-size: var(--text-caption);
+		font-size: var(--text-label);
+		font-weight: 500;
 		background: transparent;
 		color: var(--color-content-dim);
 		border: 1px solid var(--color-border-card);

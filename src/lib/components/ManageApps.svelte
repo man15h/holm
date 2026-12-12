@@ -364,7 +364,7 @@
 					{#if wallpaperEnabled && theme === 'auto'}
 						<!-- Daily rotation option -->
 						<button
-							class="flex items-center gap-2 w-full px-2 py-1.5 rounded-lg text-caption font-mono cursor-pointer transition-all duration-150 mb-2 {!wallpaperId ? 'bg-surface-card-strong text-content border border-border-pill' : 'bg-transparent text-content-dim border border-border-card hover:bg-surface-card-hover'}"
+							class="flex items-center gap-2 w-full px-2 py-1.5 rounded-lg text-label font-medium font-mono cursor-pointer transition-all duration-150 mb-2 {!wallpaperId ? 'bg-surface-card-strong text-content border border-border-pill' : 'bg-transparent text-content-dim border border-border-card hover:bg-surface-card-hover'}"
 							onclick={() => selectWallpaper(null)}
 						>Daily rotation</button>
 

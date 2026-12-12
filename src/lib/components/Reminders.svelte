@@ -221,7 +221,8 @@
 		background: color-mix(in srgb, var(--color-content) 10%, transparent);
 		color: var(--color-content);
 		font: inherit;
-		font-size: var(--text-caption);
+		font-size: var(--text-label);
+		font-weight: 500;
 		text-decoration: none;
 		cursor: pointer;
 	}
