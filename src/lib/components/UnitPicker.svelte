@@ -9,7 +9,7 @@
 </script>
 
 <div class:inline-row={inline}>
-	<div class={inline ? 'text-[0.75rem] text-content-muted whitespace-nowrap' : 'text-[0.65rem] font-bold uppercase tracking-[0.2em] text-content-dim mb-2'}>{label}</div>
+	<div class={inline ? 'text-caption text-content-muted whitespace-nowrap' : 'text-label font-medium text-content-dim mb-2'}>{label}</div>
 	<div class="segmented" class:compact={compact || inline} role="radiogroup" aria-label={label}>
 		{#each options as opt}
 			<button
@@ -26,7 +26,7 @@
 <style>
 	/* Inside the header's menus: fill the menu's width, smaller type. */
 	.compact { display: flex; }
-	.compact :global(.segmented-item) { flex: 1; padding: 0.3rem 0.5rem; font-size: 0.72rem; white-space: nowrap; }
+	.compact :global(.segmented-item) { flex: 1; padding: 0.3rem 0.5rem; font-size: var(--text-caption); white-space: nowrap; }
 	.inline-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 	/* One width for every settings row, so the controls line up; narrower
 	   on a small screen. */

@@ -140,15 +140,13 @@
 	.picker-empty {
 		padding: 0.6rem 0.7rem;
 		text-align: center;
-		font-size: 0.7rem;
+		font-size: var(--text-caption);
 		color: var(--hero-search-text-dim);
 	}
 	.picker-section-label {
 		padding: 0.4rem 0.5rem 0.2rem;
-		font-size: 0.65rem;
-		font-weight: 700;
-		letter-spacing: 0.2em;
-		text-transform: uppercase;
+		font-size: var(--text-caption);
+		font-weight: 500;
 		color: var(--hero-search-text-dim);
 	}
 	.picker-section-label:first-child {
@@ -165,7 +163,7 @@
 		border-radius: 0.4rem;
 		color: var(--hero-search-text);
 		font: inherit;
-		font-size: 0.72rem;
+		font-size: var(--text-caption);
 		text-align: left;
 		cursor: pointer;
 		transition: background 150ms var(--ease-standard, ease);

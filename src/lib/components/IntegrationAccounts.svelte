@@ -137,7 +137,7 @@
 </script>
 
 <div class="space-y-1.5">
-	<div class="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-content-dim">Accounts</div>
+	<div class="text-label font-medium text-content-dim">Accounts</div>
 	{@render row('main', first)}
 	{#if editing === 'main'}
 		<div class="pb-2">{@render main()}</div>
@@ -154,7 +154,7 @@
 		<button class="account-btn" onclick={() => open(null)}>+ Add account</button>
 	{/if}
 	{#if error && editing === null}
-		<div class="text-[0.7rem] font-mono px-2 py-1.5 rounded bg-red-500/10 text-red-300 border border-red-500/30">{error}</div>
+		<div class="text-caption font-mono px-2 py-1.5 rounded bg-red-500/10 text-red-300 border border-red-500/30">{error}</div>
 	{/if}
 </div>
 
@@ -169,8 +169,8 @@
 				<span class="account-dot" style="--swatch: {hexOf(account)}" aria-hidden="true"></span>
 			{/if}
 			<span class="min-w-0 text-left">
-				<span class="block truncate text-[0.75rem] text-content-muted">{account.username || 'Account'}</span>
-				<span class="block truncate text-[0.7rem] text-content-dim font-mono">{hostOf(account.url)}</span>
+				<span class="block truncate text-caption text-content-muted">{account.username || 'Account'}</span>
+				<span class="block truncate text-caption text-content-dim font-mono">{hostOf(account.url)}</span>
 			</span>
 		</span>
 		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="chevron" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
@@ -182,7 +182,7 @@
 		{#snippet fieldRow(field)}
 			{#if field.type === 'color'}
 				<div class="block">
-					<span class="block text-[0.7rem] text-content-dim mb-1">{field.label}</span>
+					<span class="block text-caption text-content-dim mb-1">{field.label}</span>
 					<div class="swatches" role="radiogroup" aria-label={field.label}>
 						{#each field.options as option}
 							<button
@@ -197,19 +197,19 @@
 							></button>
 						{/each}
 					</div>
-					{#if field.help}<div class="field-help text-[0.7rem] text-content-dim mt-1.5 leading-relaxed">{field.help}</div>{/if}
+					{#if field.help}<div class="field-help text-caption text-content-dim mt-1.5 leading-relaxed">{field.help}</div>{/if}
 				</div>
 			{:else}
 				{@const locked = field.fromOperatorDefault && integration.operatorDefaults?.[field.key]}
 				<label class="block">
-					<span class="block text-[0.7rem] text-content-dim mb-1">{field.label}{#if field.required}<span class="text-[var(--accent,#f5b942)]" aria-hidden="true"> *</span>{/if}</span>
+					<span class="block text-caption text-content-dim mb-1">{field.label}{#if field.required}<span class="text-[var(--accent,#f5b942)]" aria-hidden="true"> *</span>{/if}</span>
 					<input
 						type={field.type === 'secret' ? 'password' : field.type === 'url' ? 'url' : 'text'}
 						bind:value={form[field.key]}
 						placeholder={field.placeholder}
 						oninput={edited}
 						readonly={!!locked}
-						class="w-full bg-surface-input border border-border-input rounded-lg px-3 py-2 text-[0.8rem] text-content font-mono placeholder:text-content-dim outline-none focus:border-border-pill {locked ? 'opacity-60 cursor-not-allowed' : ''}"
+						class="w-full bg-surface-input border border-border-input rounded-lg px-3 py-2 text-label text-content font-mono placeholder:text-content-dim outline-none focus:border-border-pill {locked ? 'opacity-60 cursor-not-allowed' : ''}"
 						autocomplete={field.type === 'secret' ? 'new-password' : 'off'}
 						spellcheck="false"
 						data-1p-ignore="true"
@@ -217,13 +217,13 @@
 						data-bwignore="true"
 					/>
 					{#if locked}
-						<span class="block text-[0.7rem] text-content-dim mt-1">Set by your administrator</span>
+						<span class="block text-caption text-content-dim mt-1">Set by your administrator</span>
 					{:else}
 						{#if field.help}
-							<div class="field-help text-[0.7rem] text-content-dim mt-1.5 leading-relaxed">{@html marked.parse(field.help)}</div>
+							<div class="field-help text-caption text-content-dim mt-1.5 leading-relaxed">{@html marked.parse(field.help)}</div>
 						{/if}
 						{#if field.helpUrl && form.url}
-							<a href="{form.url}{field.helpUrl.path}" target="_blank" rel="noopener noreferrer" class="inline-block text-[0.7rem] text-blue-400 hover:text-blue-300 mt-1 no-underline hover:underline">{field.helpUrl.label} ↗</a>
+							<a href="{form.url}{field.helpUrl.path}" target="_blank" rel="noopener noreferrer" class="inline-block text-caption text-blue-400 hover:text-blue-300 mt-1 no-underline hover:underline">{field.helpUrl.label} ↗</a>
 						{/if}
 					{/if}
 				</label>
@@ -232,19 +232,19 @@
 		{#each fields.filter((f) => !f.advanced) as field}{@render fieldRow(field)}{/each}
 		{#if fields.some((f) => f.advanced)}
 			<details class="advanced" use:openIf={fields.some((f) => f.advanced && form[f.key])}>
-				<summary class="text-[0.7rem] text-content-dim">Advanced</summary>
+				<summary class="text-caption text-content-dim">Advanced</summary>
 				<div class="space-y-2 pt-2">
 					{#each fields.filter((f) => f.advanced) as field}{@render fieldRow(field)}{/each}
 				</div>
 			</details>
 		{/if}
 		{#if testStatus}
-			<div class="text-[0.7rem] font-mono px-2 py-1.5 rounded {testStatus.ok ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/30' : 'bg-red-500/10 text-red-300 border border-red-500/30'}">
+			<div class="text-caption font-mono px-2 py-1.5 rounded {testStatus.ok ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/30' : 'bg-red-500/10 text-red-300 border border-red-500/30'}">
 				{testStatus.ok ? '✓' : '✗'} {testStatus.message}
 			</div>
 		{/if}
 		{#if error}
-			<div class="text-[0.7rem] font-mono px-2 py-1.5 rounded bg-red-500/10 text-red-300 border border-red-500/30">{error}</div>
+			<div class="text-caption font-mono px-2 py-1.5 rounded bg-red-500/10 text-red-300 border border-red-500/30">{error}</div>
 		{/if}
 		<div class="flex gap-2 pt-1 justify-end">
 			{#if account}
@@ -282,7 +282,7 @@
 	.field-help :global(li) { margin: 0.1rem 0; }
 	.field-help :global(p) { margin: 0.2rem 0; }
 	.field-help :global(strong) { color: var(--content-muted, #aaa); font-weight: 600; }
-	.field-help :global(a) { color: var(--color-content); font-weight: 700; }
+	.field-help :global(a) { color: var(--color-content); font-weight: 600; }
 	.account-row {
 		display: flex;
 		align-items: center;
@@ -305,7 +305,7 @@
 		padding: 0.3rem 0.65rem;
 		border-radius: 0.5rem;
 		font-family: var(--font-mono, ui-monospace, monospace);
-		font-size: 0.72rem;
+		font-size: var(--text-caption);
 		background: transparent;
 		color: var(--color-content-dim);
 		border: 1px solid var(--color-border-card);

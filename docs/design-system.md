@@ -2,7 +2,7 @@
 
 A small visual vocabulary for Holm, built on Tailwind v4 tokens. Every UI surface in the app should compose from this vocabulary instead of hand-rolling pixel values.
 
-> **Status: a target spec.** The tokens are defined in `src/app.css`, but most components don't use them yet: the `surface-0..3` and `bloom-focus` tokens, the type scale, `shadow-*` and `rounded-md` appear in no component, and components set sizes with raw values such as `text-[0.75rem]` instead. Some timing, blur and `-webkit-` rules below don't match the code either. Use this doc for new work and when cleaning up old components; don't read it as a description of the current UI.
+> **Status: a target spec.** The tokens are defined in `src/app.css`, but most components don't use them yet: the `surface-0..3` and `bloom-focus` tokens, `shadow-*` and `rounded-md` appear in no component. The type scale is the exception: every text size and weight follows it. Some timing, blur and `-webkit-` rules below don't match the code either. Use this doc for new work and when cleaning up old components; don't read it as a description of the current UI.
 
 The source of truth lives in [`src/app.css`](../src/app.css) inside the `@theme { ... }` block. Tailwind generates utility classes from those tokens automatically; this doc explains what each token means and when to reach for it.
 
@@ -20,9 +20,9 @@ The 12 utilities you'll use most. Pin this section if nothing else.
 | Pill / chip / status badge          | `surface-0 rounded-pill text-caption`     |
 | Input field                         | `bg-surface-input rounded-md bloom-focus` |
 | Body text                           | `text-body text-content`                  |
-| Label / button text                 | `text-label text-content-muted`           |
+| Label / button text                 | `text-label font-medium text-content-muted` |
 | Caption / helper text               | `text-caption text-content-dim`           |
-| Eyebrow / uppercase mini-label      | `text-micro uppercase tracking-widest`    |
+| Group label (results, menus)        | `text-caption font-medium text-content-dim` |
 | Standard interaction transition     | `transition-colors duration-200`          |
 | Modal entrance                      | `animate-modal-enter`                     |
 | Dimmed backdrop overlay             | `modal-veil` (see Glass)                  |
@@ -103,18 +103,29 @@ The legacy `shadow-theme` token is its own deeper drop shadow, still used by `.g
 
 ## Type scale
 
-Six named sizes, each paired with a sensible line-height. **Don't use raw rem values** (`text-[0.78rem]`). The Tailwind defaults `text-xs/sm/base` still resolve, but prefer the named scale.
+Seven named sizes, each paired with its line-height. **Don't use raw rem values** (`text-[0.78rem]`). The Tailwind defaults `text-xs/sm/base` still resolve, but prefer the named scale. Every size on screen is one of 11, 12, 13, 14, 16, 20, 22 and 24 px; 22 px has no token and is kept for the clock and a calculator's answer.
 
-| Token          | Size      | Role                                             |
-| -------------- | --------- | ------------------------------------------------ |
-| `text-micro`   | 0.6rem    | Eyebrows, all-caps labels, status badges         |
-| `text-caption` | 0.7rem    | Helper text, captions, mono hints                |
-| `text-label`   | 0.78rem   | Form labels, tab labels, button text             |
-| `text-body`    | 0.85rem   | Default body, search input, list item content    |
-| `text-title`   | 1.15rem   | Modal titles, slide titles                       |
-| `text-display` | 1.5rem    | Hero clock, large headings                       |
+| Token          | Size            | Line height | Role                                                   |
+| -------------- | --------------- | ----------- | ------------------------------------------------------ |
+| `text-micro`   | 0.6875rem (11)  | 1.35        | Status tags, key hints, badges, initials, version line |
+| `text-caption` | 0.75rem (12)    | 1.4         | Group labels, app names, chips, descriptions, hints    |
+| `text-label`   | 0.8125rem (13)  | 1.5         | Result titles, buttons, facts, field rows, block heads |
+| `text-body`    | 0.875rem (14)   | 1.55        | Paragraphs, the header's date, dialog titles           |
+| `text-reading` | 1rem (16)       | 1.6         | An article in the reader, Configure section titles, the search field |
+| `text-title`   | 1.25rem (20)    | 1.25        | A detail view's title                                  |
+| `text-display` | 1.5rem (24)     | 1.2         | Welcome headings, an event's day                       |
 
-All copy uses one font, `var(--font-mono)`: the device's own font unless `branding.font.family` sets one (the name is from when Holm was all mono). Code uses the device's mono (`ui-monospace`). Digits are tabular, so clocks and number columns stay still.
+**Weights: 400, 500 and 600 only.** Nothing draws at 700; `b` and `strong` are 600.
+
+- **500** for short text: app names, the clock, date and weather, result titles and types, crumbs, facts, field labels, chips, stat labels, group labels, footer hints and every button, the filled primary included (its fill marks it).
+- **400** for text read in lines: paragraphs, descriptions, field values, timestamps and hints.
+- **600** for titles and emphasis: dialog, section and detail titles, block heads, `b` and `strong`.
+
+On Windows, Segoe UI has no 500, so short text draws at 400 there. That is expected.
+
+**Sentence case, no tracking.** No label is set in capitals with wide letter-spacing; text shows as written. The only tracking is negative, on the large sizes: the clock at −0.02em and a detail title at −0.01em.
+
+All copy uses one font, `var(--font-mono)`: the device's own font unless `branding.font.family` sets one (the name is from when Holm was all mono). Code uses the device's mono (`ui-monospace`). Digits are proportional in text; the clock and number columns (durations, progress, times, an answer) set `tabular-nums` so they stay still.
 
 ### Text colors
 
@@ -355,11 +366,7 @@ For the gradual refactor of existing components, here's the legacy → v1 mappin
 | `shadow-theme`                              | `shadow-lift` (or inherit from `surface-*`) |
 | `rounded-[10px]`                            | `rounded-md`                              |
 | `rounded-2xl` on modals                     | `rounded-xl`                              |
-| `text-[0.8rem]`                             | `text-body`                               |
-| `text-[0.7rem]`                             | `text-caption`                            |
-| `text-[0.75rem]` / `text-[0.78rem]`         | `text-label`                              |
-| `text-[0.6rem]` / `text-[0.55rem]` / `text-[0.65rem]` | `text-micro`                    |
-| `text-[1.2rem]`                             | `text-title`                              |
+| `text-[0.65rem] uppercase tracking-[0.2em]` (labels) | `text-caption font-medium` or `text-label font-medium` |
 | `focus:border-border-pill` (inputs)         | `bloom-focus`                             |
 
 Migration runs as a sequence of small PRs, one cluster of components per PR (modals → dropdowns → cards → pills → inputs). Every PR ships before/after screenshots.

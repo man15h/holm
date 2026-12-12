@@ -63,9 +63,9 @@
 					<circle cx="16" cy="16" r="3" fill="currentColor"/>
 				</svg>
 			{/if}
-			<span class="text-[0.65rem] text-content-muted uppercase tracking-[0.2em] mb-3 block">{brandName}</span>
-			<h2 class="text-[1.2rem] font-semibold mb-2">Change password</h2>
-			<p class="text-content-muted text-[0.85rem] mb-6">
+			<span class="text-label font-medium text-content-muted mb-3 block">{brandName}</span>
+			<h2 class="text-display font-semibold mb-2">Change password</h2>
+			<p class="text-content-muted text-body mb-6">
 				Change your default password to something only you know. It opens in a new tab; come back here when you're done.
 			</p>
 
@@ -75,11 +75,11 @@
 				rel="noopener noreferrer"
 				onclick={() => opened = true}
 				style="border: none;"
-				class="block w-full py-3 px-4 rounded-[10px] text-[0.9rem] font-medium font-mono text-center no-underline cursor-pointer transition-[opacity,background] duration-200 login-btn mb-2"
+				class="block w-full py-3 px-4 rounded-[10px] text-body font-medium font-mono text-center no-underline cursor-pointer transition-[opacity,background] duration-200 login-btn mb-2"
 			>Change password</a>
 
 			<button
-				class="w-full py-3 px-4 rounded-[10px] text-[0.9rem] font-medium font-mono cursor-pointer transition-colors duration-200 bg-surface-card-strong text-content border border-border-card mt-3 hover:bg-surface-card-strong disabled:opacity-40 disabled:cursor-default"
+				class="w-full py-3 px-4 rounded-[10px] text-body font-medium font-mono cursor-pointer transition-colors duration-200 bg-surface-card-strong text-content border border-border-card mt-3 hover:bg-surface-card-strong disabled:opacity-40 disabled:cursor-default"
 				disabled={!opened}
 				onclick={handleChanged}
 			>Done, continue</button>

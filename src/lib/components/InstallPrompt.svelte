@@ -121,8 +121,8 @@
 	}
 	.install-prompt-icon { width: 44px; height: 44px; border-radius: 11px; flex-shrink: 0; }
 	.install-prompt-text { flex: 1; min-width: 0; }
-	.install-prompt-title { font-size: 0.9rem; font-weight: 600; color: var(--color-content); }
-	.install-prompt-sub { font-size: 0.75rem; line-height: 1.4; color: var(--color-content-dim); margin-top: 2px; }
+	.install-prompt-title { font-size: var(--text-body); font-weight: 600; color: var(--color-content); }
+	.install-prompt-sub { font-size: var(--text-caption); line-height: 1.4; color: var(--color-content-dim); margin-top: 2px; }
 	.install-prompt-sub strong { color: var(--color-content-muted); font-weight: 600; }
 	.install-prompt-glyph {
 		display: inline-block; width: 14px; height: 14px; vertical-align: -2px;
@@ -136,8 +136,8 @@
 		background: var(--color-content);
 		color: var(--color-surface, #09090b);
 		font: inherit;
-		font-size: 0.8rem;
-		font-weight: 600;
+		font-size: var(--text-label);
+		font-weight: 500;
 		cursor: pointer;
 	}
 	.install-prompt-close {
@@ -145,7 +145,7 @@
 		width: 28px; height: 28px;
 		border: none; background: transparent;
 		color: var(--color-content-dim);
-		font-size: 1.25rem; line-height: 1;
+		font-size: 1.375rem; line-height: 1;
 		cursor: pointer;
 	}
 	.install-prompt-close:hover { color: var(--color-content); }

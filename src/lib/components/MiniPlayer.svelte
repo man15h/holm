@@ -264,7 +264,7 @@
 		border-radius: 999px;
 		background: var(--color-content);
 	}
-	.mini-player-volume-num { font-size: 0.7rem; color: var(--color-content-dim); font-variant-numeric: tabular-nums; }
+	.mini-player-volume-num { font-size: var(--text-caption); color: var(--color-content-dim); font-variant-numeric: tabular-nums; }
 	.mini-player-art {
 		position: relative;
 		width: 48px;
@@ -282,10 +282,10 @@
 	.mini-player-text { flex: 1; min-width: 0; }
 	.mini-player-title,
 	.mini-player-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-	.mini-player-title { font-size: 0.85rem; font-weight: 600; color: var(--color-content); }
-	.mini-player-sub { font-size: 0.75rem; color: var(--color-content-dim); margin-top: 1px; }
+	.mini-player-title { font-size: var(--text-body); font-weight: 600; color: var(--color-content); }
+	.mini-player-sub { font-size: var(--text-caption); color: var(--color-content-dim); margin-top: 1px; }
 	.mini-player-sub.is-error { color: var(--color-content-muted); }
-	.mini-player-time { font-size: 0.7rem; color: var(--color-content-dim); margin-top: 2px; font-variant-numeric: tabular-nums; }
+	.mini-player-time { font-size: var(--text-caption); color: var(--color-content-dim); margin-top: 2px; font-variant-numeric: tabular-nums; }
 	.mini-player-buttons { display: flex; gap: 2px; flex-shrink: 0; }
 	.mini-player-btn {
 		width: 32px;

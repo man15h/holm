@@ -8,10 +8,10 @@
 	let { onOpenPrivacy = null } = $props();
 </script>
 
-<div class="dashboard-footer flex items-center gap-3 pt-6 pb-2 text-[0.7rem] text-content-dim">
+<div class="dashboard-footer flex items-center gap-3 pt-6 pb-2 text-caption text-content-dim">
 	<span>{brandName}</span>
 	{#if privacyEnabled && onOpenPrivacy}
 		<span class="opacity-40">&middot;</span>
-		<button class="bg-transparent border-none text-content-dim font-mono text-[0.7rem] cursor-pointer p-0 no-underline hover:text-content-muted" onclick={onOpenPrivacy}>Privacy & Terms</button>
+		<button class="bg-transparent border-none text-content-dim font-mono text-caption cursor-pointer p-0 no-underline hover:text-content-muted" onclick={onOpenPrivacy}>Privacy & Terms</button>
 	{/if}
 </div>

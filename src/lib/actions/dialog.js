@@ -4,6 +4,8 @@
 // - Everything outside the dialog is made `inert`, so Tab, screen readers and
 //   clicks can't reach the page behind it. That is the focus trap.
 // - Focus moves into the dialog on open and back to the opener on close.
+//   That first focus draws no ring until a key is pressed: a dialog open at
+//   page load would otherwise show one the browser counts as keyboard focus.
 // - `onclose`, if given, runs on a click on the root itself: the backdrop
 //   around the modal's card.
 //
@@ -39,7 +41,10 @@ export function dialog(node, { label, onclose } = {}) {
 		}
 	}
 
+	const wake = () => delete node.dataset.quietFocus;
 	if (!node.contains(document.activeElement)) {
+		node.dataset.quietFocus = '';
+		node.addEventListener('keydown', wake, { once: true });
 		const target = node.querySelector(FOCUSABLE);
 		if (target) target.focus({ preventScroll: true });
 		else {
@@ -54,6 +59,7 @@ export function dialog(node, { label, onclose } = {}) {
 		},
 		destroy() {
 			node.removeEventListener('click', onClick);
+			node.removeEventListener('keydown', wake);
 			for (const el of inerted) {
 				const n = holds.get(el) - 1;
 				if (n > 0) holds.set(el, n);

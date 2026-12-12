@@ -320,24 +320,24 @@
 				<!-- flex-wrap: on a narrow screen a long name pushes the pill onto its own line.
 				     min-h matches the 24px line the bare name span gets from this div. -->
 				<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-h-[1.5rem]">
-					<span class="text-[0.8rem] text-content font-medium">{integration.name}</span>
-					<span class="text-[0.65rem] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-surface-input text-content-dim border border-border-card">Custom</span>
+					<span class="text-label text-content font-medium">{integration.name}</span>
+					<span class="text-micro font-medium font-mono px-1.5 py-0.5 rounded-full bg-surface-input text-content-dim border border-border-card">Custom</span>
 				</div>
 			{:else}
-				<span class="text-[0.8rem] text-content font-medium">{integration.name}</span>
+				<span class="text-label text-content font-medium">{integration.name}</span>
 			{/if}
 			{#if integration.operatorNote}
-				<span class="block text-[0.7rem] text-content-dim truncate">{integration.operatorNote}</span>
+				<span class="block text-caption text-content-dim truncate">{integration.operatorNote}</span>
 			{:else if signedInAs && !expanded}
-				<span class="block text-[0.7rem] text-content-dim truncate">Signed in as {signedInAs}</span>
+				<span class="block text-caption text-content-dim truncate">Signed in as {signedInAs}</span>
 			{:else if linkNote && (expanded || !connected)}
-				<span class="block text-[0.7rem] text-content-dim truncate">{linkNote}</span>
+				<span class="block text-caption text-content-dim truncate">{linkNote}</span>
 			{/if}
 		</div>
 		<div class="flex items-center gap-2">
 			{#if expanded}
 				<button
-					class="text-[0.7rem] font-mono text-content-dim px-2.5 py-1 rounded-lg border border-border-card bg-transparent cursor-pointer hover:text-content hover:bg-surface-card-hover transition-colors"
+					class="text-caption font-mono text-content-dim px-2.5 py-1 rounded-lg border border-border-card bg-transparent cursor-pointer hover:text-content hover:bg-surface-card-hover transition-colors"
 					onclick={cancelEdit}
 				>Cancel</button>
 			{:else if connected}
@@ -351,7 +351,7 @@
 						<AppIcon icon={linkedThrough.icon} name={linkedThrough.name} size="w-3.5 h-3.5" {iconStyle} />
 					</span>
 				{/if}
-				<span class="text-[0.7rem] font-mono text-emerald-400 px-2.5 py-1 rounded-lg border border-emerald-400/30 bg-emerald-500/5">Connected</span>
+				<span class="text-caption font-mono text-emerald-400 px-2.5 py-1 rounded-lg border border-emerald-400/30 bg-emerald-500/5">Connected</span>
 				<div class="relative" bind:this={menuEl}>
 					<button
 						class="w-7 h-7 rounded-lg border border-border-card bg-transparent text-content-dim cursor-pointer hover:text-content hover:bg-surface-card-hover transition-colors flex items-center justify-center"
@@ -369,16 +369,16 @@
 							{#if integration.operatorNote}
 							<!-- Shared (Invidious): nothing to connect, so Settings only opens Use for. -->
 							<button
-								class="w-full px-3 py-1.5 text-left text-[0.75rem] text-content-muted bg-transparent border-none cursor-pointer hover:bg-surface-card-hover transition-colors"
+								class="w-full px-3 py-1.5 text-left text-caption text-content-muted bg-transparent border-none cursor-pointer hover:bg-surface-card-hover transition-colors"
 								onclick={editConnection}
 							>Settings</button>
 							{:else}
 							<button
-								class="w-full px-3 py-1.5 text-left text-[0.75rem] text-content-muted bg-transparent border-none cursor-pointer hover:bg-surface-card-hover transition-colors"
+								class="w-full px-3 py-1.5 text-left text-caption text-content-muted bg-transparent border-none cursor-pointer hover:bg-surface-card-hover transition-colors"
 								onclick={editConnection}
 							>{integration.signIn ? 'Sign in again' : 'Edit connection'}</button>
 							<button
-								class="w-full px-3 py-1.5 text-left text-[0.75rem] text-red-400/80 bg-transparent border-none cursor-pointer hover:bg-surface-card-hover transition-colors"
+								class="w-full px-3 py-1.5 text-left text-caption text-red-400/80 bg-transparent border-none cursor-pointer hover:bg-surface-card-hover transition-colors"
 								onclick={runDisconnect}
 							>Disconnect</button>
 							{/if}
@@ -387,7 +387,7 @@
 				</div>
 			{:else}
 				<button
-					class="text-[0.7rem] font-mono text-content-dim px-2.5 py-1 rounded-lg border border-border-card bg-transparent cursor-pointer hover:text-content hover:bg-surface-card-hover transition-colors"
+					class="text-caption font-mono text-content-dim px-2.5 py-1 rounded-lg border border-border-card bg-transparent cursor-pointer hover:text-content hover:bg-surface-card-hover transition-colors"
 					onclick={handleRowClick}
 				>Connect</button>
 			{/if}
@@ -398,13 +398,13 @@
 	{#if expanded}
 		<div bind:this={formEl} class="px-3 pb-3 pt-3 space-y-3 border-t border-border-card" data-form-type="other">
 			{#if integration.custom}
-				<div class="flex gap-2 text-[0.7rem] text-content-dim leading-relaxed px-2 py-1.5 rounded-lg bg-surface-card/40 border border-border-card">
+				<div class="flex gap-2 text-caption text-content-dim leading-relaxed px-2 py-1.5 rounded-lg bg-surface-card/40 border border-border-card">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3 shrink-0 mt-0.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
 					<span>Custom integration, added from a file on this server. It isn't part of Holm, so ask whoever runs Holm before you enter a key.</span>
 				</div>
 			{/if}
 			{#if integration.tip}
-				<div class="text-[0.7rem] text-content-dim/70 leading-relaxed px-2 py-1.5 rounded-lg bg-surface-card/40 border border-border-card">
+				<div class="text-caption text-content-dim/70 leading-relaxed px-2 py-1.5 rounded-lg bg-surface-card/40 border border-border-card">
 					{integration.tip}
 				</div>
 			{/if}
@@ -413,7 +413,7 @@
 					{#snippet fieldRow(field)}
 						{#if field.type === 'color'}
 							<div class="block">
-								<span class="block text-[0.7rem] text-content-dim mb-1">{field.label}</span>
+								<span class="block text-caption text-content-dim mb-1">{field.label}</span>
 								<div class="swatches" role="radiogroup" aria-label={field.label}>
 									{#each field.options as option}
 										<button
@@ -428,19 +428,19 @@
 										></button>
 									{/each}
 								</div>
-								{#if field.help}<div class="field-help text-[0.7rem] text-content-dim mt-1.5 leading-relaxed">{field.help}</div>{/if}
+								{#if field.help}<div class="field-help text-caption text-content-dim mt-1.5 leading-relaxed">{field.help}</div>{/if}
 							</div>
 						{:else}
 							{@const lockedByOperator = field.fromOperatorDefault && integration.operatorDefaults?.[field.key]}
 							<label class="block">
-								<span class="block text-[0.7rem] text-content-dim mb-1">{field.label}{#if field.required}<span class="text-[var(--accent,#f5b942)]" aria-hidden="true"> *</span>{/if}</span>
+								<span class="block text-caption text-content-dim mb-1">{field.label}{#if field.required}<span class="text-[var(--accent,#f5b942)]" aria-hidden="true"> *</span>{/if}</span>
 								<input
 									type={field.type === 'secret' ? 'password' : field.type === 'url' ? 'url' : 'text'}
 									bind:value={formConfig[field.key]}
 									placeholder={field.placeholder}
 									oninput={markDirty}
 									readonly={!!lockedByOperator}
-									class="w-full bg-surface-input border border-border-input rounded-lg px-3 py-2 text-[0.8rem] text-content font-mono placeholder:text-content-dim outline-none focus:border-border-pill {lockedByOperator ? 'opacity-60 cursor-not-allowed' : ''}"
+									class="w-full bg-surface-input border border-border-input rounded-lg px-3 py-2 text-label text-content font-mono placeholder:text-content-dim outline-none focus:border-border-pill {lockedByOperator ? 'opacity-60 cursor-not-allowed' : ''}"
 									autocomplete={field.type === 'secret' ? 'new-password' : 'off'}
 									spellcheck="false"
 									data-1p-ignore="true"
@@ -448,10 +448,10 @@
 									data-bwignore="true"
 								/>
 								{#if lockedByOperator}
-									<span class="block text-[0.7rem] text-content-dim mt-1">Set by your administrator</span>
+									<span class="block text-caption text-content-dim mt-1">Set by your administrator</span>
 								{:else}
 									{#if field.help}
-										<div class="field-help text-[0.7rem] text-content-dim mt-1.5 leading-relaxed">
+										<div class="field-help text-caption text-content-dim mt-1.5 leading-relaxed">
 											{@html marked.parse(field.help)}
 										</div>
 									{/if}
@@ -460,7 +460,7 @@
 											href="{formConfig.url}{field.helpUrl.path}"
 											target="_blank"
 											rel="noopener noreferrer"
-											class="inline-block text-[0.7rem] text-blue-400 hover:text-blue-300 mt-1 no-underline hover:underline"
+											class="inline-block text-caption text-blue-400 hover:text-blue-300 mt-1 no-underline hover:underline"
 										>{field.helpUrl.label} ↗</a>
 									{/if}
 								{/if}
@@ -470,7 +470,7 @@
 					{#each visibleFields.filter((f) => !f.advanced) as field}{@render fieldRow(field)}{/each}
 					{#if visibleFields.some((f) => f.advanced)}
 						<details class="advanced" use:openIf={visibleFields.some((f) => f.advanced && formConfig[f.key])}>
-							<summary class="text-[0.7rem] text-content-dim">Advanced</summary>
+							<summary class="text-caption text-content-dim">Advanced</summary>
 							<div class="space-y-2 pt-2">
 								{#each visibleFields.filter((f) => f.advanced) as field}{@render fieldRow(field)}{/each}
 							</div>
@@ -480,39 +480,39 @@
 					{#if integration.signIn}
 						{#if signFlow}
 							<div class="rounded-lg border border-border-card bg-surface-card/40 px-3 py-3 text-center" role="status" aria-live="polite">
-								<div class="text-[0.7rem] text-content-dim mb-1.5">Your code</div>
+								<div class="text-caption text-content-dim mb-1.5">Your code</div>
 								<div class="signin-digits font-mono text-content" aria-label="Code {signFlow.code.split('').join(' ')}">{signFlow.code}</div>
 								{#if signFlow.help || integration.signIn.help}
-									<div class="field-help text-[0.7rem] text-content-dim mt-2 leading-relaxed">{@html marked.parse(signFlow.help || integration.signIn.help)}</div>
+									<div class="field-help text-caption text-content-dim mt-2 leading-relaxed">{@html marked.parse(signFlow.help || integration.signIn.help)}</div>
 								{/if}
 								{#if signFlow.link}
 									<a
 										href={signFlow.link}
 										target="_blank"
 										rel="noopener noreferrer"
-										class="inline-block text-[0.7rem] text-blue-400 hover:text-blue-300 mt-1 no-underline hover:underline"
+										class="inline-block text-caption text-blue-400 hover:text-blue-300 mt-1 no-underline hover:underline"
 									>Open {integration.name} ↗</a>
 								{/if}
-								<div class="flex items-center justify-center gap-2 text-[0.7rem] text-content-dim mt-2.5">
+								<div class="flex items-center justify-center gap-2 text-caption text-content-dim mt-2.5">
 									<span class="signin-spinner" aria-hidden="true"></span>
 									Waiting for approval…
 								</div>
 							</div>
 						{/if}
 						{#if signError}
-							<div class="text-[0.7rem] font-mono px-2 py-1.5 rounded bg-red-500/10 text-red-300 border border-red-500/30">
+							<div class="text-caption font-mono px-2 py-1.5 rounded bg-red-500/10 text-red-300 border border-red-500/30">
 								{signError}
 							</div>
 						{/if}
 						<div class="flex gap-2 pt-1 justify-end">
 							{#if signFlow}
 								<button
-									class="py-1.5 px-3 rounded-lg text-[0.75rem] font-mono bg-transparent text-content-dim border border-border-card cursor-pointer hover:text-content transition-colors"
+									class="py-1.5 px-3 rounded-lg text-caption font-mono bg-transparent text-content-dim border border-border-card cursor-pointer hover:text-content transition-colors"
 									onclick={startSignIn}
 								>New code</button>
 							{:else}
 								<button
-									class="py-1.5 px-3 rounded-lg text-[0.75rem] font-mono bg-surface-card-strong text-content border border-border-card cursor-pointer hover:bg-surface-card-strong transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+									class="py-1.5 px-3 rounded-lg text-caption font-mono bg-surface-card-strong text-content border border-border-card cursor-pointer hover:bg-surface-card-strong transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
 									disabled={signStarting || !formConfig.url}
 									onclick={startSignIn}
 								>{signStarting ? 'Getting a code…' : connected ? 'Sign in again' : signLabel}</button>
@@ -520,24 +520,24 @@
 						</div>
 					{:else}
 						{#if testStatus}
-							<div class="text-[0.7rem] font-mono px-2 py-1.5 rounded {testStatus.ok ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/30' : 'bg-red-500/10 text-red-300 border border-red-500/30'}">
+							<div class="text-caption font-mono px-2 py-1.5 rounded {testStatus.ok ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/30' : 'bg-red-500/10 text-red-300 border border-red-500/30'}">
 								{testStatus.ok ? '✓' : '✗'} {testStatus.message}
 							</div>
 						{/if}
 						{#if saveError}
-							<div class="text-[0.7rem] font-mono px-2 py-1.5 rounded bg-red-500/10 text-red-300 border border-red-500/30">
+							<div class="text-caption font-mono px-2 py-1.5 rounded bg-red-500/10 text-red-300 border border-red-500/30">
 								{saveError}
 							</div>
 						{/if}
 
 						<div class="flex gap-2 pt-1 justify-end">
 							<button
-								class="py-1.5 px-3 rounded-lg text-[0.75rem] font-mono bg-transparent text-content-dim border border-border-card cursor-pointer hover:text-content transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+								class="py-1.5 px-3 rounded-lg text-caption font-mono bg-transparent text-content-dim border border-border-card cursor-pointer hover:text-content transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
 								disabled={testing}
 								onclick={runTest}
 							>{testing ? 'Testing…' : 'Test'}</button>
 							<button
-								class="py-1.5 px-3 rounded-lg text-[0.75rem] font-mono bg-surface-card-strong text-content border border-border-card cursor-pointer hover:bg-surface-card-strong transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+								class="py-1.5 px-3 rounded-lg text-caption font-mono bg-surface-card-strong text-content border border-border-card cursor-pointer hover:bg-surface-card-strong transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
 								disabled={saving || (!dirty && connected)}
 								onclick={runSave}
 							>{saving ? 'Saving…' : connected ? 'Save' : 'Connect'}</button>
@@ -556,13 +556,13 @@
 			<!-- Surface toggles -->
 			{#if connected}
 				<div class="space-y-2 {integration.operatorNote ? '' : 'pt-2 border-t border-border-card'}">
-					<div class="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-content-dim">Use for</div>
+					<div class="text-label font-medium text-content-dim">Use for</div>
 					{#if hasSearch}
 						<button
 							class="flex items-center justify-between w-full bg-transparent border-none cursor-pointer text-left py-1"
 							onclick={() => toggleSurface('search')}
 						>
-							<span class="text-[0.75rem] text-content-muted">Search provider</span>
+							<span class="text-caption text-content-muted">Search provider</span>
 							<div class="w-9 h-5 rounded-full transition-colors duration-200 relative shrink-0 {formSurfaces.search ? 'bg-surface-toggle-on' : 'bg-surface-toggle-off'}">
 								<div class="absolute top-0.5 w-4 h-4 rounded-full bg-surface-toggle-knob shadow transition-transform duration-200 {formSurfaces.search ? 'translate-x-4' : 'translate-x-0.5'}"></div>
 							</div>
@@ -576,8 +576,8 @@
 							onclick={() => toggleSurface('widgets')}
 						>
 							<span class="min-w-0">
-								<span class="block text-[0.75rem] text-content-muted">{integration.widgets.map((w) => w.label).join(', ')}</span>
-								<span class="block text-[0.7rem] text-content-dim">{integration.widgets.map((w) => w.description).filter(Boolean).join(' · ')}</span>
+								<span class="block text-caption text-content-muted">{integration.widgets.map((w) => w.label).join(', ')}</span>
+								<span class="block text-caption text-content-dim">{integration.widgets.map((w) => w.description).filter(Boolean).join(' · ')}</span>
 							</span>
 							<div class="w-9 h-5 rounded-full transition-colors duration-200 relative shrink-0 {formSurfaces.widgets ? 'bg-surface-toggle-on' : 'bg-surface-toggle-off'}">
 								<div class="absolute top-0.5 w-4 h-4 rounded-full bg-surface-toggle-knob shadow transition-transform duration-200 {formSurfaces.widgets ? 'translate-x-4' : 'translate-x-0.5'}"></div>
@@ -585,7 +585,7 @@
 						</button>
 					{:else}
 						<div class="flex items-center justify-between py-1 opacity-50" title="Coming in a future release">
-							<span class="text-[0.75rem] text-content-muted">Widgets <span class="text-[0.7rem] text-content-dim">(soon)</span></span>
+							<span class="text-caption text-content-muted">Widgets <span class="text-caption text-content-dim">(soon)</span></span>
 							<div class="w-9 h-5 rounded-full bg-surface-toggle-off relative shrink-0">
 								<div class="absolute top-0.5 w-4 h-4 rounded-full bg-surface-toggle-knob shadow translate-x-0.5"></div>
 							</div>
@@ -617,7 +617,7 @@
 	.swatch[aria-checked='true'] { outline: 2px solid var(--swatch); outline-offset: 2px; }
 	.swatch:focus-visible { outline: 2px solid var(--color-content-muted); outline-offset: 2px; }
 	.signin-digits {
-		font-size: 1.75rem;
+		font-size: var(--text-display);
 		font-weight: 600;
 		letter-spacing: 0.3em;
 		/* letter-spacing trails the last digit; pull it back so it centres */
@@ -654,10 +654,10 @@
 	}
 	.field-help :global(a) {
 		color: var(--color-content);
-		font-weight: 700;
+		font-weight: 600;
 	}
 	.field-help :global(code) {
-		font-size: 0.65rem;
+		font-size: var(--text-micro);
 		background: var(--card-bg, rgba(255,255,255,0.05));
 		padding: 0.1rem 0.25rem;
 		border-radius: 3px;

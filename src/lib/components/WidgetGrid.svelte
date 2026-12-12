@@ -879,11 +879,10 @@
 		padding: 1rem 0 1.5rem;
 	}
 	/* Hint line shown only in edit mode, parked under the surface (after the
-	   grid + Reset/Done row). Mirrors the chip typography (size, tracking,
+	   grid + Reset/Done row). Mirrors the chip typography (size,
 	   muted tone) so the edit surface reads as one tonal family. */
 	.edit-hint {
-		font-size: 0.7rem;
-		letter-spacing: 0.06em;
+		font-size: var(--text-caption);
 		color: var(--color-content-dim, #a1a1aa);
 		opacity: 0.7;
 		text-align: center;
@@ -895,8 +894,8 @@
 	   primary action without breaking out into a colored CTA. */
 	.tray-reset,
 	.tray-done {
-		font-size: 0.7rem;
-		letter-spacing: 0.06em;
+		font-size: var(--text-caption);
+		font-weight: 500;
 		padding: 0.2rem 0.6rem;
 		border-radius: 9999px;
 		background: transparent;
@@ -982,9 +981,8 @@
 		margin-bottom: 0.5rem;
 	}
 	.surface-label {
-		font-size: 0.7rem;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
+		font-size: var(--text-caption);
+		font-weight: 500;
 		color: var(--color-content-dim, #a1a1aa);
 		font-variant-numeric: tabular-nums;
 	}
@@ -1004,8 +1002,8 @@
 		margin-bottom: 1rem;
 	}
 	.edit-chip {
-		font-size: 0.7rem;
-		letter-spacing: 0.06em;
+		font-size: var(--text-caption);
+		font-weight: 500;
 		padding: 0.2rem 0.6rem;
 		position: relative;
 		border-radius: 9999px;
@@ -1150,7 +1148,8 @@
 		text-underline-offset: 3px;
 	}
 	.app-tile-name {
-		font-size: 0.7rem;
+		font-size: var(--text-caption);
+		font-weight: 500;
 		text-align: center;
 		max-width: 100%;
 		overflow: hidden;
@@ -1167,7 +1166,7 @@
 		border-radius: 9999px;
 		background: rgba(0, 0, 0, 0.7);
 		color: #fff;
-		font-size: 1rem;
+		font-size: var(--text-reading);
 		line-height: 1;
 		border: none;
 		cursor: pointer;
