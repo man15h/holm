@@ -199,6 +199,9 @@
 	--hero-search-chip-bg: rgba(255, 255, 255, 0.06);
 	--hero-search-chip-border: rgba(255, 255, 255, 0.10);
 	--tile-bg-default: #ffffff;
+	/* A Lucide glyph on the default tile follows the tile, not the theme:
+	   dark on the white tile, light on the dark one. */
+	--tile-glyph-filter: brightness(0);
 }
 
 /* Explicit Dark theme — the operator/user picked Dark, no wallpaper, so
@@ -212,6 +215,7 @@
 	--hero-search-chip-bg: rgba(255, 255, 255, 0.06);
 	--hero-search-chip-border: rgba(255, 255, 255, 0.10);
 	--tile-bg-default: rgba(255, 255, 255, 0.06);
+	--tile-glyph-filter: brightness(0) invert(1);
 }
 
 /* Auto theme, resting bar: milky frosted glass. Mostly-opaque white with
@@ -680,6 +684,7 @@ body:not(.theme-dark) :is(.app-icon-wrap, .app-tile-icon) img[src$="/di/karakeep
 /* Brand icon filters — theme-independent, always literal white/black */
 .brand-icon-white { filter: brightness(0) invert(1); }
 .brand-icon-black { filter: brightness(0); }
+.tile-glyph { filter: var(--tile-glyph-filter); }
 
 /* Grayscale fallback — when mono icon fails and falls back to colored */
 .icon-grayscale-fallback { filter: grayscale(1) brightness(1.6) contrast(1.1) !important; }
