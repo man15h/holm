@@ -316,7 +316,7 @@ export default ({ auth, fields }) => ({
 		return {
 			title: b.title || b.website_title || b.url,
 			facts: [new URL(b.url).hostname, { label: 'Added', at: b.date_added }],
-			genres: b.tag_names,
+			chips: b.tag_names,
 			markdown: b.notes || b.description || b.website_description,
 			fields: [
 				{ label: 'Status', value: b.is_archived ? 'Archived' : b.unread ? 'Unread' : 'Read' },
@@ -370,29 +370,28 @@ and an `actions` map after `details`. In the step 4 file, `details` ends with a 
 
 ### Result types and detail shapes
 
-A result's type is its section's `kind`, or its own `meta.kind` where that differs. The type sets the section's layout and place, the word at a row's right, the glyph where a row has no app icon (and the state glyphs of `issue` and `pr`), and the shape of the detail view. A list row otherwise shows the app's icon. The types are one table, [`resultTypes.js`](../src/lib/integrations/resultTypes.js); a new type is a change to Holm, not to an integration.
+A result's type is its section's `kind`, or its own `meta.kind` where that differs. The type sets the section's layout and place, the word at a row's right, the glyph where a row has no app icon (and the state glyphs of `issue` and `pr`), and the detail view's shape (`view`) and picture (`art`). A list row otherwise shows the app's icon. The types are one table, [`resultTypes.js`](../src/lib/integrations/resultTypes.js); a new type is a change to Holm, not to an integration.
 
-| `kind` | Row in search | Detail shape | What the user sees in the detail view |
+| `kind` | Row in search | Detail shape (`view`, `art`) | What the user sees in the detail view |
 |---|---|---|---|
-| `document` | list row, "Document"; first section | viewer | A drawn page naming the file type, from the field with `icon: 'page'` ("PDF"); never the file itself, and `photo` and `thumbnail` are ignored. A slim pane on the right with the title, facts, chips, `fields` and the buttons at its foot |
-| `note` | list row, "Note"; first section | reading | One readable column: title, facts, chips, then the text |
-| `file` | list row, "File" | viewer | `photo` whole if sent, else the `thumbnail`, else no picture; the same slim pane. An `icon: 'page'` field is only a row here: for the drawn page, give the result `meta.kind: 'document'`, as Nextcloud does |
-| `image` | a picture tile above the file rows, with a `thumbnail` | viewer | As `file`, the picture whole |
-| `folder` | list row, "Folder" | reading | One column |
+| `document` | list row, "Document"; first section | viewer | A drawn page naming the file type, from the field with `role: 'file'` ("PDF"); never the file itself, and `photo` and `thumbnail` are ignored. A slim pane on the right with the title, facts, chips, `fields` and the buttons at its foot |
+| `note` | list row, "Note"; first section | column | One readable column: title, facts, chips, then the text |
+| `file` | list row, "File" | viewer | `photo` whole if sent, else the `thumbnail`, else no picture; the same slim pane. A `role: 'file'` field is only a row here: for the drawn page, give the result `meta.kind: 'document'`, as Nextcloud does |
+| `image` | picture grid, after YouTube; in a list section of another kind (Nextcloud's files), a tile above its rows, with a `thumbnail` | viewer | The picture whole (`photo`), the pane beside it |
+| `folder` | list row, "Folder" | column | One column |
 | `event` | list row, "Event" | event | A day tile (`day`) beside the title, when and where under it |
 | `card` | list row, "Card" | task | Text on the left, a pane of `fields` on the right |
 | `bookmark` | list row, "Bookmark" | task | As `card` |
 | `model` | list row, "Model" | cover | The art (`thumbnail`) beside the title and buttons, the body under both, a pane of `fields` beside the body |
-| `collection`, `tag` | list row | reading | One column. Usually used for `filter` results that scope the search rather than open |
-| `media` | poster; Movies & TV with `shelf: 'video'` | cover, poster art | A 2:3 poster (square with `meta.square`), `backdrop` across the top, `tagline`, `overview`, `cast`; a pane only with three `fields` or more |
+| `collection`, `tag` | list row | column | One column. Usually used for `filter` results that scope the search rather than open |
+| `media` | poster; Movies & TV with `shelf: 'video'` | cover, poster art | A 2:3 poster (square with `meta.square`), `backdrop` behind the title, `tagline`, `text`, `cast`; a pane only with three `fields` or more |
 | `music` | compact cover-and-title cards | cover, poster art | As `media` |
-| `video` | 16:9 tiles, `meta.duration` on the art and `meta.info` under the title | reading | One column; `video` plays a stream proxy in place of `photo` |
-| `photo` | picture grid | viewer | The photo whole (`photo`), the pane beside it |
-| `recipe` | list row, "Recipe" | cover, dish photo | The dish photo (`backdrop`; `thumbnail` isn't shown), `stats` (times), `recipe` (ingredients beside the steps) |
-| `article` | list row, "Article" | reading, the feed's icon as art | A reader: one column, the article's `html`, `toggles` such as Star and Read |
-| `repo` | list row, "Repository" | reading with a pane | One column, with a pane of `fields` as a task's |
+| `video` | 16:9 tiles, `meta.duration` on the art and `meta.info` under the title | column | One column; `video` plays a stream proxy in place of `photo` |
+| `recipe` | list row, "Recipe" | cover, `hero` art | The dish, `photo` cropped across the head (`thumbnail` isn't shown), `stats` (times), `recipe` (ingredients beside the steps) |
+| `article` | list row, "Article" | reader, `icon` art (the feed's icon by the title) | One column the whole view scrolls, without rows: the article's `html`, `toggles` such as Star and Read |
+| `repo` | list row, "Repository" | column, with `pane` | One column, with a pane of `fields` as a task's |
 | `issue`, `pr` | list row, with a glyph per `meta.status` (`Closed`; `Merged`) | task | As `card` |
-| anything else | list row, file glyph, after the user's other apps | reading, poster art | One column |
+| anything else | list row, file glyph, after the user's other apps | column, `poster` art | One column |
 
 Two rules hold in every shape. A task, a cover or a `repo` gets its pane only with two `fields` or more (three for a `media` or `music` poster); with fewer, the rows sit under the title, or under the chips on a poster. A viewer always has its pane. Outside a viewer, the buttons sit at the head's right, level with the title; a poster without a pane keeps them under its chips, and so does a poster with a `backdrop`, even with a pane.
 
@@ -402,23 +401,23 @@ What `details` can return, by where it shows. Every key is optional but `title`;
 |---|---|---|
 | `title` | The view's title; left out, the result's | Top |
 | `thumbnail` | Art beside the title (cover, but not a recipe), or the title's icon (article); left out, the result's | Head |
-| `backdrop` | A wide image | Across the top of a poster cover; a recipe's dish photo |
-| `photo`, `video` | A whole photo; a video (a `stream` proxy URL) with `photo` as its poster. The video plays only with a `photo` or a thumbnail for it to sit in | In place of the art |
-| `facts` | Strings, or `{ text, color, warn, href, progress }`, or `{ label, at }` for a time ("Added 3 days ago") | One quiet line under the title. A fact that repeats a field's value, or the type's name, is left out |
-| `genres`, `people`, `chips` | Tag chips; names with initials; `{ text, color, initials, label }` chips | Under the facts |
+| `backdrop` | A film's or show's wide band | Behind the title of a poster cover, the poster over its foot |
+| `photo`, `video` | The item's own picture; a video (a `stream` proxy URL) with `photo` as its poster. The video plays only with a `photo` or a thumbnail for it to sit in | Whole, in place of the art; a recipe's dish, cropped across the head |
+| `facts` | Strings, or `{ text, color, warn, href, progress }`, `{ text, icon: 'pin' }` (a pinned memo), `{ label, at }` for a time ("Added 3 days ago") or `{ rating, outOf }` for stars | One quiet line under the title. A fact that repeats a field's value, or the type's name, is left out |
+| `chips` | Strings, plain chips (genres, tags; six show, the rest fold into "+N"); or `{ text, color, initials, label }`, with `initials` for a person, on a line of their own | Under the facts |
 | `stats` | `{ label, value }` figures | A row under the chips (a recipe's times) |
-| `fields` | `{ label, value }`, or `at` for a date; `note`, `title`, `chips`, `icon` | The pane, or under the title without one. `icon: 'note'` reads with the text instead. An `article` shows only the `icon: 'note'` ones |
-| `markdown` or `html` | The body, sanitized in the browser | Text block |
-| `checklist` | `{ key, params }`: the text's task boxes become live and run `actions[key]` | Text block |
+| `fields` | `{ label, value }`, or `at` for a date; `note`, `title`, `chips`, `role` | The pane, or under the title without one. `role: 'body'` reads with the text instead; `role: 'file'` names a document's file type. An `article` shows only the `role: 'body'` ones |
+| `markdown` or `html` | Formatted body text, sanitized in the browser | Rich block |
+| `checklist` | `{ key, params }`: the text's task boxes become live and run `actions[key]` | Rich block |
 | `recipe` | Ingredients and steps, with `servings` or `makes` | Body |
 | `comments` | `{ author, at, html }` | Under the text, in the order sent: sort them yourself |
-| `tagline`, `overview`, `cast` | A film's about block | Body |
+| `tagline`, `text`, `cast` | A film's line above the text; plain body text, shown as sent with its links clickable; its credits | About block, in the body |
 | `day` | `{ month, date, weekday }` | The day tile of an event |
-| `link` | `{ label, href }`, `https:` only | An extra button after Open, with a video-call icon, labelled "<label> · <host>" (an event's **Join call**) |
+| `call` | A video call link, `https:` only | **Join call · <host>** after Open, with a video-call icon (an event's) |
 | `download` | `{ href, name, label, refused }`: `href` is one of the file's `download()` proxies | **Download** button after Open |
 | `toggles` | `{ key, label, on, params }` | On/off buttons after Open; each runs `actions[key]` with `params` plus `{ on }` |
 
-The view's own **Open** comes from the result's `href` and is always there when the result has one; it doesn't need `link`.
+The view's own **Open** comes from the result's `href` and is always there when the result has one.
 
 ### Reference
 
@@ -474,7 +473,7 @@ The steps above use the parts most integrations need. The rest, in the same file
 
 What a file in `integrations_dir` can't do yet, as Holm stands:
 
-- **Own or not by kind.** Plain search keeps `video`, `article` and `photo` results small, as it does for YouTube, feeds and Immich. One of them is the Top hit only when nothing of the user's own came back and its title is exactly the query, and a `photo` never is. A file with the user's own videos, saved articles or photos gets the same treatment, and can't say otherwise.
+- **Own or not by kind.** Plain search keeps `video`, `article` and `image` results small, as it does for YouTube, feeds and Immich. One of them is the Top hit only when nothing of the user's own came back and its title is exactly the query, and an `image` never is. A file with the user's own videos, saved articles or photos gets the same treatment, and can't say otherwise.
 - **Some looks are tied to exact values.** A toggle keyed `star` gets a star icon; `openLabel: 'Play'` gets a play icon and puts a movie or show among the user's own on the Movies & TV shelf; an `openLabel` starting `Open in ` is reworded to name the app; `meta.status: 'Available'` is hidden next to Play. Toggles keyed `star` and `read` get ⌘S and ⌘⇧R. With `checklist`, a fact reading "N of M done" is rewritten on each tick. `meta.requested` shows a disabled "Requested" in place of the action.
 - **No shared helpers, no operator settings.** A folder file can import Node's own modules and nothing from Holm but what the toolkit hands it: not the checklist helpers Memos and Vikunja share, nor the file-type names and sizes in `files.js`. It can't read the operator's `integrations.<id>` block either, so a setting like Planka's `cache_ttl` can't come from `config.yml`. A video proxy that seeks, as Immich's, can be written in the file itself: `stream` is an allowed proxy key.
 
