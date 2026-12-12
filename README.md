@@ -13,8 +13,8 @@ Most self-hosted dashboards are built by one admin, for one admin. Holm is for t
 
 ### For everyone in the house, or the team
 
-<img src="docs/screenshots/first-visit.gif" width="100%" alt="Ana's first visit: the welcome, the apps Ana was given and Immich's setup guide; Ana's start page; then Welcome, Sam, and Sam's page, which adds Jellyfin and Seerr; Sam changes the theme, glass and wallpaper">
-<sub>A first visit that's already set up, and a page that's each person's own</sub>
+<img src="docs/screenshots/first-visit.gif" width="100%" alt="Ana's first visit: the welcome, the apps Ana was given, how the house keeps Ana's data private and three tips for staying safe; then Ana's start page, Immich's setup guide, and Configure, where the theme goes light, the glass solid and the wallpaper changes">
+<sub>A first visit that's already set up, then a page to make your own</sub>
 
 ### Like Raycast, for the apps you host
 
