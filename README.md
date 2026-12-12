@@ -1,4 +1,4 @@
-# <img src="static/icon-512.png" alt="" width="64" height="64" align="middle"> Holm
+# Holm
 
 **One home page for everyone in the house, with a Raycast-like launcher for the apps you host.** You set it up once; each person signs in and gets their own start page: their apps, their bookmarks, their wallpaper.
 
