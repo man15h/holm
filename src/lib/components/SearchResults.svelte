@@ -536,11 +536,11 @@
 				{#each d.tracks as t, i}
 					<li>
 						<svelte:element this={detail.playFrom ? 'button' : 'div'} class="launcher-detail-track" type={detail.playFrom ? 'button' : undefined} aria-label={detail.playFrom ? `Play ${t.title}` : undefined} onmousedown={detail.playFrom ? (e) => e.preventDefault() : undefined} onclick={detail.playFrom ? () => detail.playFrom(i) : undefined}>
+							{#if detail.playFrom}<svg class="launcher-detail-track-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>{/if}
 							<span class="launcher-detail-track-no">{i + 1}</span>
 							<span class="launcher-detail-track-title">{t.title}</span>
 							<span class="launcher-detail-track-artist">{t.artist}</span>
 							<span class="launcher-detail-track-time">{songLength(t.duration)}</span>
-							{#if detail.playFrom}<svg class="launcher-detail-track-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>{/if}
 						</svelte:element>
 					</li>
 				{/each}
