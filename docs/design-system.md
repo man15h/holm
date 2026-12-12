@@ -239,7 +239,7 @@ Copy-paste these for common components.
 
 ```html
 <div class="fixed inset-0 modal-veil z-[100] flex items-center justify-center p-4">
-  <div class="glass-card rounded-xl w-full max-w-[480px] p-8 animate-modal-enter">
+  <div class="glass-card menu-surface rounded-xl w-full max-w-[480px] p-8 animate-modal-enter">
     <h2 class="text-title text-content mb-4">Modal title</h2>
     …
   </div>
