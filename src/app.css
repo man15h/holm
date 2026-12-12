@@ -2512,33 +2512,25 @@ body.search-active .launcher-host { z-index: 40; }
 	.launcher-detail-recipe > section:first-child { position: static; max-height: none; overflow: visible; mask-image: none; }
 }
 /* An album's or playlist's songs: number, title, artist and length in
-   columns, plain rows that tint on hover when they play. With the player
-   on, each row starts with a play glyph. A row stays inside its list: wider,
-   it gave the pane a sideways scrollbar. */
+   columns, plain rows that tint on hover when they play. A row stays
+   inside its list: wider, it gave the pane a sideways scrollbar. */
 .launcher-detail-tracks { margin: 0 0 4px; font-size: var(--text-label); color: var(--color-content-muted); }
 .launcher-detail-tracks h4 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 6px; font-size: var(--text-micro); font-weight: 700; letter-spacing: var(--tracking-widest, 0.1em); text-transform: uppercase; color: var(--color-content-dim); }
 .launcher-detail-tracks h4 span { font-size: var(--text-label); text-transform: none; letter-spacing: 0; font-weight: 500; }
 .launcher-detail-tracks ol { margin: 0; padding: 0; list-style: none; }
 .launcher-detail-track { display: grid; grid-template-columns: 22px minmax(0, 3fr) minmax(0, 2fr) auto; align-items: baseline; gap: 12px; width: 100%; padding: 6px 8px; margin: 0; box-sizing: border-box; border: 0; border-radius: var(--radius-md); background: none; font: inherit; color: inherit; text-align: left; }
 button.launcher-detail-track { cursor: pointer; }
-button.launcher-detail-track { grid-template-columns: 12px 22px minmax(0, 3fr) minmax(0, 2fr) auto; }
 button.launcher-detail-track:hover { background: var(--hero-search-chip-bg); }
 .launcher-detail-track-no { justify-self: end; color: var(--color-content-dim); font-variant-numeric: tabular-nums; }
-.launcher-detail-track-play { align-self: center; width: 12px; height: 12px; color: var(--color-content-dim); }
-button.launcher-detail-track:hover .launcher-detail-track-play { color: var(--accent-text); }
 .launcher-detail-track-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 500; color: var(--color-content); }
 .launcher-detail-track-artist { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--color-content-dim); }
 .launcher-detail-track-time { color: var(--color-content-dim); font-variant-numeric: tabular-nums; }
 /* On a phone the artist goes under the title. */
 @media (max-width: 640px) {
 	.launcher-detail-track { grid-template-columns: 22px minmax(0, 1fr) auto; row-gap: 0; }
-	button.launcher-detail-track { grid-template-columns: 12px 22px minmax(0, 1fr) auto; }
 	.launcher-detail-track-title { grid-column: 2; grid-row: 1; }
 	.launcher-detail-track-artist { grid-column: 2; grid-row: 2; font-size: var(--text-caption); }
 	.launcher-detail-track-time { grid-column: 3; grid-row: 1; }
-	button.launcher-detail-track .launcher-detail-track-title { grid-column: 3; }
-	button.launcher-detail-track .launcher-detail-track-artist { grid-column: 3; }
-	button.launcher-detail-track .launcher-detail-track-time { grid-column: 4; }
 }
 .launcher-check-spin { display: inline-block; width: 13px; height: 13px; margin: 0 9px 0 1px; vertical-align: -2px; border-radius: 50%; border: 2px solid var(--hero-search-chip-border); border-top-color: var(--accent); animation: launcher-check-spin 0.8s linear infinite; }
 @keyframes launcher-check-spin { to { transform: rotate(360deg); } }
