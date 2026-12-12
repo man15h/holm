@@ -183,7 +183,7 @@
 {/if}
 
 <style>
-	/* Placed by CornerStack, above the player. */
+	/* Placed by CornerStack. */
 	.reminders { display: flex; flex-direction: column; gap: 8px; }
 	.reminder {
 		display: flex;

@@ -4,7 +4,7 @@
 	import { nowPlaying, queue, shuffleAfter, playAt } from '$lib/stores/player.js';
 	import { integrations as integrationsStore } from '$lib/stores/integrations.js';
 
-	// Corner player for a song, album or playlist picked in search.
+	// Bottom-centre player for a song, album or playlist picked in search.
 	// Deliberately small: play or pause, stop, volume, and how far along it is.
 	// An album or playlist plays in turn; a playlist adds Shuffle. No seeking.
 	let audio = $state(null);
@@ -217,8 +217,6 @@
 {/if}
 
 <style>
-	/* Placed by CornerStack: a pill, narrower than the cards above it, at
-	   their right edge. */
 	.mini-player {
 		display: flex;
 		align-items: center;
@@ -229,7 +227,22 @@
 		border-radius: 999px;
 		box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.45);
 	}
-	.mini-player-wrap { position: relative; align-self: flex-end; width: min(300px, 100%); }
+	/* A pill at the bottom middle. Centred with margins, not a transform:
+	   slide-up animates transform. Under the account menu (60), like the
+	   corner cards; CornerStack lifts those above it on narrow screens. */
+	.mini-player-wrap {
+		position: fixed;
+		z-index: 59;
+		left: 0;
+		right: 0;
+		margin: 0 auto;
+		bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+		width: min(300px, calc(100vw - 24px));
+	}
+	/* Phones: level with the corner cards, above the account button. */
+	@media (max-width: 767px) {
+		.mini-player-wrap { bottom: calc(env(safe-area-inset-bottom, 0px) + 12px + 50px + 10px); }
+	}
 	/* Upright pill over the Volume button: pill padding 6px + half a 30px button - half the pill. */
 	.mini-player-volume {
 		position: absolute;
