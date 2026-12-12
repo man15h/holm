@@ -105,6 +105,8 @@ The legacy `shadow-theme` token is its own deeper drop shadow, still used by `.g
 
 Seven named sizes, each paired with its line-height. **Don't use raw rem values** (`text-[0.78rem]`). The Tailwind defaults `text-xs/sm/base` still resolve, but prefer the named scale. Every size on screen is one of 11, 12, 13, 14, 16, 20, 22 and 24 px; 22 px has no token and is kept for the clock and a calculator's answer.
 
+Buttons are `text-label`, with one exception: an integration row's Connect and Cancel buttons are `text-caption`, the size of the Connected badge that takes their place.
+
 | Token          | Size            | Line height | Role                                                   |
 | -------------- | --------------- | ----------- | ------------------------------------------------------ |
 | `text-micro`   | 0.6875rem (11)  | 1.35        | Status tags, key hints, badges, initials, version line |
