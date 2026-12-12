@@ -33,6 +33,14 @@ test('a queue starts at its first track and moves through to the last', () => {
 	assert.equal(get(nowPlaying).title, 'e');
 });
 
+test('a queue started from a song picked in its list plays on from there', () => {
+	playQueue('album', tracks, 2);
+	assert.equal(get(queue).index, 2);
+	assert.equal(get(nowPlaying).title, 'c');
+	assert.equal(playAt(get(queue), 3), true);
+	assert.equal(get(nowPlaying).title, 'd');
+});
+
 test('a single song drops the queue', () => {
 	playQueue('playlist', tracks);
 	playTrack(tracks[2]);

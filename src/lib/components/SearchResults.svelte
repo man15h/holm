@@ -194,7 +194,7 @@
 			: look === 'compact' && pending && detail.thumbnail && guess?.photo ? { src: detail.thumbnail, cls: 'is-photo is-thumb', alt: detail.title }
 			: look === 'hero' ? (detail.data?.photo ? { src: detail.data.photo, cls: 'is-dish', alt: '' } : guess?.dish ? { cls: 'is-dish is-pending', alt: '' } : null)
 			: iconOnly || !detail.thumbnail ? null
-			: { src: detail.thumbnail, cls: compact ? 'is-page' : detail.r?.meta?.square ? 'is-poster is-square' : 'is-poster', alt: '' }
+			: { src: detail.thumbnail, cls: compact ? 'is-page' : detail.r?.meta?.square ? `is-poster is-square${detail.r.meta.queue ? ' is-album' : ''}` : 'is-poster', alt: '' }
 	);
 
 	// A film or show's backdrop, wide behind the breadcrumb and the head,
@@ -218,11 +218,11 @@
 
 	// Text under the title: a description, comments, a recipe, a film's
 	// overview or your own note.
-	const hasBody = (d) => !!(d.markdown || d.html || d.comments?.length || d.recipe?.ingredients?.length || d.recipe?.steps?.length || d.tagline || d.text || d.cast?.length || d.fields?.some(inBody));
+	const hasBody = (d) => !!(d.markdown || d.html || d.comments?.length || d.recipe?.ingredients?.length || d.recipe?.steps?.length || d.tagline || d.text || d.cast?.length || d.tracks?.length || d.fields?.some(inBody));
 	// While its details load, a view takes the shape the last one from the
 	// same app and kind had: its pane and rows, chips, backdrop or dish, and
 	// whether it had text. So nothing moves when they land. The first of
-	// each guesses from its type: a task's pane of rows (a square cover's or a model's too), a cover's
+	// each guesses from its type: a task's pane of rows (an audiobook's or a model's too; an album's songs need no pane), a cover's
 	// chips, no text under a photo, a photo's height, and a thumbnail that
 	// becomes a photo.
 	const shapeKey = $derived(detail ? `${detail.crumb?.app}|${detail.r?.meta?.kind}` : '');
@@ -230,7 +230,7 @@
 	const guess = $derived(
 		!pending ? null
 			: shapes.get(shapeKey) ?? {
-				rows: view === 'task' || resultType(detail.r?.meta?.kind).pane || (view === 'cover' && (look === 'compact' || detail.r?.meta?.square)) ? 4 : 0,
+				rows: view === 'task' || resultType(detail.r?.meta?.kind).pane || (view === 'cover' && (look === 'compact' || (detail.r?.meta?.square && !detail.r.meta.queue))) ? 4 : 0,
 				chips: view === 'cover',
 				backdrop: false,
 				dish: look === 'hero',
@@ -537,10 +537,10 @@
 					<li>
 						<svelte:element this={detail.playFrom ? 'button' : 'div'} class="launcher-detail-track" type={detail.playFrom ? 'button' : undefined} aria-label={detail.playFrom ? `Play ${t.title}` : undefined} onmousedown={detail.playFrom ? (e) => e.preventDefault() : undefined} onclick={detail.playFrom ? () => detail.playFrom(i) : undefined}>
 							<span class="launcher-detail-track-no">{i + 1}</span>
-							{#if detail.playFrom}<svg class="launcher-detail-track-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>{/if}
 							<span class="launcher-detail-track-title">{t.title}</span>
 							<span class="launcher-detail-track-artist">{t.artist}</span>
 							<span class="launcher-detail-track-time">{songLength(t.duration)}</span>
+							{#if detail.playFrom}<svg class="launcher-detail-track-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>{/if}
 						</svelte:element>
 					</li>
 				{/each}
@@ -976,7 +976,7 @@
 
 	<!-- Footer bar: what Enter does, and where the rest of the actions live. -->
 	<div class="launcher-footer">
-		<!-- Enter still runs the detail view's Open; neither it nor the footer shows the ↵. -->
+		<!-- Enter still runs the detail view's first button, Play or Open; neither it nor the footer shows the ↵. -->
 		{#if detail}
 			<span class="launcher-footer-hint">
 				<Keys keys="esc" /> Back{#if scrolls}{' '}<Keys keys="↑ ↓" /> Scroll{/if}
