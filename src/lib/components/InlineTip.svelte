@@ -91,12 +91,12 @@
 		{#if currentTip.icon}
 			<AppIcon icon={currentTip.icon} name={currentTip.app?.name || ''} size="w-3.5 h-3.5" wrapSize="w-5 h-5" iconStyle="white" wrap className="opacity-50" />
 		{/if}
-		<span class="text-[0.7rem] text-content-muted/80 min-w-0">{currentTip.text}</span>
+		<span class="text-caption text-content-muted/80 min-w-0">{currentTip.text}</span>
 
 		{#if currentTip.app}
 			<button
 				onclick={handleSetup}
-				class="text-[0.7rem] font-medium font-mono text-content-muted hover:text-content bg-transparent border-none cursor-pointer transition-colors underline decoration-content-dim/40 underline-offset-2 shrink-0 whitespace-nowrap"
+				class="text-caption font-medium font-mono text-content-muted hover:text-content bg-transparent border-none cursor-pointer transition-colors underline decoration-content-dim/40 underline-offset-2 shrink-0 whitespace-nowrap"
 			>Set up</button>
 		{/if}
 

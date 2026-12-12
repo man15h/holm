@@ -68,23 +68,23 @@
 <!-- Compact status-bar header: a single mono row with time · date on the
      left and weather/location on the right. Clock is the anchor but no
      longer the visual hero — the search palette below is. -->
-<div class="dashboard-header mb-8 max-md:mb-6 flex justify-between items-center max-md:items-start gap-3 text-[0.85rem] max-md:text-[0.75rem] font-mono tracking-[0.12em] uppercase">
+<div class="dashboard-header mb-8 max-md:mb-6 flex justify-between items-center max-md:items-start gap-3 text-body max-md:text-caption font-medium font-mono">
 	<div class="flex flex-col gap-1 min-w-0">
 		<div class="relative self-start" bind:this={clockEl}>
 			<button
 				type="button"
-				class="header-trigger items-baseline gap-3 min-w-0 max-md:h-7 max-md:leading-7 bg-transparent cursor-pointer font-mono tracking-[0.12em] uppercase text-left"
+				class="header-trigger items-baseline gap-3 min-w-0 max-md:h-7 max-md:leading-7 bg-transparent cursor-pointer font-mono text-left"
 				aria-haspopup="dialog"
 				aria-expanded={clockOpen}
 				title="Time format"
 				onclick={() => (clockOpen = !clockOpen)}
 			>
-				<span class="text-[1.35rem] max-md:text-[1.1rem] font-semibold text-content tabular-nums tracking-tight normal-case">{clock.time}{#if clock.dayPeriod}<span class="clock-period">{clock.dayPeriod}</span>{/if}</span>
+				<span class="text-[1.375rem] max-md:text-title font-medium text-content tabular-nums tracking-[-0.02em]">{clock.time}{#if clock.dayPeriod}<span class="clock-period">{clock.dayPeriod}</span>{/if}</span>
 				<span class="text-content-muted whitespace-nowrap">{formatDate()}</span>
 			</button>
 			{#if clockOpen}
 				<div
-					class="absolute left-0 top-full mt-2 z-[70] w-[17rem] glass-card menu-surface rounded-xl shadow-theme animate-menu-up normal-case tracking-normal font-mono text-content px-4 pt-2.5 pb-3"
+					class="absolute left-0 top-full mt-2 z-[70] w-[17rem] glass-card menu-surface rounded-xl shadow-theme animate-menu-up font-normal font-mono text-content px-4 pt-2.5 pb-3"
 					role="dialog"
 					aria-label="Time format"
 				>
@@ -103,9 +103,8 @@
 	/* AM/PM rides beside the digits, small, so the time still leads. */
 	.clock-period {
 		margin-left: 0.3em;
-		font-size: 0.55em;
+		font-size: var(--text-caption);
 		font-weight: 500;
-		letter-spacing: 0.08em;
 		color: var(--color-content-muted);
 	}
 </style>

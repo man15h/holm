@@ -208,8 +208,8 @@
 	.reminder-text { flex: 1; min-width: 0; }
 	.reminder-title,
 	.reminder-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-	.reminder-title { font-size: 0.85rem; font-weight: 600; color: var(--color-content); }
-	.reminder-sub { font-size: 0.75rem; color: var(--color-content-dim); margin-top: 1px; font-variant-numeric: tabular-nums; }
+	.reminder-title { font-size: var(--text-body); font-weight: 600; color: var(--color-content); }
+	.reminder-sub { font-size: var(--text-caption); color: var(--color-content-dim); margin-top: 1px; font-variant-numeric: tabular-nums; }
 	.reminder-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 	.reminder-btn {
 		height: 26px;
@@ -221,7 +221,7 @@
 		background: color-mix(in srgb, var(--color-content) 10%, transparent);
 		color: var(--color-content);
 		font: inherit;
-		font-size: 0.72rem;
+		font-size: var(--text-caption);
 		text-decoration: none;
 		cursor: pointer;
 	}
