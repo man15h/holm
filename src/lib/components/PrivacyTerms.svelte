@@ -33,7 +33,7 @@
 		use:dialog={{ label: 'Privacy & Terms', onclose: () => (open = false) }}
 		class="fixed inset-0 modal-veil flex items-center justify-center z-[100] p-4"
 	>
-	<div class="glass-card rounded-2xl w-full max-w-[480px] max-h-[80vh] overflow-hidden shadow-theme animate-modal-enter flex flex-col relative">
+	<div class="glass-card menu-surface rounded-2xl w-full max-w-[480px] max-h-[80vh] overflow-hidden shadow-theme animate-modal-enter flex flex-col relative">
 		<!-- Header strip -->
 		<div class="shrink-0 flex items-center justify-between px-4 py-3 border-b border-border-card">
 			<span class="text-body font-semibold text-content">Privacy & Terms</span>

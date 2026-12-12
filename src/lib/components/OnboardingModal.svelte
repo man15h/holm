@@ -222,7 +222,7 @@
 			{/if}
 		</div>
 		<div class="fixed inset-0 -z-10 pointer-events-none backdrop-blur-[6px] login-overlay"></div>
-		<div class="glass-card rounded-2xl p-8 w-full max-w-[360px] text-center shadow-theme animate-modal-enter">
+		<div class="glass-card menu-surface rounded-2xl p-8 w-full max-w-[360px] text-center shadow-theme animate-modal-enter">
 			{#if brandLogo}
 				<img src={brandLogo} alt="" class="w-12 h-12 mx-auto mb-4" />
 			{:else}
@@ -277,7 +277,7 @@
 
 {:else if step === 'onboarding'}
 	<div use:dialog={{ label: 'Welcome' }} class="fixed inset-0 modal-veil flex items-center justify-center z-[100] p-4">
-		<div class="glass-card rounded-2xl w-full max-w-[480px] max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden animate-modal-enter shadow-theme">
+		<div class="glass-card menu-surface rounded-2xl w-full max-w-[480px] max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden animate-modal-enter shadow-theme">
 
 			<!-- Slide content: one fixed height for every slide so the card doesn't
 			     jump; on short screens it shrinks and scrolls, keeping the nav bar
@@ -310,7 +310,7 @@
 						<p class="text-content-dim text-caption mb-5 text-center">Included with your account — no extra cost</p>
 						<div class="services-list min-h-0 flex-1 overflow-y-auto overscroll-contain space-y-1" class:more={servicesMore} bind:this={servicesEl} onscroll={checkServices}>
 							{#each services as svc, i}
-								<div class="flex items-start gap-3 px-2 py-2.5 min-w-0">
+								<div class="flex items-center gap-3 px-2 py-2.5 min-w-0">
 									<AppIcon icon={svc.icon} name={svc.name} size="w-4 h-4" wrapSize="w-6 h-6" wrap />
 									<div class="flex flex-col min-w-0">
 										<span class="text-label text-content font-medium">{svc.name}</span>

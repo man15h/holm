@@ -230,7 +230,7 @@
 		class="fixed inset-0 modal-veil flex items-center justify-center z-[100] p-4"
 	>
 		<div
-			class="glass-card rounded-2xl w-full max-w-[620px] h-[520px] max-md:max-w-full max-md:h-[75vh] max-md:rounded-xl overflow-hidden animate-modal-enter shadow-theme relative flex flex-col"
+			class="glass-card menu-surface rounded-2xl w-full max-w-[620px] h-[520px] max-md:max-w-full max-md:h-[75vh] max-md:rounded-xl overflow-hidden animate-modal-enter shadow-theme relative flex flex-col"
 		>
 			<!-- Header strip -->
 			<div class="shrink-0 flex items-center justify-between px-4 py-3 border-b border-border-card">

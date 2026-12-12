@@ -316,8 +316,8 @@ Appearance → Glass** sets `data-glass` on `<html>`.
 
 | Class                     | Use for                                   |
 | ------------------------- | ----------------------------------------- |
-| `glass-card`              | Modals and first-run cards: the page's glass (Frosted by default) |
-| `glass-card menu-surface` | Menus and popovers: same blur, darker tint so text stays readable over white tiles |
+| `glass-card`              | Cards and toasts: the page's glass (Frosted by default) |
+| `glass-card menu-surface` | Modals, first-run cards, menus, popovers and the account button: same blur, the darker menu tint, so they match the player and text stays readable over white tiles |
 | `modal-veil`              | The full-screen wrapper behind a modal    |
 | `segmented` / `segmented-item` | Two-to-four-way choices (Theme, Glass, Icon style, units) |
 | `glass-check`             | Checkboxes                                |
