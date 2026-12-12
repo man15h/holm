@@ -2537,12 +2537,9 @@ body.search-active .launcher-host { z-index: 40; }
 }
 /* An album's or playlist's songs: number, title, artist and length in
    columns, plain rows that tint on hover when they play. A row stays
-   inside its list: wider, it gave the pane a sideways scrollbar. The
-   heading takes the rows' side padding and the numbers start at the
-   column's left edge, so "Songs", 1 and 16 share one vertical line. */
+   inside its list: wider, it gave the pane a sideways scrollbar. No
+   heading: the song count is already in the facts beside the cover. */
 .launcher-detail-tracks { margin: 0 0 4px; font-size: var(--text-label); color: var(--color-content-muted); }
-.launcher-detail-tracks h4 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 6px; padding: 0 8px; font-size: var(--text-micro); font-weight: 700; letter-spacing: var(--tracking-widest, 0.1em); text-transform: uppercase; color: var(--color-content-dim); }
-.launcher-detail-tracks h4 span { font-size: var(--text-label); text-transform: none; letter-spacing: 0; font-weight: 500; }
 .launcher-detail-tracks ol { margin: 0; padding: 0; list-style: none; }
 .launcher-detail-track { display: grid; grid-template-columns: 22px minmax(0, 3fr) minmax(0, 2fr) auto; align-items: baseline; gap: 12px; width: 100%; padding: 6px 8px; margin: 0; box-sizing: border-box; border: 0; border-radius: var(--radius-md); background: none; font: inherit; color: inherit; text-align: left; }
 button.launcher-detail-track { cursor: pointer; }
