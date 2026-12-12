@@ -337,7 +337,7 @@
 		<div class="flex items-center gap-2">
 			{#if expanded}
 				<button
-					class="text-label font-medium font-mono text-content-dim px-2.5 py-1 rounded-lg border border-border-card bg-transparent cursor-pointer hover:text-content hover:bg-surface-card-hover transition-colors"
+					class="text-caption font-medium font-mono text-content-dim px-2.5 py-1 rounded-lg border border-border-card bg-transparent cursor-pointer hover:text-content hover:bg-surface-card-hover transition-colors"
 					onclick={cancelEdit}
 				>Cancel</button>
 			{:else if connected}
@@ -351,7 +351,7 @@
 						<AppIcon icon={linkedThrough.icon} name={linkedThrough.name} size="w-3.5 h-3.5" {iconStyle} />
 					</span>
 				{/if}
-				<span class="text-caption font-mono text-emerald-400 px-2.5 py-1 rounded-lg border border-emerald-400/30 bg-emerald-500/5">Connected</span>
+				<span class="text-caption font-medium font-mono text-emerald-400 px-2.5 py-1 rounded-lg border border-emerald-400/30 bg-emerald-500/5">Connected</span>
 				<div class="relative" bind:this={menuEl}>
 					<button
 						class="w-7 h-7 rounded-lg border border-border-card bg-transparent text-content-dim cursor-pointer hover:text-content hover:bg-surface-card-hover transition-colors flex items-center justify-center"
@@ -365,20 +365,20 @@
 					{#if contextOpen}
 						<!-- Solid, not glass: inside the Configure modal's own backdrop blur
 						     a second blur doesn't apply, so a glass menu shows the rows under it. -->
-						<div class="absolute right-0 {menuUp ? 'bottom-full mb-1' : 'top-full mt-1'} bg-surface-modal border border-border-card rounded-lg shadow-theme z-50 min-w-[140px] py-1">
+						<div class="absolute right-0 {menuUp ? 'bottom-full mb-1' : 'top-full mt-1'} bg-surface-modal border border-border-card rounded-lg shadow-theme z-50 min-w-[140px] p-1">
 							{#if integration.operatorNote}
 							<!-- Shared (Invidious): nothing to connect, so Settings only opens Use for. -->
 							<button
-								class="w-full px-3 py-1.5 text-left text-caption text-content-muted bg-transparent border-none cursor-pointer hover:bg-surface-card-hover transition-colors"
+								class="w-full px-2 py-1.5 rounded-md text-left text-caption text-content-muted bg-transparent border-none cursor-pointer hover:bg-surface-card-hover transition-colors"
 								onclick={editConnection}
 							>Settings</button>
 							{:else}
 							<button
-								class="w-full px-3 py-1.5 text-left text-caption text-content-muted bg-transparent border-none cursor-pointer hover:bg-surface-card-hover transition-colors"
+								class="w-full px-2 py-1.5 rounded-md text-left text-caption text-content-muted bg-transparent border-none cursor-pointer hover:bg-surface-card-hover transition-colors"
 								onclick={editConnection}
 							>{integration.signIn ? 'Sign in again' : 'Edit connection'}</button>
 							<button
-								class="w-full px-3 py-1.5 text-left text-caption text-red-400/80 bg-transparent border-none cursor-pointer hover:bg-surface-card-hover transition-colors"
+								class="w-full px-2 py-1.5 rounded-md text-left text-caption text-red-400/80 bg-transparent border-none cursor-pointer hover:bg-surface-card-hover transition-colors"
 								onclick={runDisconnect}
 							>Disconnect</button>
 							{/if}
@@ -387,7 +387,7 @@
 				</div>
 			{:else}
 				<button
-					class="text-label font-medium font-mono text-content-dim px-2.5 py-1 rounded-lg border border-border-card bg-transparent cursor-pointer hover:text-content hover:bg-surface-card-hover transition-colors"
+					class="text-caption font-medium font-mono text-content-dim px-2.5 py-1 rounded-lg border border-border-card bg-transparent cursor-pointer hover:text-content hover:bg-surface-card-hover transition-colors"
 					onclick={handleRowClick}
 				>Connect</button>
 			{/if}
