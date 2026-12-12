@@ -18,15 +18,21 @@ pull request renames that heading to the version and date.
 - **New:** Vikunja integration: search tasks, add them to your Inbox with `!vk`, tick checklists. Contributed by [@echtermax](https://github.com/echtermax). ([#133](https://github.com/man15h/holm/pull/133), [#146](https://github.com/man15h/holm/pull/146))
 - **New:** Add your own integrations from a folder set by `integrations_dir`, marked Custom in Configure. ([#141](https://github.com/man15h/holm/pull/141))
 - **New:** App search results show their tags. ([#140](https://github.com/man15h/holm/pull/140))
+- **New:** Navidrome albums and playlists open a detail view with their songs; with the player on, a click on a song plays from there, and the player is a smaller pill with a progress ring at the bottom middle. ([#153](https://github.com/man15h/holm/pull/153))
 - **Improved:** Search shows your own results first, with less noise from elsewhere. ([#147](https://github.com/man15h/holm/pull/147))
 - **Improved:** A rejected key says so in search, with a Configure button. ([#140](https://github.com/man15h/holm/pull/140))
 - **Improved:** "More in" opens the app's own search for what you typed. ([#140](https://github.com/man15h/holm/pull/140))
 - **Improved:** A scoped search says when there's nothing, or too little typed. ([#140](https://github.com/man15h/holm/pull/140))
 - **Improved:** Mealie and Miniflux rows get icons, Papra rows a date. ([#140](https://github.com/man15h/holm/pull/140))
 - **Improved:** Holm uses the device's own font by default; `branding.font.family` still sets another. ([#148](https://github.com/man15h/holm/pull/148))
+- **Improved:** Custom integrations get one name per thing in result types and details. ([#152](https://github.com/man15h/holm/pull/152))
+- **Improved:** Clearer text: one type scale, steadier weights, no all-caps labels. ([#154](https://github.com/man15h/holm/pull/154))
+- **Improved:** The account button is round and matches its menu, and dialogs share the same glass. Integration menus hover cleanly, and Connect matches Connected. ([#156](https://github.com/man15h/holm/pull/156))
 - **Fixed:** Daily rotation shows each day's new wallpaper on large screens too. ([#139](https://github.com/man15h/holm/pull/139))
 - **Fixed:** The calendar line says when the calendar can't be reached. ([#140](https://github.com/man15h/holm/pull/140))
 - **Fixed:** Login keeps working after the sign-in provider changes its keys; no restart needed. ([#145](https://github.com/man15h/holm/pull/145))
+- **Fixed:** Checklists keep spaces round italics; Memos, CalDAV and Linkwarden icons show on dark. ([#154](https://github.com/man15h/holm/pull/154))
+- **Fixed:** Memos, Calendar and Linkwarden icons show on their tiles again in the Dynamic theme, and the Memos scope chip reads on the resting search bar. ([#155](https://github.com/man15h/holm/pull/155))
 
 ## 0.12.0 — 2026-11-05
 
