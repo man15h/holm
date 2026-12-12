@@ -2129,10 +2129,12 @@ body.search-active .launcher-host { z-index: 40; }
 .launcher-detail-art { flex: 0 0 auto; align-self: flex-start; width: 128px; aspect-ratio: 2 / 3; box-shadow: var(--shadow-lift); }
 .launcher-detail-art.is-page { width: 200px; aspect-ratio: 3 / 4; background: #fff; }
 /* An audiobook's cover is square. An album's or playlist's is smaller,
-   about the height of the title, facts, genres and buttons beside it, so
-   its songs start higher. */
+   the height of the title, facts, genres and buttons beside it, so its
+   songs start higher; with no genres the buttons sit at its foot. */
 .launcher-detail-art.is-square { width: 168px; aspect-ratio: 1; }
-.launcher-detail-art.is-square.is-album { width: 120px; }
+.launcher-detail-art.is-square.is-album { width: 124px; }
+.launcher-detail-head:has(.is-album) .launcher-detail-lead { min-height: 124px; }
+.launcher-detail-head:has(.is-album) .launcher-detail-buttons { margin-top: auto; }
 .launcher-detail-art.is-page img { object-fit: contain; object-position: top; }
 .launcher-detail-art.is-dish { width: 160px; aspect-ratio: 4 / 3; }
 /* A recipe's head rides in the scrolling body, already inside its margins. */
