@@ -371,8 +371,6 @@ b, strong { font-weight: 600; }
 	background: #27272a;
 }
 .login-btn:focus-visible { outline: 2px solid var(--text-muted); outline-offset: 2px; }
-/* A dialog's first focus shows no ring until a key is pressed (actions/dialog.js). */
-[data-quiet-focus] :focus-visible { outline: none; }
 .dot-active {
 	background: #fafafa;
 }
@@ -542,6 +540,9 @@ html[data-glass='solid'] body.theme-light {
 }
 .glass-check:checked::after { transform: scale(1); }
 .glass-check:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+/* A dialog open at page load shows no ring until a key is pressed
+   (actions/dialog.js). After the rings above, so it wins at their weight. */
+[data-quiet-focus] :focus-visible { outline: none; }
 
 /* Segmented control (Theme, Icon style): one glass track, the chosen
    option raised on a lighter pill. */

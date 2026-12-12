@@ -384,24 +384,24 @@
 				<!-- Navigation buttons -->
 				<div class="flex gap-2">
 					<button
-						class="py-2 px-5 rounded-lg text-label font-mono cursor-pointer transition-colors duration-150 bg-transparent text-content-dim border border-border-pill hover:text-content disabled:opacity-0 disabled:cursor-default"
+						class="py-2 px-5 rounded-lg text-label font-medium font-mono cursor-pointer transition-colors duration-150 bg-transparent text-content-dim border border-border-pill hover:text-content disabled:opacity-0 disabled:cursor-default"
 						disabled={slide === 0}
 						onclick={back}
 					>Back</button>
 					{#if currentSlideType() === 'password'}
 					<button
-						class="py-2 px-5 rounded-lg text-label font-mono cursor-pointer transition-colors duration-150 login-btn disabled:opacity-40 disabled:cursor-default"
+						class="py-2 px-5 rounded-lg text-label font-medium font-mono cursor-pointer transition-colors duration-150 login-btn disabled:opacity-40 disabled:cursor-default"
 						disabled={!passwordOpened}
 						onclick={passwordDone}
 					>Done, continue</button>
 					{:else if slide === totalSlides - 1}
 					<button
-						class="py-2 px-5 rounded-lg text-label font-mono cursor-pointer transition-colors duration-150 login-btn"
+						class="py-2 px-5 rounded-lg text-label font-medium font-mono cursor-pointer transition-colors duration-150 login-btn"
 						onclick={finish}
 					>Get started</button>
 					{:else}
 					<button
-						class="py-2 px-5 rounded-lg text-label font-mono cursor-pointer transition-colors duration-150 bg-surface-card-strong text-content border border-border-card hover:bg-surface-card-strong disabled:opacity-0 disabled:cursor-default"
+						class="py-2 px-5 rounded-lg text-label font-medium font-mono cursor-pointer transition-colors duration-150 bg-surface-card-strong text-content border border-border-card hover:bg-surface-card-strong disabled:opacity-0 disabled:cursor-default"
 						disabled={slide === totalSlides - 1}
 						onclick={next}
 					>Next</button>

@@ -144,7 +144,7 @@
 					</div>
 					<button
 						type="button"
-						class="shrink-0 bg-transparent border border-border-card rounded-lg px-3 py-1.5 text-caption font-mono text-content-muted cursor-pointer hover:text-content hover:bg-surface-card transition-colors"
+						class="shrink-0 bg-transparent border border-border-card rounded-lg px-3 py-1.5 text-label font-medium font-mono text-content-muted cursor-pointer hover:text-content hover:bg-surface-card transition-colors"
 						onclick={() => copyUrl(app.url)}
 					>{urlCopied ? 'Copied' : 'Copy'}</button>
 				</div>

@@ -145,7 +145,7 @@
 		width: 28px; height: 28px;
 		border: none; background: transparent;
 		color: var(--color-content-dim);
-		font-size: 1.375rem; line-height: 1;
+		font-size: var(--text-title); line-height: 1;
 		cursor: pointer;
 	}
 	.install-prompt-close:hover { color: var(--color-content); }

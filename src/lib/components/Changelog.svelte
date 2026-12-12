@@ -99,7 +99,7 @@
 			</div>
 			<div class="shrink-0 flex justify-end px-4 py-3 border-t border-border-card">
 				<button
-					class="py-1.5 px-4 rounded-lg text-caption font-mono bg-surface-card-strong text-content border border-border-card cursor-pointer hover:bg-surface-card-hover transition-colors"
+					class="py-1.5 px-4 rounded-lg text-label font-medium font-mono bg-surface-card-strong text-content border border-border-card cursor-pointer hover:bg-surface-card-hover transition-colors"
 					onclick={close}
 				>Close</button>
 			</div>
