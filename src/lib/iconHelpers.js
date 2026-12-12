@@ -41,8 +41,9 @@ export function getBrandBgStyle(icon) {
 export function getBrandIconClass(iconStyle, icon) {
 	if (iconStyle !== 'colored') return '';
 	// A Lucide glyph (Memos, CalDAV, Linkwarden) has no colour of its own: it
-	// draws in currentColor, which an <img> paints black. Tint it to the tile.
-	if (!icon.brandExplicit || !icon.brandFg) return icon.colored?.startsWith('/api/icon/lucide/') ? 'tile-glyph' : '';
+	// draws in currentColor, which an <img> paints black. app.css tints it to
+	// the tile or surface under it.
+	if (!icon.brandExplicit || !icon.brandFg) return icon.colored?.startsWith('/api/icon/lucide/') ? 'lucide-glyph' : '';
 	// Theme-independent: always literal white or black on brand backgrounds
 	return icon.brandFg === '#fff' ? 'brand-icon-white' : 'brand-icon-black';
 }

@@ -194,13 +194,14 @@
 	   --hero-search-* tokens. */
 	--hero-search-border: var(--glass-border);
 	--hero-search-text: #fafafa;
+	--hero-search-glyph-filter: brightness(0) invert(1);
 	--hero-search-text-dim: rgba(255, 255, 255, 0.64);
 	--hero-search-text-strong: rgba(255, 255, 255, 0.85);
 	--hero-search-chip-bg: rgba(255, 255, 255, 0.06);
 	--hero-search-chip-border: rgba(255, 255, 255, 0.10);
 	--tile-bg-default: #ffffff;
 	/* A Lucide glyph on the default tile follows the tile, not the theme:
-	   dark on the white tile, light on the dark one. */
+	   dark on the white tile, light on the dark one (.lucide-glyph). */
 	--tile-glyph-filter: brightness(0);
 }
 
@@ -210,6 +211,7 @@
 .theme-dark {
 	--hero-search-border: var(--glass-border);
 	--hero-search-text: #fafafa;
+	--hero-search-glyph-filter: brightness(0) invert(1);
 	--hero-search-text-dim: rgba(255, 255, 255, 0.64);
 	--hero-search-text-strong: rgba(255, 255, 255, 0.85);
 	--hero-search-chip-bg: rgba(255, 255, 255, 0.06);
@@ -228,6 +230,7 @@ body:not(.theme-dark):not(.theme-light) .hero-search:not(.is-open) .hero-search-
 	--hero-search-bg: rgba(255, 255, 255, 0.78);
 	--hero-search-border: rgba(255, 255, 255, 0.6);
 	--hero-search-text: #18181b;
+	--hero-search-glyph-filter: brightness(0);
 	--hero-search-text-dim: rgba(0, 0, 0, 0.5);
 	--hero-search-text-strong: rgba(0, 0, 0, 0.85);
 	--hero-search-chip-bg: rgba(0, 0, 0, 0.05);
@@ -309,6 +312,7 @@ body:not(.theme-dark):not(.theme-light) .hero-search[data-glass='solid']:not(.is
 	   matching the white menu surface there. */
 	--hero-search-border: rgba(0, 0, 0, 0.10);
 	--hero-search-text: #18181b;
+	--hero-search-glyph-filter: brightness(0);
 	--hero-search-text-dim: rgba(0, 0, 0, 0.45);
 	--hero-search-text-strong: rgba(0, 0, 0, 0.85);
 	--hero-search-chip-bg: rgba(0, 0, 0, 0.05);
@@ -684,7 +688,13 @@ body:not(.theme-dark) :is(.app-icon-wrap, .app-tile-icon) img[src$="/di/karakeep
 /* Brand icon filters — theme-independent, always literal white/black */
 .brand-icon-white { filter: brightness(0) invert(1); }
 .brand-icon-black { filter: brightness(0); }
-.tile-glyph { filter: var(--tile-glyph-filter); }
+
+/* A Lucide glyph has no colour of its own. Off a tile it takes the
+   surface's text tint: the theme's, or the search bar's inside the bar.
+   On an app tile it follows the tile. */
+.lucide-glyph { filter: var(--icon-filter-white); }
+.hero-search-form .lucide-glyph { filter: var(--hero-search-glyph-filter); }
+:is(.app-icon-wrap, .app-tile-icon, .picker-icon) .lucide-glyph { filter: var(--tile-glyph-filter); }
 
 /* Grayscale fallback — when mono icon fails and falls back to colored */
 .icon-grayscale-fallback { filter: grayscale(1) brightness(1.6) contrast(1.1) !important; }
