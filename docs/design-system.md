@@ -276,13 +276,13 @@ Copy-paste these for common components.
 
 ### Corner stack
 
-Small cards that come and go on their own (a calendar reminder, the music player) live in the bottom-right corner, above the account button on a phone. They share one container, `CornerStack.svelte`, mounted once on the page; each component renders its cards in flow inside it, so a new card pushes the others up instead of covering them. Don't give these cards `position: fixed` or their own offsets. The last child sits nearest the corner, so put what stays longest (the player) last.
+Small cards that come and go on their own (a calendar reminder) live in the bottom-right corner, above the account button on a phone. They share one container, `CornerStack.svelte`, mounted once on the page; each component renders its cards in flow inside it, so a new card pushes the others up instead of covering them. Don't give these cards `position: fixed` or their own offsets. The last child sits nearest the corner, so put what stays longest last. The music player is not one of them: it is its own pill at the bottom middle, and while it plays the install card sits on top of it, as does the stack on screens narrower than 1024 px, where the pill reaches the corner.
 
 ```svelte
 <CornerStack>
   <Reminders />
-  <MiniPlayer />
 </CornerStack>
+<MiniPlayer />
 ```
 
 ### Hero search palette
