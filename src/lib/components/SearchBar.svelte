@@ -439,9 +439,9 @@
 		};
 	}
 
+	// Playing keeps the results, or the detail view, open.
 	function playTrack(track) {
 		startTrack(track);
-		finish();
 	}
 
 	// An album or playlist: fetch its tracks, then play from the first. The
@@ -456,7 +456,6 @@
 			delete cleared[key];
 			actionState = cleared;
 			playQueue(r.meta.queue.type, tracks);
-			finish();
 		} catch (err) {
 			actionState = { ...actionState, [key]: { ok: false, message: err.message || 'Couldn’t play this' } };
 		}
@@ -636,7 +635,7 @@
 		// plays it; a song in its list plays the rest after it.
 		play: detailPlayer && { label: 'Play', run: detailPlayer.run },
 		playFrom: detailPlayer && detailView.data?.tracks?.length
-			? (i) => { playQueue(detailView.r.meta.queue.type, detailView.data.tracks, i); finish(); }
+			? (i) => playQueue(detailView.r.meta.queue.type, detailView.data.tracks, i)
 			: null,
 		open: detailView.r.href
 			? { ...(detailPlayer ? { label: `Open in ${detailView.p.integrationName}` } : openOn(detailView.p, detailView.r)), run: () => openUrl(detailView.r.href, true) }
