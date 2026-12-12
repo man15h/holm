@@ -248,8 +248,8 @@
 	<InstallPrompt devMode={data.devMode} ready={onboarded && !passwordGate} />
 	<CornerStack>
 		<Reminders />
-		<MiniPlayer />
 	</CornerStack>
+	<MiniPlayer />
 	<Changelog ready={onboarded && !passwordGate} />
 
 	<!-- Post-login onboarding (only when auth + onboarding enabled) -->
