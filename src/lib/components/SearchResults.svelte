@@ -531,7 +531,6 @@
 	{#if d.tracks?.length}
 		<!-- With the player on, a song plays from there to the end of the list. -->
 		<section class="launcher-detail-tracks" aria-label="Songs">
-			<h4>Songs<span>{d.tracks.length} {d.tracks.length === 1 ? 'song' : 'songs'}</span></h4>
 			<ol>
 				{#each d.tracks as t, i}
 					<li>
