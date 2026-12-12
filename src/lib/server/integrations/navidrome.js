@@ -2,6 +2,7 @@
 //
 // Surfaces:
 //   - searchProviders.music — searches artists, albums, playlists and songs
+//   - details — an album or playlist: its cover, facts, genres and tracks
 //   - widgets.player — plays a song, album or playlist from search in Holm,
 //     through proxy.stream; `queue` lists an album's or playlist's tracks
 //
@@ -121,6 +122,7 @@ export default ({ fields, HttpError }) => ({
 						subtitle: ['Album', a.artist, a.year].filter(Boolean).join(' · '),
 						cover: a.coverArt,
 						href: `${base}/app/#/album/${encodeURIComponent(a.id)}/show`,
+						type: 'Album',
 						queue: { type: 'album', id: a.id }
 					})),
 					...playlists.map((p) => ({
@@ -129,6 +131,7 @@ export default ({ fields, HttpError }) => ({
 						subtitle: `Playlist · ${p.songCount} ${p.songCount === 1 ? 'song' : 'songs'}`,
 						cover: p.coverArt,
 						href: `${base}/app/#/playlist/${encodeURIComponent(p.id)}/show`,
+						type: 'Playlist',
 						queue: { type: 'playlist', id: p.id }
 					})),
 					...(found.song || []).map((s) => ({
@@ -144,7 +147,8 @@ export default ({ fields, HttpError }) => ({
 					results: items.slice(0, max).map((item) => {
 						const thumbnail = item.cover && COVER_ID.test(item.cover) ? proxyUrl('cover', item.cover) : undefined;
 						// A song plays in Holm's own player, through the stream proxy;
-						// an album or playlist plays its tracks in turn, fetched on play.
+						// an album or playlist opens its details, its tracks listed,
+						// and plays them in turn, fetched on play.
 						const track = item.song ? trackFor(item.song, proxyUrl) : null;
 						const queue = item.queue && COVER_ID.test(item.queue.id) ? item.queue : null;
 						return {
@@ -153,7 +157,8 @@ export default ({ fields, HttpError }) => ({
 							subtitle: item.subtitle,
 							thumbnail,
 							href: item.href,
-							meta: track ? { track } : queue ? { queue } : {}
+							...(queue && { detail: queue }),
+							meta: track ? { track } : queue ? { queue, type: item.type, square: true } : {}
 						};
 					})
 				};
@@ -163,14 +168,31 @@ export default ({ fields, HttpError }) => ({
 
 	// An album's tracks in disc and track order, or a playlist's in its own.
 	async queue({ api, proxyUrl, config, params }) {
-		const { type, id } = params || {};
-		if (!['album', 'playlist'].includes(type) || typeof id !== 'string' || !COVER_ID.test(id)) return null;
-		const res = await subsonic(api, config, type === 'album' ? 'getAlbum' : 'getPlaylist', { id });
-		if (!res.ok) throw new HttpError(res);
-		const body = (await res.json())?.['subsonic-response'];
-		if (body?.status !== 'ok') throw new Error(body?.error?.message || 'Navidrome sent an unexpected reply');
-		const songs = type === 'album' ? body.album?.song : body.playlist?.entry;
-		return (songs || []).map((song) => trackFor(song, proxyUrl)).filter(Boolean);
+		const list = await listFor(api, config, params);
+		return list && list.songs.map((song) => trackFor(song, proxyUrl)).filter(Boolean);
+	},
+
+	// An album or playlist: its artist or owner, year, length and genres
+	// over its tracks, which play from the one picked.
+	async details({ api, proxyUrl, config, params }) {
+		const list = await listFor(api, config, params);
+		if (!list) return null;
+		const { item, songs } = list;
+		const tracks = songs.map((song) => trackFor(song, proxyUrl)).filter(Boolean);
+		const seconds = tracks.reduce((sum, t) => sum + t.duration, 0);
+		const count = `${tracks.length} ${tracks.length === 1 ? 'song' : 'songs'}`;
+		const artists = new Set(tracks.map((t) => t.artist).filter(Boolean)).size;
+		const facts = params.type === 'album'
+			? [item.artist || '', String(item.year || ''), count, formatLength(seconds)]
+			: [item.owner ? `by ${item.owner}` : '', count, formatLength(seconds), artists > 1 ? `${artists} artists` : '', item.changed ? { label: 'Updated', at: item.changed } : ''];
+		const genres = (item.genres || []).map((g) => g?.name).filter(Boolean);
+		return {
+			title: item.name || 'Untitled',
+			thumbnail: item.coverArt && COVER_ID.test(item.coverArt) ? proxyUrl('cover', item.coverArt) : undefined,
+			facts: facts.filter(Boolean),
+			chips: genres.length ? genres : item.genre ? [item.genre] : [],
+			tracks
+		};
 	},
 
 	proxy: {
@@ -217,6 +239,27 @@ function trackFor(song, proxyUrl) {
 		stream: proxyUrl('stream', song.id),
 		cover: song.coverArt && COVER_ID.test(song.coverArt) ? proxyUrl('cover', song.coverArt) : undefined
 	};
+}
+
+// An album or a playlist and its songs, from the browser's params, or null
+// when they're invalid.
+async function listFor(api, config, params) {
+	const { type, id } = params || {};
+	if (!['album', 'playlist'].includes(type) || typeof id !== 'string' || !COVER_ID.test(id)) return null;
+	const res = await subsonic(api, config, type === 'album' ? 'getAlbum' : 'getPlaylist', { id });
+	if (!res.ok) throw new HttpError(res);
+	const body = (await res.json())?.['subsonic-response'];
+	if (body?.status !== 'ok') throw new Error(body?.error?.message || 'Navidrome sent an unexpected reply');
+	const item = (type === 'album' ? body.album : body.playlist) || {};
+	return { item, songs: (type === 'album' ? item.song : item.entry) || [] };
+}
+
+// "36 min", "1 h 32 min"; nothing for an empty list.
+function formatLength(seconds) {
+	const min = Math.round(seconds / 60);
+	if (!min) return '';
+	if (min < 60) return `${min} min`;
+	return min % 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min / 60} h`;
 }
 
 // The user's playlists whose name contains the query. Subsonic's search

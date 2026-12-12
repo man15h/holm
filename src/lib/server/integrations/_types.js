@@ -107,6 +107,7 @@
  * @property {string} [tagline]                  about block
  * @property {string} [text]                     about block: plain body text, shown as sent with its links clickable; `markdown` or `html` for formatted text
  * @property {string[]} [cast]                   about block: a film's credits, one line of names after the text; people as chips are `chips` with `initials`
+ * @property {{ title: string, artist?: string, duration?: number, stream: string, cover?: string }[]} [tracks]  tracks block: an album's or playlist's songs, numbered, as `meta.track`; with the player on, a click plays the result's `meta.queue` from that song
  */
 
 /**
