@@ -43,3 +43,21 @@ export function playAt(q, index) {
 	nowPlaying.set({ ...q.tracks[index] });
 	return true;
 }
+
+// The volume and mute, per browser under their own key: Stop clears the
+// saved song, and the volume outlives it. Full volume when none is saved.
+// `storage` is for tests; reading localStorage itself can throw when the
+// browser blocks storage, so it's looked up inside the try.
+const VOLUME_KEY = 'holm_player_volume';
+
+export function readVolume(storage) {
+	try {
+		const v = JSON.parse((storage ?? localStorage).getItem(VOLUME_KEY) || 'null');
+		if (Number.isFinite(v?.volume) && v.volume >= 0 && v.volume <= 1) return { volume: v.volume, muted: v.muted === true };
+	} catch { /* private mode, or not ours */ }
+	return { volume: 1, muted: false };
+}
+
+export function writeVolume(volume, muted, storage) {
+	try { (storage ?? localStorage).setItem(VOLUME_KEY, JSON.stringify({ volume, muted })); } catch { /* private mode */ }
+}

@@ -1,7 +1,7 @@
 <script>
 	import { onMount } from 'svelte';
 	import { get } from 'svelte/store';
-	import { nowPlaying, queue, shuffleAfter, playAt } from '$lib/stores/player.js';
+	import { nowPlaying, queue, shuffleAfter, playAt, readVolume, writeVolume } from '$lib/stores/player.js';
 	import { integrations as integrationsStore } from '$lib/stores/integrations.js';
 
 	// Bottom-centre player for a song, album or playlist picked in search.
@@ -60,6 +60,7 @@
 	}
 
 	onMount(() => {
+		({ volume, muted } = readVolume());
 		restore();
 		const onHide = () => { if (document.visibilityState === 'hidden') save(); };
 		window.addEventListener('pagehide', save);
@@ -122,6 +123,13 @@
 	function setVolume(v) {
 		volume = v;
 		muted = v === 0;
+		writeVolume(volume, muted);
+	}
+
+	function toggleMute() {
+		if (muted && volume === 0) volume = 0.5;
+		muted = !muted;
+		writeVolume(volume, muted);
 	}
 
 	// The volume slider closes on a tap outside the player or on Escape.
@@ -164,7 +172,7 @@
 		<div class="mini-player-volume glass-card menu-surface" role="group" aria-label="Volume">
 			<span class="mini-player-volume-num">{Math.round((muted ? 0 : volume) * 100)}</span>
 			<input type="range" min="0" max="1" step="0.01" aria-label="Volume" value={muted ? 0 : volume} style="--fill: {(muted ? 0 : volume) * 100}%" oninput={(e) => setVolume(+e.currentTarget.value)} />
-			<button type="button" class="mini-player-btn" aria-label={muted ? 'Unmute' : 'Mute'} aria-pressed={muted} onclick={() => { if (muted && volume === 0) volume = 0.5; muted = !muted; }}>
+			<button type="button" class="mini-player-btn" aria-label={muted ? 'Unmute' : 'Mute'} aria-pressed={muted} onclick={toggleMute}>
 				{@render speaker()}
 			</button>
 		</div>
