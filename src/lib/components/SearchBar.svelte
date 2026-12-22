@@ -11,6 +11,7 @@
 	import { bestScore } from '$lib/launcher/match.js';
 	import { buildActions, matchBang } from '$lib/launcher/actions.js';
 	import { arrangeProviderSections, arrangePlainSearch, capSection, sectionKind, selectionStops, showsAsTile, stepAlong, topHit, topHitItem } from '$lib/launcher/sections.js';
+	import { isLongEnough, MIN_QUERY_LENGTH } from '$lib/launcher/minQuery.js';
 	import { providersFor } from '$lib/launcher/scope.js';
 	import { resultType, BUTTONS, SEARCH_OPTIONS } from '$lib/integrations/resultTypes.js';
 	import { cycleHints } from '$lib/launcher/typedHints.js';
@@ -290,24 +291,17 @@
 		}
 	}
 
-	// Min query length before any remote provider fetch fires. One/two-letter
-	// queries are mostly people filtering local apps — fanning out to every
-	// connected integration on every keystroke is noisy + expensive (and the
-	// results are too broad to be useful). Matches the Raycast/Spotlight
-	// pattern of "local-instant, remote-after-3-chars". Scoped queries are
-	// gated by the same threshold by design — the user opted into a scope but
-	// we still don't want a Planka cards fetch on "p".
-	const MIN_REMOTE_QUERY_LENGTH = 3;
-
 	// A provider is asked this long after the last keystroke, or later if it
 	// sets its own `delay` (GitHub's search allows 30 requests a minute).
 	const SEARCH_DELAY_MS = 250;
 
-	// Inside a picked filter an empty query lists what's in it.
+	// A query too short to send (isLongEnough) is held back in a scope too: no
+	// Planka cards fetch on "p". Inside a picked filter an empty query lists
+	// what's in it.
 	function dispatchSearch(q, providers, filter) {
 		cancelSearch();
 		const trimmed = (q || '').trim();
-		if (trimmed.length < MIN_REMOTE_QUERY_LENGTH && !(filter && !trimmed)) {
+		if (!isLongEnough(trimmed) && !(filter && !trimmed)) {
 			providerResults = {};
 			return;
 		}
@@ -905,11 +899,11 @@
 				wrap: !!activeScope,
 				layout,
 				kind,
-				loading: !!data.loading && (q.length >= 3 || !!activeFilter),
+				loading: !!data.loading && (isLongEnough(q) || !!activeFilter),
 				// Videos hold their row with three grey tiles until the first ones
 				// land. A list app gets three grey rows only when the search is
 				// scoped to it: across every app they stacked up, then shrank away.
-				skeleton: (layout === 'video' || (layout === 'list' && !!activeScope)) && !!data.loading && (q.length >= 3 || !!activeFilter) && !results.length,
+				skeleton: (layout === 'video' || (layout === 'list' && !!activeScope)) && !!data.loading && (isLongEnough(q) || !!activeFilter) && !results.length,
 				error: data.error || '',
 				// A rejected key opens the app's card in Configure.
 				configure: data.error && data.rejected ? () => { inlineOpen = false; onSettingsOpen(p.integrationId); } : null,
@@ -989,8 +983,8 @@
 		if (activeScope && provSections.length) {
 			const name = activeIntegration?.name || provSections[0].label;
 			const states = scopedProviders.map((p) => providerResults[p.providerId] || {});
-			if (q.length < MIN_REMOTE_QUERY_LENGTH && !activeFilter) {
-				provSections[0] = { ...provSections[0], note: `Type ${MIN_REMOTE_QUERY_LENGTH} letters to search ${name}.` };
+			if (!isLongEnough(q) && !activeFilter) {
+				provSections[0] = { ...provSections[0], note: `Type ${MIN_QUERY_LENGTH} letters to search ${name}.` };
 			} else if (states.every((d) => d.results && !d.loading && !d.error && !d.results.length)) {
 				provSections[0] = { ...provSections[0], note: q ? `Nothing in ${name} for “${q}”.` : `Nothing in ${name}.` };
 			}
@@ -1018,7 +1012,7 @@
 		// An app still searching with nothing yet has no section of its own: an
 		// empty one keeps the progress bar up and "Nothing … matches" away.
 		if (plain.loading && !arranged.some((s) => s.loading)) out.push({ id: 'loading', label: '', items: [], loading: true });
-		if (!activeScope && provSections.length && q.length >= MIN_REMOTE_QUERY_LENGTH && !foundElsewhere && !plain.loading && !arranged.some((s) => s.items.length)) {
+		if (!activeScope && provSections.length && isLongEnough(q) && !foundElsewhere && !plain.loading && !arranged.some((s) => s.items.length)) {
 			out.push({ id: 'nothing', label: '', note: `Nothing in your apps matches “${q}”.`, items: [] });
 		}
 
