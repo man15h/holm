@@ -48,10 +48,10 @@ test('a document shows its date and the matching text, and opens in Outline', as
 		title: 'Hiring guide',
 		subtitle: 'Nov 2, 2026 · Our hiring practices are inclusive',
 		href: 'https://wiki.example.com/doc/hiring-guide-hDYep1TPAM',
-		openLabel: 'Open in Outline'
+		openLabel: 'Open in Outline',
+		meta: { kind: 'document' }
 	}]);
 	assert.equal(more, 'https://wiki.example.com/search/hiring');
-	assert.equal(outline.searchProviders.documents.kind, 'document');
 });
 
 test('an older version’s url, a missing title and a missing snippet still make a row', async () => {
