@@ -16,3 +16,13 @@ export function userFromSession(session, { authName, authEnabled }) {
 	if (!authEnabled) return { name: 'Guest', username: 'guest', groups: [] };
 	return null;
 }
+
+// Who may look at the page: the signed-in user or, with `auth.guest: true`,
+// a Guest marked `guest: true`. That one is nobody on the server: no saved
+// prefs, no integrations, and nothing is ever written for it. Only a literal
+// true opens the page, so a mistyped value keeps it behind sign-in.
+export function viewerFrom(user, auth) {
+	if (user) return user;
+	if (auth?.enabled && auth.guest === true) return { name: 'Guest', username: 'guest', groups: [], guest: true };
+	return null;
+}

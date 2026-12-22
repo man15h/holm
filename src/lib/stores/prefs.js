@@ -2,6 +2,9 @@ import { writable } from 'svelte/store';
 import { browser } from '$app/environment';
 
 const STORAGE_KEY = 'holm_prefs';
+// A visitor's own (auth.guest), apart from those of whoever signs in here.
+const GUEST_STORAGE_KEY = 'holm_guest_prefs';
+let storageKey = STORAGE_KEY;
 
 const THEME_KEY = 'holm_theme';
 const ICON_STYLE_KEY = 'holm_icon_style';
@@ -10,7 +13,7 @@ const WALLPAPER_KEY = 'holm_wallpaper';
 function loadPrefs() {
 	if (!browser) return {};
 	try {
-		return withDeviceVisuals(JSON.parse(localStorage.getItem(STORAGE_KEY)) || {});
+		return withDeviceVisuals(JSON.parse(localStorage.getItem(storageKey)) || {});
 	} catch {
 		return {};
 	}
@@ -44,7 +47,7 @@ function withDeviceVisuals(prefs) {
 
 function saveLocal(prefs) {
 	if (!browser) return;
-	localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+	localStorage.setItem(storageKey, JSON.stringify(prefs));
 	// Always persist visual prefs separately so they survive logout
 	if (prefs.theme) localStorage.setItem(THEME_KEY, prefs.theme);
 	if (prefs.iconStyle) localStorage.setItem(ICON_STYLE_KEY, prefs.iconStyle);
@@ -107,7 +110,7 @@ function createPrefsStore() {
 		},
 		reset() {
 			if (browser) {
-				localStorage.removeItem(STORAGE_KEY);
+				localStorage.removeItem(storageKey);
 				localStorage.removeItem('weather_cache');
 				localStorage.removeItem('weather_location');
 				// holm_theme and holm_icon_style intentionally kept — survive logout
@@ -129,6 +132,13 @@ function createPrefsStore() {
 				}
 			}
 			_set(restored);
+		},
+
+		/** A visitor without a session: their choices, kept in this browser only. */
+		useGuest({ name, username }) {
+			if (!browser) return;
+			storageKey = GUEST_STORAGE_KEY;
+			_set({ ...loadPrefs(), name, username });
 		},
 
 		/**

@@ -41,6 +41,11 @@ function createIntegrationsStore() {
 		return inflight;
 	}
 
+	// A visitor without a session has none, so there is nothing to ask for.
+	function none() {
+		state.set({ loaded: true, loading: false, error: '', integrations: [] });
+	}
+
 	async function save(integrationId, payload) {
 		const wasConnected = !!get(state).integrations.find((it) => it.id === integrationId)?.userState?.connected;
 		const res = await fetch(`/api/integrations/${encodeURIComponent(integrationId)}`, {
@@ -156,6 +161,7 @@ function createIntegrationsStore() {
 	return {
 		subscribe: state.subscribe,
 		load,
+		none,
 		save,
 		disconnect,
 		test,

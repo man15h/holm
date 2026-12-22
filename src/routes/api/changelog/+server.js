@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import { getSessionUser } from '$lib/server/session.js';
+import { getViewer } from '$lib/server/session.js';
 import { getAuth, getChangelogConfig, canSeeUpdate } from '$lib/server/config.js';
 import { getChangelogSeen, setChangelogSeen, isKnownUser, isDatabaseEnabled } from '$lib/server/db.js';
 import { version, releases, render } from '$lib/server/changelog.js';
@@ -10,11 +10,11 @@ import { changelogFor, compareVersions } from '$lib/changelog.js';
 // GET /api/changelog?all     → { version, enabled, releases, newer }
 // Whether this user should see "What's new", and the releases since the
 // version they last closed it on. Signed-in users' last version is kept on
-// the server; the shared guest (auth off) and a Holm without a database keep
+// the server; a guest (auth off, or auth.guest) and a Holm without a database keep
 // it in the browser and send it as `seen` (store: 'local').
 
 export async function GET({ cookies, url }) {
-	const user = getSessionUser(cookies, url);
+	const user = getViewer(cookies, url);
 	if (!user) return json({ error: 'Unauthorized' }, { status: 401 });
 	const all = await releases();
 	// ?all: every release up to this one, for Configure's About tab, and
@@ -27,7 +27,7 @@ export async function GET({ cookies, url }) {
 		return json({ version, enabled: true, releases: all.filter((r) => compareVersions(r.version, version) <= 0), newer });
 	}
 
-	const local = !getAuth().enabled || !(await isDatabaseEnabled());
+	const local = !getAuth().enabled || !!user.guest || !(await isDatabaseEnabled());
 	const seenParam = url.searchParams.get('seen');
 	const seen = local ? (seenParam && /^\d+\.\d+\.\d+$/.test(seenParam) ? seenParam : null) : await getChangelogSeen(user.username);
 	// A browser with nothing stored is new to it; with a database, ask whether

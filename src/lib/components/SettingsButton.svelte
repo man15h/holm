@@ -5,6 +5,8 @@
 
 	const siteConfig = getContext('config');
 	const passwordChangeUrl = siteConfig?.auth?.password_change_url;
+	// Let in without a session: Sign in stands where Log out would.
+	const guest = !!siteConfig?.auth?.guest;
 
 	let { open = $bindable(false), onmanageapps = null, showAuth = true } = $props();
 
@@ -71,7 +73,17 @@
 				Change password
 			</a>
 			{/if}
-			{#if showAuth}
+			{#if showAuth && guest}
+			<a
+				href="/auth/login"
+				data-sveltekit-reload
+				data-sveltekit-preload-data="off"
+				class="flex items-center gap-2.5 w-full px-4 py-2.5 text-left text-sm text-content-muted font-mono bg-transparent border-none no-underline cursor-pointer hover:bg-surface-card-hover transition-colors duration-150"
+			>
+				<svg class="w-4 h-4 text-content-dim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+				Sign in
+			</a>
+			{:else if showAuth}
 			<button
 				class="flex items-center gap-2.5 w-full px-4 py-2.5 text-left text-sm text-content-muted font-mono bg-transparent border-none cursor-pointer hover:bg-surface-card-hover transition-colors duration-150"
 				onclick={handleLogout}

@@ -13,4 +13,5 @@ Please report vulnerabilities privately through [GitHub's advisory form](https:/
 - **Pages** are sent with a Content-Security-Policy, `X-Frame-Options: DENY` (unless `security.frame_ancestors` names pages allowed to frame Holm), `nosniff` and a Referrer-Policy.
 - **Links** from search results are opened only if they are `http:` or `https:`.
 - **Failing closed.** Holm refuses to start on a missing or invalid config, an unset `${VAR}`, or a malformed `HOLM_SECRET_KEY`, rather than running with sign-in off or a key nobody chose.
+- **`auth.guest: true`** opens the home page to anyone who can reach Holm, as a Guest with no groups. Apps without `groups:`, their URLs included, are then public. A guest saves nothing on the server and can't use integrations: every route that writes or uses a stored credential needs a session.
 - **`auth.enabled: false`** makes every visitor the same user, with no groups. Use it only for a local demo.

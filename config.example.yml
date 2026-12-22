@@ -25,6 +25,7 @@ branding:
 # ── Authentication ───────────────────────────────────────────
 auth:
   enabled: true                               # false = no login required, dashboard always visible
+  guest: false                                # true = the home page opens without signing in, as a read-only Guest; Sign in stays in the menu
   oidc:
     issuer: "https://auth.example.com"        # Your OIDC provider URL
     client_id: "${OIDC_CLIENT_ID}"            # Environment variable

@@ -18,7 +18,7 @@
 		// Apply theme from localStorage before first paint to prevent flash
 		try {
 			const p = JSON.parse(localStorage.getItem('holm_prefs'));
-			const t = p?.theme || localStorage.getItem('holm_theme');
+			const t = localStorage.getItem('holm_theme') || p?.theme;
 			if (t === 'light') document.body.classList.add('theme-light');
 			else if (t === 'dark') document.body.classList.add('theme-dark');
 			document.documentElement.dataset.glass = p?.glass || 'frosted';

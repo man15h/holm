@@ -50,6 +50,8 @@
 	// Profile: the signed-in account, moved here from the old account menu.
 	const authEnabled = siteConfig?.auth?.enabled ?? false;
 	const passwordChangeUrl = siteConfig?.auth?.password_change_url;
+	// Let in without a session: Profile offers Sign in, not Log out.
+	const guest = !!siteConfig?.auth?.guest;
 	function logOut() {
 		prefs.reset();
 		window.location.href = '/auth/logout';
@@ -581,7 +583,11 @@
 					{#if $prefs.username && $prefs.username !== $prefs.name}<div class="text-sm text-content-dim">{$prefs.username}</div>{/if}
 					{#if memberSince}<div class="mt-1 text-xs text-content-dim">Member since {memberSince}</div>{/if}
 					<!-- Red text, no box: the one action here that leaves Holm. -->
-					<button class="mt-3 bg-transparent border-none rounded-sm px-0 py-1 text-sm font-medium text-warn font-mono whitespace-nowrap cursor-pointer hover:underline underline-offset-4" onclick={logOut}>Log out</button>
+					{#if guest}
+						<a class="mt-3 rounded-sm py-1 text-sm font-medium text-content font-mono whitespace-nowrap no-underline hover:underline underline-offset-4" href="/auth/login" data-sveltekit-reload data-sveltekit-preload-data="off">Sign in</a>
+					{:else}
+						<button class="mt-3 bg-transparent border-none rounded-sm px-0 py-1 text-sm font-medium text-warn font-mono whitespace-nowrap cursor-pointer hover:underline underline-offset-4" onclick={logOut}>Log out</button>
+					{/if}
 				</div>
 				{#if passwordChangeUrl}
 					<div class="widget-card">
@@ -618,8 +624,8 @@
 							<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2"/><path d="M18 2v4h-4M6 22v-4h4"/></svg>
 						</span>
 						<span class="flex-1 min-w-0">
-							<span class="block text-sm text-content">Synced to your account</span>
-							<span class="block text-xs text-content-dim">Your layout and settings follow you to every device.</span>
+							<span class="block text-sm text-content">{guest ? 'Saved in this browser' : 'Synced to your account'}</span>
+							<span class="block text-xs text-content-dim">{guest ? 'Once you sign in, your layout and settings follow you to every device.' : 'Your layout and settings follow you to every device.'}</span>
 						</span>
 					</div>
 					<div class="profile-row border-t border-border-card">

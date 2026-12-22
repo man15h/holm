@@ -1,4 +1,4 @@
-import { getSessionUser } from '$lib/server/session.js';
+import { getViewer } from '$lib/server/session.js';
 import { getWallpaperConfig } from '$lib/server/config.js';
 import { wallpaperResponse } from '$lib/server/wallpapers.js';
 
@@ -8,5 +8,5 @@ import { wallpaperResponse } from '$lib/server/wallpapers.js';
 // Numbered ids run from 1 to the count of the configured source, at 1920px
 // through the resizer (src/lib/server/wallpapers.js).
 export function GET({ params, cookies, url }) {
-	return wallpaperResponse(getWallpaperConfig(), params.id, 'full', { signedIn: !!getSessionUser(cookies, url) });
+	return wallpaperResponse(getWallpaperConfig(), params.id, 'full', { signedIn: !!getViewer(cookies, url) });
 }

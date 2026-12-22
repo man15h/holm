@@ -7,15 +7,19 @@ const ICONS = {
 	theme: '<circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v-2M4.22 4.22l1.42 1.42m12.72 12.72-1.42-1.42M1 12h2m18 0h-2M4.22 19.78l1.42-1.42M18.36 5.64l-1.42 1.42"/>',
 	icon: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
 	wall: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+	login: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>',
 	logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>'
 };
 
-// wallpapers: how many there are, 0 when they're off.
-export function buildActions({ wallpapers, onSettingsOpen }) {
+// wallpapers: how many there are, 0 when they're off. guest: let in without
+// a session, so there is a sign-in to offer and nothing to log out of.
+export function buildActions({ wallpapers, onSettingsOpen, guest = false }) {
 	return [
 		{ id: 'settings', bang: 'settings', label: 'Open Configure', keywords: ['settings', 'preferences', 'integrations', 'widgets'], icon: ICONS.settings, exec: onSettingsOpen },
 		// manual: never auto-runs on the last keystroke; needs Enter or a click
-		{ id: 'logout', bang: 'logout', label: 'Log out', keywords: ['sign out', 'logout'], icon: ICONS.logout, manual: true, exec: () => { window.location.href = '/auth/logout'; } },
+		guest
+			? { id: 'login', bang: 'login', label: 'Sign in', keywords: ['log in', 'login'], icon: ICONS.login, manual: true, exec: () => { window.location.href = '/auth/login'; } }
+			: { id: 'logout', bang: 'logout', label: 'Log out', keywords: ['sign out', 'logout'], icon: ICONS.logout, manual: true, exec: () => { window.location.href = '/auth/logout'; } },
 		// Wallpapers only show in the Dynamic theme, so switch to it; otherwise
 		// the pick is saved under Light/Dark and nothing visibly changes.
 		...(wallpapers ? [{
