@@ -24,6 +24,20 @@ const TIME_POOLS = {
 	evening: ["Good evening", "Welcome back", "Evening", "Time to wind down"]
 };
 
+export const GREETING_POOLS = [
+	...Object.values(WEATHER_GREETINGS),
+	...Object.values(DAY_GREETINGS),
+	NIGHT_GREETINGS,
+	EARLY_GREETINGS,
+	...Object.values(TIME_POOLS)
+];
+
+/** Adds the name; a greeting's own ? or ! moves behind it. */
+export function addressGreeting(greeting, name) {
+	const mark = /[?!]$/.exec(greeting)?.[0];
+	return `${mark ? greeting.slice(0, -1) : greeting}, ${name || 'friend'}${mark || '!'}`;
+}
+
 function stablePick(arr, seed) {
 	return arr[seed % arr.length];
 }
@@ -86,5 +100,5 @@ export function getGreeting(name, weatherCode, temp) {
 		greeting = stablePick(pool, seed);
 	}
 
-	return greeting + ', ' + (name || 'friend') + '!';
+	return addressGreeting(greeting, name);
 }
