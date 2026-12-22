@@ -78,6 +78,7 @@ test('the top hit is the one title of your own that holds every word typed', () 
 	assert.equal(topHit('plumber', [docs, videos]).item.key, 'b');
 	assert.equal(topHit('the plum', [docs, videos]).item.key, 'b');
 	assert.equal(topHit('in', [docs]), null);
+	assert.equal(topHit('山', [section('p-notes', 'document', [{ key: 'n', title: '山 trip' }])]).item.key, 'n');
 	assert.equal(topHit('more', [section('x', 'file', [{ key: 'm', title: 'More in Files', more: true }])]), null);
 });
 

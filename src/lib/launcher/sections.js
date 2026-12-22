@@ -5,6 +5,7 @@
 // app sent in `items`; capSection cuts them to `max` once they're filtered.
 
 import { resultType } from '../integrations/resultTypes.js';
+import { isLongEnough } from './minQuery.js';
 
 // The words of a title or a query: lower case, letters and digits only, so
 // "Rivian's" holds "rivian".
@@ -49,7 +50,7 @@ function isOwn(section, item) {
 // that is exactly the query, and only when nothing of the user's own came
 // back. Null otherwise.
 export function topHit(query, sections) {
-	if ((query || '').trim().length < 3) return null;
+	if (!isLongEnough(query)) return null;
 	const own = [];
 	const other = [];
 	for (const s of sections) {
