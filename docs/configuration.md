@@ -299,7 +299,7 @@ defaults:
   temp_unit: f                 # c | f | auto
 ```
 
-These are what someone gets until they pick their own, from the clock's or the weather's menu or under Configure → Widgets; their pick always wins. `auto` follows the browser's language and region. Without the keys, Holm shows a 24-hour clock and °C. Calendar reminders and upcoming events use the same time format as the clock. Any other value makes every request fail, with the reason in the log, until it's fixed.
+These are what someone gets until they pick their own, from the clock's or the weather's menu or under Configure → Widgets; their pick always wins. `auto` follows the browser's language and region. Without the keys, Holm shows a 24-hour clock and °C. Calendar reminders use the same time format as the clock. Any other value makes every request fail, with the reason in the log, until it's fixed.
 
 ### What's new
 
