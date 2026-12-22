@@ -2,7 +2,7 @@
 
 Everything is in a single `config.yml`, found at `CONFIG_PATH` (default `config.yml` in the working directory; `/app/config.yml` in the image). [`config.minimal.yml`](../config.minimal.yml) is the smallest working config, [`config.example.yml`](../config.example.yml) is an annotated example of everything, [`config.demo.yml`](../config.demo.yml) runs the demo with no sign-in, and the [reference table](#reference) below lists every key.
 
-**Reloading.** Holm watches the file and rereads it on the next request after a save: apps, branding, search, integrations, onboarding and the rest take effect without a restart. These are read once and need a restart: `auth.oidc` (the provider is discovered once), `database`, the encryption key, and `integrations_dir` (its files are loaded once). A save that breaks the file (bad YAML, an unset `${VAR}`, an unknown `search.on_focus`, `search.transparency` or `search.hints`, a bad `wallpapers` value, a `groups` that isn't a list of names or one name) makes every request fail with the reason in the log until it's fixed.
+**Reloading.** Holm watches the file and rereads it on the next request after a save: apps, branding, search, integrations, onboarding and the rest take effect without a restart. These are read once and need a restart: `auth.oidc` (the provider is discovered once), `database`, the encryption key, and `integrations_dir` (its files are loaded once). A save that breaks the file (bad YAML, an unset `${VAR}`, an unknown `search.on_focus`, `search.transparency` or `search.hints`, an unknown `defaults` value, a bad `wallpapers` value, a `groups` that isn't a list of names or one name) makes every request fail with the reason in the log until it's fixed.
 
 **Failing closed.** Holm refuses to start, and logs why, when the config is missing or unreadable, isn't valid YAML, names an unset or empty `${VAR}`, when `HOLM_SECRET_KEY` is malformed, or when the data directory isn't writable. That directory holds the database and, without `HOLM_SECRET_KEY`, the key file, so it must be writable even with `database.enabled: false` unless you set `HOLM_SECRET_KEY`. It never falls back to defaults with sign-in off.
 
@@ -291,6 +291,16 @@ privacy:
 
 Set `default_url` for every integration you enable: it pins the server URL for every user. Without it, users can point the integration at any http(s) host Holm can reach, and Holm logs a warning at startup.
 
+### Clock and temperature defaults
+
+```yaml
+defaults:
+  time_format: 12h             # 24h | 12h | auto
+  temp_unit: f                 # c | f | auto
+```
+
+These are what someone gets until they pick their own, from the clock's or the weather's menu or under Configure → Widgets; their pick always wins. `auto` follows the browser's language and region. Without the keys, Holm shows a 24-hour clock and °C. Calendar reminders use the same time format as the clock. Any other value makes every request fail, with the reason in the log, until it's fixed.
+
 ### What's new
 
 After an update, each user gets a **What's new in vX.Y.Z** dialog the first time they open Holm, with that release's notes from `CHANGELOG.md` (bundled at build time; Holm never asks GitHub). Once closed, it stays closed until the next version. Someone who skipped versions sees every release since the one they last closed it on, and someone signed in who used Holm before 0.6.0 (which added the dialog) sees every release since 0.5.0; a brand-new user doesn't get it at all. Signed-in users' last version is kept on the server, so it follows them across devices. With auth off, everyone is the shared guest, so each browser keeps its own in `localStorage` instead (and so does every user when the database is off).
@@ -460,6 +470,8 @@ Every key Holm reads. "Reload" means a save takes effect without a restart.
 | `wallpapers.count` / `pad` / `start` | whole numbers | none / `0` / `1` | yes | With `url`: how many images, `{id}`'s zero-padding (0–8), and the first `{id}` |
 | `wallpapers.resize` | URL template \| `wsrv` \| `none` | `wsrv` for the built-in set, else `none` | yes | A resizer with `{width}` and `{url}` (or `{file}` with `path`); `wsrv` is the public wsrv.nl, `url` only. Holm serves the original when it fails |
 | `weather.enabled` | bool | `false` | yes | Users set their own location |
+| `defaults.time_format` | `24h` \| `12h` \| `auto` | `24h` | yes | The clock for anyone who hasn't picked their own. Any other value is rejected like bad YAML. See [Clock and temperature defaults](#clock-and-temperature-defaults) |
+| `defaults.temp_unit` | `c` \| `f` \| `auto` | `c` | yes | The weather's unit for anyone who hasn't picked their own. Any other value is rejected like bad YAML |
 | `onboarding.enabled` / `welcome_text` / `services` / `slides` | | off | yes | Needs `auth.enabled: true`. See [Onboarding](#onboarding) |
 | `onboarding.groups` / `privacy.groups` / `changelog.groups` | list or name | everyone | yes | Only these OIDC groups see it. See [Groups](#groups-for-onboarding-privacy-and-whats-new) |
 | `privacy.enabled` / `last_updated` / `file` / `sections` | | off | yes | `file` is relative to `config.yml` |

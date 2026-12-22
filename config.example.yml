@@ -429,6 +429,12 @@ wallpapers:
 weather:
   enabled: true                               # Users set their location from the weather pill
 
+# ── Defaults ────────────────────────────────────────────────
+# What someone sees until they pick their own under Configure → Widgets.
+# defaults:
+#   time_format: 24h                          # 24h, 12h or auto (follows the browser's language)
+#   temp_unit: c                              # c, f or auto (follows the browser's region)
+
 # ── Onboarding ──────────────────────────────────────────────
 onboarding:
   enabled: true

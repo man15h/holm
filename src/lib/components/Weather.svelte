@@ -1,8 +1,9 @@
 <script>
+	import { getContext } from 'svelte';
 	import { weatherInfo as infoFor } from '$lib/constants.js';
 	import { prefs } from '$lib/stores/prefs.js';
 	import { searchPlaces } from '$lib/weather.js';
-	import { temperature, TEMP_UNITS, DEFAULT_TEMP_UNIT } from '$lib/units.js';
+	import { temperature, tempUnit, TEMP_UNITS } from '$lib/units.js';
 	import UnitPicker from './UnitPicker.svelte';
 	import AnimatedNumber from './AnimatedNumber.svelte';
 
@@ -34,7 +35,8 @@
 		const at = new Date(Date.now() + (weatherData.later.hours ?? 6) * 3600e3);
 		return at.getDate() === new Date().getDate() ? 'later today' : 'overnight';
 	});
-	const degrees = (c) => temperature(c, $prefs.tempUnit);
+	const defaultUnit = getContext('config')?.defaults?.temp_unit;
+	const degrees = (c) => temperature(c, tempUnit($prefs.tempUnit, defaultUnit));
 	const sourceLabel = $derived(
 		source === 'manual' ? 'Address you set' : 'From your device location'
 	);
@@ -200,7 +202,7 @@
 				{/if}
 				{#if hasLocation}
 					<div class="px-4 pt-2.5 pb-3 border-t border-border-card">
-						<UnitPicker key="tempUnit" label="Temperature" options={TEMP_UNITS} fallback={DEFAULT_TEMP_UNIT} compact />
+						<UnitPicker key="tempUnit" label="Temperature" options={TEMP_UNITS} fallback={tempUnit(undefined, defaultUnit)} compact />
 					</div>
 				{/if}
 				<div class="py-1 {hasLocation ? 'border-t border-border-card' : ''}">

@@ -1,11 +1,11 @@
 <script>
-	import { onMount } from 'svelte';
+	import { onMount, getContext } from 'svelte';
 	import { browser } from '$app/environment';
 	import Weather from './Weather.svelte';
 	import { DAYS, MONTHS } from '$lib/constants.js';
 	import { fetchWeather, reverseGeocode } from '$lib/weather.js';
 	import { prefs } from '$lib/stores/prefs.js';
-	import { clockParts, TIME_FORMATS, DEFAULT_TIME_FORMAT } from '$lib/units.js';
+	import { clockParts, timeFormat, TIME_FORMATS } from '$lib/units.js';
 	import UnitPicker from './UnitPicker.svelte';
 	import { getGreeting } from '$lib/greetings.js';
 	// lat/lon are the user's chosen location (device or a searched place);
@@ -18,7 +18,8 @@
 	let locationName = $state('');
 	let now = $state(new Date());
 
-	const clock = $derived(clockParts(now, $prefs.timeFormat));
+	const defaultFormat = getContext('config')?.defaults?.time_format;
+	const clock = $derived(clockParts(now, timeFormat($prefs.timeFormat, defaultFormat)));
 
 	// The clock opens a small menu for its time format.
 	let clockOpen = $state(false);
@@ -116,7 +117,7 @@
 					</div>
 				</div>
 				<div class="px-4 pt-2.5 pb-3 border-t border-border-card">
-					<UnitPicker key="timeFormat" label="Time format" options={TIME_FORMATS} fallback={DEFAULT_TIME_FORMAT} compact />
+					<UnitPicker key="timeFormat" label="Time format" options={TIME_FORMATS} fallback={timeFormat(undefined, defaultFormat)} compact />
 				</div>
 			</div>
 		{/if}
