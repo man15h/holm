@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { userFromSession } from '../src/lib/server/sessionUser.js';
+import { userFromSession, viewerFrom } from '../src/lib/server/sessionUser.js';
 
 const session = { name: 'Alice A', username: 'alice', groups: ['family'] };
 
@@ -38,4 +38,20 @@ test('with auth off, a request without a session is the guest', () => {
 
 test('groups that are not a list become none', () => {
 	assert.deepEqual(userFromSession({ username: 'bob', groups: 'admins' }, { authEnabled: true }).groups, []);
+});
+
+test('auth.guest lets a request without a session in as a marked guest', () => {
+	assert.deepEqual(viewerFrom(null, { enabled: true, guest: true }), { name: 'Guest', username: 'guest', groups: [], guest: true });
+});
+
+test('without auth.guest, or with anything but true, there is no viewer', () => {
+	assert.equal(viewerFrom(null, { enabled: true }), null);
+	for (const guest of [false, null, 'true', 'false', 1]) assert.equal(viewerFrom(null, { enabled: true, guest }), null, String(guest));
+});
+
+test('auth.guest leaves a signed-in user, and the guest of auth off, as they are', () => {
+	const alice = userFromSession(session, { authEnabled: true });
+	assert.equal(viewerFrom(alice, { enabled: true, guest: true }), alice);
+	const shared = userFromSession(null, { authEnabled: false });
+	assert.equal(viewerFrom(shared, { enabled: false, guest: true }).guest, undefined);
 });

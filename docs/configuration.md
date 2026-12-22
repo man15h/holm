@@ -36,6 +36,7 @@ branding:
 ```yaml
 auth:
   enabled: true
+  guest: false           # true = the home page opens without signing in
   oidc:
     issuer: "https://auth.example.com"
     client_id: "${OIDC_CLIENT_ID}"
@@ -55,6 +56,27 @@ Any OIDC provider works. Three details trip people up:
 - **The issuer must match the provider's exactly.** Copy it from the provider's `/.well-known/openid-configuration`. Holm retries once with or without a trailing slash. If discovery still fails, clicking Sign in shows a "Sign-in is unavailable" page and the server log has the reason.
 - **Changing the provider's settings needs no restart.** Holm looks the provider's settings up on the first login and keeps them. When a login then fails at the token exchange (after a change of signing algorithm or keys, for example), Holm fetches them again for the next login, at most once a minute. The log says `Provider settings will be fetched again on the next login`.
 - **Log out ends the provider session only if the provider supports it.** When the discovery document lists an `end_session_endpoint`, Log out sends the user there, so the next login asks for a password. Without one (Authelia, for example), Log out only clears Holm's session, and the next login goes straight back in while the provider session lasts.
+
+### Guests
+
+With `auth.guest: true`, a visitor without a session gets the home page as **Guest** instead of the sign-in screen, and signs in from Configure → Profile (from the Settings menu when `customization` is off) or with `!login` in search. Without the key, or with anything but `true`, everyone signs in first.
+
+**Everything a guest sees is public to whoever can reach Holm**, the internet included if Holm is on it. A guest has no groups, so give `groups:` to every app, and every section, that visitors shouldn't see.
+
+A guest gets:
+
+- The apps without `groups:`, with their names, URLs, descriptions and health dots.
+- Search over those apps, your web search, weather and wallpapers, at every size.
+- The privacy notice, What's new and the update notice, each unless its `groups:` hides it.
+- Configure, when `customization` is on, without the Integrations tab.
+
+A guest never gets:
+
+- **Anything saved on the server.** Layout and settings stay in that browser, so one visitor can't change what another sees. They aren't copied to the account at sign-in.
+- **Integrations.** Every integration, search and calendar request needs a session and answers 401 without one.
+- **Onboarding or the password prompt.** Those start after sign-in.
+
+The sign-in screen doesn't show in this mode, so neither do its Privacy & Terms checkbox and its Register link. The notice itself stays in the footer.
 
 ### Authentik
 
@@ -133,7 +155,7 @@ Give an app `groups:` to show it only to users in at least one of those OIDC gro
     groups: ["arr"]
 ```
 
-The server drops apps a user can't see before the page reaches the browser, so their tiles and URLs never reach it. Integrations take their own `groups:` ([integrations.md](integrations.md)); an app's never carry over to the integration with the same id. With auth disabled everyone is a guest with no groups, so every app with `groups:` disappears. Groups come from the provider's `groups` claim (add the `groups` scope; Authentik includes it in `profile`) and are read at login, so a group change applies the next time the user signs in.
+The server drops apps a user can't see before the page reaches the browser, so their tiles and URLs never reach it. Integrations take their own `groups:` ([integrations.md](integrations.md)); an app's never carry over to the integration with the same id. With auth disabled everyone is a guest with no groups, so every app with `groups:` disappears; the same goes for a visitor let in by [`auth.guest`](#guests). Groups come from the provider's `groups` claim (add the `groups` scope; Authentik includes it in `profile`) and are read at login, so a group change applies the next time the user signs in.
 
 `admin_only: true` and the `admin_groups` / `admin_usernames` settings are gone. An app that still has `admin_only: true` and no `groups` is hidden from everyone, with a warning in the log; replace it with something like `groups: ["admins"]`.
 
@@ -293,7 +315,7 @@ Set `default_url` for every integration you enable: it pins the server URL for e
 
 ### What's new
 
-After an update, each user gets a **What's new in vX.Y.Z** dialog the first time they open Holm, with that release's notes from `CHANGELOG.md` (bundled at build time; Holm never asks GitHub). Once closed, it stays closed until the next version. Someone who skipped versions sees every release since the one they last closed it on, and someone signed in who used Holm before 0.6.0 (which added the dialog) sees every release since 0.5.0; a brand-new user doesn't get it at all. Signed-in users' last version is kept on the server, so it follows them across devices. With auth off, everyone is the shared guest, so each browser keeps its own in `localStorage` instead (and so does every user when the database is off).
+After an update, each user gets a **What's new in vX.Y.Z** dialog the first time they open Holm, with that release's notes from `CHANGELOG.md` (bundled at build time; Holm never asks GitHub). Once closed, it stays closed until the next version. Someone who skipped versions sees every release since the one they last closed it on, and someone signed in who used Holm before 0.6.0 (which added the dialog) sees every release since 0.5.0; a brand-new user doesn't get it at all. Signed-in users' last version is kept on the server, so it follows them across devices. With auth off, everyone is the shared guest, so each browser keeps its own in `localStorage` instead (and so do visitors let in by `auth.guest`, and every user when the database is off).
 
 `changelog: { enabled: false }` turns the dialog off for everyone, and `changelog: { groups: ["admins"] }` shows it only to those groups. The version still shows in Configure's About tab under the name Holm, whatever `branding.name` is, with a link to Holm on GitHub. Users who get the dialog also read the changelog there, in place; for anyone else About links to the changelog on GitHub instead. Configure, and with it the version and the update notice, needs `customization.enabled: true`.
 
@@ -358,7 +380,7 @@ Users still pick wallpapers by number in Configure → Appearance, and the daily
 
 Holm serves only JPEG, PNG, WebP and AVIF, up to 25 MB each, with `X-Content-Type-Options: nosniff`. It checks the type the server sends for `url` images and the extension for folder images. Anything else, including SVG, gets a 404.
 
-**Who can see them.** Numbered wallpapers, thumbnails and originals need a signed-in session (with sign-in off, everyone is the guest and can), and they're sent `Cache-Control: private` so shared caches don't keep them. Only `/api/wallpaper/today`, at 1920px, is public, because the sign-in page and other apps' login screens show it. With `path`, that means one folder image a day is visible before sign-in.
+**Who can see them.** Numbered wallpapers, thumbnails and originals need a signed-in session (with sign-in off, or with `auth.guest` on, everyone can), and they're sent `Cache-Control: private` so shared caches don't keep them. Only `/api/wallpaper/today`, at 1920px, is public, because the sign-in page and other apps' login screens show it. With `path`, that means one folder image a day is visible before sign-in.
 
 **Resizing.** Full wallpapers are asked for at 1920px wide and picker thumbnails at 200px. Holm shows the 1920px image first. On a screen wider than that (screen width × pixel ratio), it then loads the original in the background and fades to it, so the resizer mainly serves thumbnails and the first paint. With `resize: none` the first image already is the original. `resize` is a URL template for any weserv- or imgproxy-style service: `{width}` is the width, `{url}` is the original image's URL (with `url`), and `{file}` is the folder image's file name (with `path`, for a resizer that mounts the same folder). `resize: wsrv` is shorthand for the public [wsrv.nl](https://wsrv.nl), with no sidecar to run; it works with `url` only, since wsrv.nl can't reach a folder on your server. If the resizer is down, errors, or answers with something that isn't an image, Holm serves the original. Without `resize`, the built-in set keeps using wsrv.nl, and `path` and `url` serve originals.
 
@@ -432,6 +454,7 @@ Every key Holm reads. "Reload" means a save takes effect without a restart.
 | `branding.background.dark` / `background.light` | `#rrggbb` | `#09090b` / `#ffffff` | yes | Page colour on the Dark and Light themes; Dynamic without a wallpaper uses `dark`. Rejected unless the theme's dim text reaches 4.5:1 on it |
 | `branding.show_footer` | bool | `true` | yes | Footer with the brand name and register / privacy links |
 | `auth.enabled` | bool | `false` | yes | `false` = every visitor is the same Guest with no groups |
+| `auth.guest` | bool | `false` | yes | `true` = a visitor without a session gets the home page as a read-only Guest. Needs `auth.enabled: true`. See [Guests](#guests) |
 | `auth.oidc.issuer` / `client_id` / `client_secret` / `scopes` / `redirect_base` | string | none (`scopes`: `openid profile`) | restart | Endpoints are discovered from the issuer |
 | `auth.password_change_url` | URL | none | yes | Adds "Change password" to Configure → Profile (to the Settings menu when `customization` is off); also the target of the `password` onboarding slide |
 | `auth.registration.enabled` / `url` | bool / URL | `false` | yes | A "Register" link on the sign-in screen, when both are set |

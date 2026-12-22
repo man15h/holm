@@ -173,7 +173,7 @@
 	});
 
 	// ── Quick-action registry ───────────────────────────────────
-	const ACTIONS = buildActions({ wallpapers: siteConfig?.wallpapers?.enabled ? siteConfig.wallpapers.count || 0 : 0, onSettingsOpen: () => onSettingsOpen() });
+	const ACTIONS = buildActions({ wallpapers: siteConfig?.wallpapers?.enabled ? siteConfig.wallpapers.count || 0 : 0, onSettingsOpen: () => onSettingsOpen(), guest: !!siteConfig?.auth?.guest });
 	const matchedActions = $derived(activeScope ? [] : matchBang(ACTIONS, query));
 
 	function runAction(action) {

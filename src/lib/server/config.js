@@ -60,7 +60,7 @@ function loadConfig() {
 function getDefaults() {
 	return {
 		branding: { name: 'Holm', short_name: 'holm', description: 'Self-hosted dashboard', logo: null, favicon: null, font: { family: null, url: null }, theme_color: '#09090b', accent_color: '#f5b942', show_footer: true },
-		auth: { enabled: false, oidc: {}, password_change_url: null, registration: { enabled: false, url: null } },
+		auth: { enabled: false, guest: false, oidc: {}, password_change_url: null, registration: { enabled: false, url: null } },
 		apps: [],
 		customization: { enabled: false },
 		search: { enabled: true, url: 'https://www.google.com/search', param: 'q' },
@@ -223,10 +223,13 @@ export async function getClientConfig({ authenticated = true, user = null } = {}
 		};
 	}
 
+	// Let in by auth.guest, without an account: no integrations to connect, no
+	// password to change, no onboarding. The page offers Sign in instead.
+	const guest = !!user?.guest;
 	const visibleApps = getAppsConfig().filter((app) => canSeeApp(app, user));
 	return {
 		branding: getBranding(),
-		auth: { ...auth, password_change_url: config.auth?.password_change_url || null },
+		auth: { ...auth, guest, password_change_url: (!guest && config.auth?.password_change_url) || null },
 		// How an app is checked stays on the server; /api/health has the answers.
 		apps: visibleApps.map(({ health, ...app }) => app),
 		// Whether any of them has a check, so Configure offers the switch.
@@ -235,10 +238,10 @@ export async function getClientConfig({ authenticated = true, user = null } = {}
 		search: getSearchConfig(),
 		wallpapers: clientWallpapers(config),
 		weather: { enabled: config.weather?.enabled ?? false },
-		onboarding: getOnboardingConfig(user),
+		onboarding: guest ? { enabled: false } : getOnboardingConfig(user),
 		privacy: { ...privacy, html: await loadPrivacyHtml(privacy) },
 		tips: getTipsConfig(),
-		integrations: { enabled: config.database?.enabled !== false },
+		integrations: { enabled: !guest && config.database?.enabled !== false },
 		version: APP_VERSION,
 		changelog: getChangelogConfig(user),
 		// GitHub is only asked for someone update_check lets see the notice.

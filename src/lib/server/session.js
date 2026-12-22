@@ -2,7 +2,7 @@ import { createHmac } from 'crypto';
 import { dev } from '$app/environment';
 import { getAuth } from '$lib/server/config.js';
 import { getMasterKey } from '$lib/server/secrets.js';
-import { userFromSession } from '$lib/server/sessionUser.js';
+import { userFromSession, viewerFrom } from '$lib/server/sessionUser.js';
 import { signSessionToken, verifySessionToken, SESSION_TTL_SECONDS } from '$lib/server/sessionToken.js';
 
 export { SESSION_TTL_SECONDS };
@@ -21,6 +21,10 @@ export function signSession(data) {
 	return signSessionToken(data, getSigningKey());
 }
 
+/**
+ * The user a request acts as, or null without a session. Any route that
+ * writes, or reads something saved for a user, asks this one.
+ */
 export function getSessionUser(cookies, url) {
 	const authConfig = getAuth();
 
@@ -38,4 +42,12 @@ export function getSessionUser(cookies, url) {
 		authName: cookies.get('auth_name'),
 		authEnabled: !!authConfig.enabled
 	});
+}
+
+/**
+ * The user, or the Guest when `auth.guest` lets visitors in without a
+ * session. Only for what a visitor may read; see viewerFrom.
+ */
+export function getViewer(cookies, url) {
+	return viewerFrom(getSessionUser(cookies, url), getAuth());
 }

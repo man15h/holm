@@ -263,8 +263,8 @@ export async function loadWallpaper(w = {}, n, width, fetchFn = fetchHeadersWith
 const SIZES = { full: FULL_WIDTH, thumb: THUMB_WIDTH, original: null };
 
 // The response for /api/wallpaper/<id>[/thumb|/original]. size is full,
-// thumb or original; signedIn is whether the request has a session (the
-// guest counts when sign-in is off).
+// thumb or original; signedIn is whether the request has a session (a
+// guest counts, with sign-in off or auth.guest on).
 export async function wallpaperResponse(w = {}, id, size, { signedIn, fetchFn } = {}) {
 	const isPublic = id === 'today' && size === 'full';
 	if (!isPublic && !signedIn) return new Response('Unauthorized', { status: 401 });

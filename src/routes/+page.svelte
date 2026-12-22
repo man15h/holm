@@ -1,5 +1,6 @@
 <script>
 	import { prefs } from '$lib/stores/prefs.js';
+	import { integrations } from '$lib/stores/integrations.js';
 	import Header from '$lib/components/Header.svelte';
 	import WidgetGrid from '$lib/components/WidgetGrid.svelte';
 
@@ -87,8 +88,12 @@
 	// Signed in: prefs come from the server with the page data, so this is
 	// synchronous and the server-rendered dashboard stays on screen through
 	// hydration. With auth off there is no account, so prefs stay local.
+	// data.guest: let in without a session (auth.guest), as Guest.
 	if (browser && loggedIn) {
-		if (data.prefs) {
+		if (data.guest) {
+			prefs.useGuest({ name: data.authName, username: data.authUsername });
+			integrations.none();
+		} else if (data.prefs) {
 			prefs.applyServerPrefs(data.prefs, { name: data.authName, username: data.authUsername });
 		} else {
 			prefs.update((p) => ({ ...p, name: data.authName, username: data.authUsername, firstLoginAt: p.firstLoginAt || new Date().toISOString() }));
