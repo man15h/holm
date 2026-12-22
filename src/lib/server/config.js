@@ -10,6 +10,7 @@ import { latestRelease, updateFor } from './updateCheck.js';
 import { substituteEnvVars } from './envVars.js';
 import { searchOnFocusError } from '../searchOnFocus.js';
 import { searchLookError } from '../searchLook.js';
+import { unitDefaultsError } from '../units.js';
 import { themeBackgroundError } from '../themeBackground.js';
 import { wallpapersError, wallpaperCount, wallpaperVersion, hasResizer, serverDay, msToNextDay, todayIndex } from './wallpapers.js';
 import { healthError, healthSource, appHealth } from './health/config.js';
@@ -51,7 +52,7 @@ function loadConfig() {
 		throw new Error(`${configPath} must be a YAML mapping of settings`);
 	}
 	const config = substituteEnvVars(parsed);
-	const invalid = searchOnFocusError(config.search) || searchLookError(config.search) || themeBackgroundError(config.branding) || wallpapersError(config.wallpapers) || healthError(config, flatApps(config.apps)) || groupsError(config, flatApps(config.apps));
+	const invalid = searchOnFocusError(config.search) || searchLookError(config.search) || unitDefaultsError(config.defaults) || themeBackgroundError(config.branding) || wallpapersError(config.wallpapers) || healthError(config, flatApps(config.apps)) || groupsError(config, flatApps(config.apps));
 	if (invalid) throw new Error(`Invalid setting in ${configPath}: ${invalid}`);
 	_config = config;
 	return _config;
@@ -233,6 +234,7 @@ export async function getClientConfig({ authenticated = true, user = null } = {}
 		health: { enabled: visibleApps.some((app) => appHealth(app, healthSource(config))) },
 		customization: { enabled: config.customization?.enabled ?? false },
 		search: getSearchConfig(),
+		defaults: { time_format: config.defaults?.time_format, temp_unit: config.defaults?.temp_unit },
 		wallpapers: clientWallpapers(config),
 		weather: { enabled: config.weather?.enabled ?? false },
 		onboarding: getOnboardingConfig(user),

@@ -1,8 +1,8 @@
 <script>
-	import { onMount } from 'svelte';
+	import { onMount, getContext } from 'svelte';
 	import { integrations as integrationsStore } from '$lib/stores/integrations.js';
 	import { prefs } from '$lib/stores/prefs.js';
-	import { formatClock } from '$lib/units.js';
+	import { formatClock, timeFormat } from '$lib/units.js';
 
 	// Calendar reminders, shown on the page at the times the events' own
 	// reminders say. Only runs while some connected integration has its
@@ -137,7 +137,8 @@
 	}
 
 	const DAY = 24 * 60 * 60 * 1000;
-	const clock = (t) => formatClock(t, $prefs.timeFormat);
+	const defaultFormat = getContext('config')?.defaults?.time_format;
+	const clock = (t) => formatClock(t, timeFormat($prefs.timeFormat, defaultFormat));
 	const dayStart = (t) => new Date(t).setHours(0, 0, 0, 0);
 
 	function when(r, at) {

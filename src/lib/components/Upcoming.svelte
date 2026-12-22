@@ -1,8 +1,8 @@
 <script>
-	import { onMount } from 'svelte';
+	import { onMount, getContext } from 'svelte';
 	import { integrations as integrationsStore } from '$lib/stores/integrations.js';
 	import { prefs } from '$lib/stores/prefs.js';
-	import { formatClock } from '$lib/units.js';
+	import { formatClock, timeFormat } from '$lib/units.js';
 
 	// "At a glance" for the calendar: the next event on a small line under the clock, and the
 	// week ahead in its menu. Only runs while some connected integration has
@@ -85,7 +85,8 @@
 	const failedNames = $derived(new Intl.ListFormat('en', { type: 'conjunction' }).format(failed));
 
 	// Event times match the header's clock.
-	const clock = (t) => formatClock(t, $prefs.timeFormat);
+	const defaultFormat = getContext('config')?.defaults?.time_format;
+	const clock = (t) => formatClock(t, timeFormat($prefs.timeFormat, defaultFormat));
 	const dayStart = (t) => new Date(t).setHours(0, 0, 0, 0);
 	const daysFrom = (t) => Math.round((dayStart(t) - dayStart(now)) / DAY);
 
