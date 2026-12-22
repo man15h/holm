@@ -85,7 +85,7 @@ Image tags, pinning a version, why Holm refuses to start, and data directory own
 
 **Tiles: any app.** Anything with a URL can be a tile. List it in `config.yml` and Holm looks up the icon by name from Dashboard Icons or Simple Icons.
 
-**Search integrations**, each with the user's own login: Immich, Paperless-ngx, Nextcloud, Jellyfin, Plex, Navidrome, Audiobookshelf, Mealie, Seerr, Planka, Karakeep, Linkwarden, any CalDAV calendar, Miniflux, Komga, Kavita, Papra, Thingport, Memos, Plane, Vikunja, GitHub and Gitea, plus YouTube through an Invidious server you choose. [docs/integrations.md](docs/integrations.md#supported-integrations) says what each one searches and how users connect it.
+**Search integrations**, each with the user's own login: Immich, Paperless-ngx, Nextcloud, Jellyfin, Plex, Navidrome, Audiobookshelf, Mealie, Seerr, Planka, Karakeep, Linkwarden, any CalDAV calendar, Miniflux, Komga, Kavita, Papra, Outline, Thingport, Memos, Plane, Vikunja, GitHub and Gitea, plus YouTube through an Invidious server you choose. [docs/integrations.md](docs/integrations.md#supported-integrations) says what each one searches and how users connect it.
 
 **App health** is a health check built into each app tile, supporting Kener, Uptime Kuma, Gatus and Cachet, or a plain URL check; see [App health](docs/configuration.md#app-health).
 

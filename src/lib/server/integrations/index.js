@@ -21,6 +21,7 @@ import { inGroups } from '../appAccess.js';
 import immich from './immich.js';
 import paperless from './paperless.js';
 import papra from './papra.js';
+import outline from './outline.js';
 import nextcloud from './nextcloud.js';
 import planka from './planka.js';
 import karakeep from './karakeep.js';
@@ -43,7 +44,7 @@ import github from './github.js';
 import gitea from './gitea.js';
 import vikunja from './vikunja.js';
 
-const BUILT_IN = [immich, paperless, nextcloud, planka, karakeep, linkwarden, jellyfin, plex, navidrome, audiobookshelf, mealie, seerr, caldav, miniflux, komga, kavita, papra, thingport, invidious, memos, plane, github, gitea, vikunja];
+const BUILT_IN = [immich, paperless, nextcloud, planka, karakeep, linkwarden, jellyfin, plex, navidrome, audiobookshelf, mealie, seerr, caldav, miniflux, komga, kavita, papra, outline, thingport, invidious, memos, plane, github, gitea, vikunja];
 
 // Each one checked against the contract; one that fails is skipped, not fatal.
 const KNOWN_ADAPTERS = BUILT_IN.flatMap((exported, i) => {

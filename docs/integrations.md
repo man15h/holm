@@ -26,6 +26,7 @@ Holm has two kinds of app support.
 | Komga | Comics, manga and book series (full text); a series opens with its cover, genres, writer, publisher and summary | URL + API key (Komga 1.20 or later) | `!komga` |
 | Kavita | Manga, comics and book series; a series opens with its cover, genres, writer, publisher and summary | URL + Auth Key (Kavita 0.8.9 or later) | `!kavita` |
 | Papra | Documents, by name and content; a document opens with when it was added, its type, size and tags, and **Download** | URL + read-only API token + organization ID | `!papra` |
+| Outline | Wiki documents, by title and text, drafts included and archived ones left out; a document opens in Outline | URL + API key (scope `documents.search` is enough) | `!wiki` |
 | Thingport | 3D models, which open with their picture, tags, maker, licence, files and description; under `!tp`, collections and tags too; "More" opens Thingport's results page | URL + API token | `!tp` |
 | Memos | The user's own memos (full text), with tags, date and checklist progress; a memo opens in full, and its checklist boxes tick from Holm | URL + access token (Memos 0.26 or later, 26.10's `/api` included) | `!memo` |
 | Plane | Work items, by title or ID (`WEB-42`), across the workspace's projects; a work item opens with its state, priority, assignees, labels, due date and description | URL + workspace + API key (Plane 1.1 or later) | `!plane` |
